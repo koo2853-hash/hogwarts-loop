@@ -681,63 +681,121 @@
 </head>
 <body data-house="gryffindor">
 
-<!-- Top Global Bar -->
-<header style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:#161622; border-bottom:1px solid #2a2a3e; position:fixed; top:0; left:0; right:0; z-index:10000; box-sizing:border-box;">
-  <div style="font-weight:700; color:#d4af37; font-size:16px; letter-spacing:1px;">⚡ STRIDE 30</div>
-  <button type="button" onclick="openCloudSheet()" style="background:#2a2a3e; border:1px solid #d4af37; color:#d4af37; padding:6px 14px; border-radius:20px; font-size:13px; font-weight:600; cursor:pointer;">☁️ 동기화</button>
-</header>
-<div style="height:54px;"></div>
+<!-- 반응형 PC 중앙 정렬 및 시네마틱 스플래시 스타일 -->
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #0b0c10 !important;
+    display: flex;
+    justify-content: center;
+  }
+  /* PC에서도 모바일 비율로 중앙 고정 */
+  #app-root, .app-container, body > div:not(#splash-screen):not(#introModal):not(#cloudSyncModal) {
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+    min-height: 100vh;
+    box-shadow: 0 0 40px rgba(0,0,0,0.8);
+    position: relative;
+    box-sizing: border-box;
+  }
+  #global-header {
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: rgba(22, 22, 34, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #2a2a3e;
+    z-index: 999;
+    box-sizing: border-box;
+  }
+</style>
 
-<!-- Onboarding Intro Screen -->
-<div id="introModal" style="display:flex; position:fixed; inset:0; background:rgba(10,10,16,0.96); z-index:99999; flex-direction:column; justify-content:center; align-items:center; padding:20px; box-sizing:border-box;">
-  <div style="width:100%; max-width:360px; background:#1c1c2b; border:1px solid #d4af37; border-radius:18px; padding:28px 22px; box-shadow:0 12px 35px rgba(0,0,0,0.9); text-align:center; box-sizing:border-box;">
-    <div style="font-size:42px; margin-bottom:10px;">🏰</div>
-    <h1 style="color:#d4af37; font-size:22px; margin:0 0 10px 0; font-weight:800; letter-spacing:0.5px;">STRIDE 30</h1>
-    <p style="color:#a5a5bf; font-size:14px; line-height:1.6; margin:0 0 20px 0; word-break:keep-all;">
-      작심삼일을 넘어 30일 동안<br>
-      나만의 목표 루틴을 달성하고 캐릭터와 공간을 키워나가는 <strong>습관 형성 챌린지</strong>입니다.
-    </p>
-    <div style="background:#12121d; border-radius:12px; padding:14px; margin-bottom:24px; text-align:left; font-size:13px; color:#cfcfe0; line-height:1.9;">
-      ✨ <strong>하루 3가지 루틴</strong> 완료 시 경험치 획득<br>
-      🛡️ <strong>30일 완주</strong>로 캐릭터 진화 및 방 꾸미기<br>
-      ☁️ <strong>상단 [동기화]</strong>로 스마트폰과 PC 실시간 연동
+<!-- 글로벌 상단 바 (PC/모바일 공통 480px 중앙 고정) -->
+<header id="global-header">
+  <div style="font-weight:800; color:#d4af37; font-size:16px; letter-spacing:1px; display:flex; align-items:center; gap:6px;">
+    <span>🏰</span> STRIDE 30
+  </div>
+  <button type="button" onclick="openCloudSheet()" style="background:#2a2a3e; border:1px solid #d4af37; color:#d4af37; padding:5px 12px; border-radius:18px; font-size:12px; font-weight:700; cursor:pointer;">☁️ 동기화</button>
+</header>
+<div style="height:48px;"></div>
+
+<!-- 1단계: 시네마틱 오프닝 스플래시 화면 -->
+<div id="splash-screen" style="position:fixed; inset:0; z-index:100000; background:#0b0c10 url("assets/castle-banner.jpg") center/cover no-repeat; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding:48px 24px; box-sizing:border-box; transition:opacity 0.8s ease;">
+  <div style="position:absolute; inset:0; background:linear-gradient(to bottom, rgba(11,12,16,0.3) 0%, rgba(11,12,16,0.85) 65%, #0b0c10 100%);"></div>
+  <div style="position:relative; z-index:2; text-align:center; margin-bottom:40px; animation:fadeInUp 1s ease;">
+    <div style="display:inline-block; border:1px solid rgba(212,175,55,0.6); padding:4px 14px; border-radius:20px; color:#d4af37; font-size:11px; letter-spacing:2px; margin-bottom:12px; background:rgba(0,0,0,0.4);">
+      30-DAY HABIT CHALLENGE
     </div>
-    <button type="button" onclick="handleStartChallenge()" style="width:100%; background:#d4af37; color:#12121c; border:none; padding:14px; border-radius:12px; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 4px 15px rgba(212,175,55,0.3);">
-      30일 루틴 시작하기 →
+    <h1 style="color:#f5f5f7; font-size:32px; font-weight:900; margin:0 0 8px 0; letter-spacing:1px; text-shadow:0 4px 20px rgba(0,0,0,0.8);">
+      STRIDE 30
+    </h1>
+    <p style="color:#c5c5d2; font-size:14px; margin:0; letter-spacing:0.5px;">
+      호그와트 마법 성과 함께 완성하는 30일 루프
+    </p>
+  </div>
+</div>
+
+<!-- 2단계: 서비스 목적 안내 온보딩 모달 -->
+<div id="introModal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(10,10,16,0.92); backdrop-filter:blur(6px); justify-content:center; align-items:center; padding:20px; box-sizing:border-box;">
+  <div style="width:100%; max-width:380px; background:#1a1a28; border:1px solid #d4af37; border-radius:20px; padding:28px 22px; box-shadow:0 16px 40px rgba(0,0,0,0.9); text-align:center; box-sizing:border-box;">
+    <div style="font-size:38px; margin-bottom:10px;">🛡️</div>
+    <h2 style="color:#d4af37; font-size:20px; margin:0 0 8px 0; font-weight:800;">어떤 앱인가요?</h2>
+    <p style="color:#b2b2c8; font-size:14px; line-height:1.6; margin:0 0 20px 0; word-break:keep-all;">
+      단순히 체크만 하는 지루한 체크리스트가 아닙니다.<br>
+      <strong>매일 3가지 루틴</strong>을 지키며 캐릭터와 나만의 방을 육성하는 <strong>30일 습관 게임</strong>입니다.
+    </p>
+    <div style="background:#11111a; border-radius:12px; padding:14px; margin-bottom:22px; text-align:left; font-size:13px; color:#cfcfe0; line-height:1.8;">
+      ✨ <strong>데일리 루틴:</strong> 매일 체크하고 골드 & 경험치 획득<br>
+      🏰 <strong>성 리모델링:</strong> 목표 달성 시 가구와 마법 방 해금<br>
+      ☁️ <strong>실시간 연동:</strong> 상단 동기화로 모바일·PC 완벽 호환
+    </div>
+    <button type="button" onclick="closeIntroAndStart()" style="width:100%; background:linear-gradient(135deg, #d4af37 0%, #aa820a 100%); color:#111; border:none; padding:14px; border-radius:12px; font-size:15px; font-weight:800; cursor:pointer; box-shadow:0 4px 15px rgba(212,175,55,0.3);">
+      루틴 시작하기 →
     </button>
   </div>
 </div>
 
 <script>
-  function handleStartChallenge() {
-    const modal = document.getElementById("introModal");
-    if (modal) modal.style.display = "none";
-    localStorage.setItem("stride30_intro_viewed", "true");
+  // 1. 페이지 로드 시 스플래시 유지 후 인트로 모달로 전환
+  window.addEventListener("DOMContentLoaded", () => {
+    const splash = document.getElementById("splash-screen");
+    const intro = document.getElementById("introModal");
+
+    setTimeout(() => {
+      if (splash) {
+        splash.style.opacity = "0";
+        setTimeout(() => {
+          splash.style.display = "none";
+          intro.style.display = "flex";
+        }, 700);
+      }
+    }, 1500); // 메인 타이틀 사진 1.5초 유지
+  });
+
+  function closeIntroAndStart() {
+    const intro = document.getElementById("introModal");
+    if (intro) intro.style.display = "none";
     
-    // 소개가 닫힌 후 캐릭터 설정 함수가 있다면 그때 실행
     if (typeof showSetupModal === "function") {
       showSetupModal();
     } else if (typeof openCharacterModal === "function") {
       openCharacterModal();
     }
   }
-
-  // 페이지 로드 시 기존 MBTI 강제 팝업 일시 중단
-  window.addEventListener("DOMContentLoaded", () => {
-    const visited = localStorage.getItem("stride30_intro_viewed");
-    const intro = document.getElementById("introModal");
-    if (visited === "true") {
-      if (intro) intro.style.display = "none";
-    } else {
-      if (intro) intro.style.display = "flex";
-      // 혹시 뒤에 열린 모달이 있다면 intro 뒤로 숨김
-      const charModal = document.getElementById("charSetupModal") || document.getElementById("setupModal") || document.getElementById("mbtiModal");
-      if (charModal) {
-        charModal.style.zIndex = "1000";
-      }
-    }
-  });
 </script>
+
+
+
 
   
 
