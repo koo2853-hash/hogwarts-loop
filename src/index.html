@@ -3196,5 +3196,192 @@
       }
     };
   </script>
+
+<!-- 5문항 캐릭터 소팅 & MBTI 기숙사 배정 모달 -->
+<div id="sortingModal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(10,10,16,0.85); justify-content:center; align-items:center; padding:16px; box-sizing:border-box;">
+  <div style="width:100%; max-width:400px; background:#181824; border:1px solid #d4af37; border-radius:18px; padding:24px 20px; box-shadow:0 12px 35px rgba(0,0,0,0.9); box-sizing:border-box; color:#f0f0f5; text-align:center;">
+    
+    <!-- 상단 진행 바 -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <span style="font-size:11px; letter-spacing:1px; color:#d4af37; font-weight:700;">HOGWARTS SORTING CEREMONY</span>
+      <span id="sortStepText" style="font-size:12px; color:#8e8ea0; font-weight:600;">1 / 6</span>
+    </div>
+
+    <!-- 질문 카드 영역 -->
+    <div id="questionContainer" style="min-height:220px; display:flex; flex-direction:column; justify-content:center;">
+      <div id="qIcon" style="font-size:36px; margin-bottom:10px;">🪞</div>
+      <h3 id="qTitle" style="font-size:17px; margin:0 0 8px 0; color:#fff; word-break:keep-all;">Q1. 아침 첫 거울</h3>
+      <p id="qDesc" style="font-size:13px; color:#a0a0b2; margin:0 0 20px 0; word-break:keep-all;">잠에서 깨어 거울을 마주했을 때 나의 눈빛은?</p>
+      
+      <div id="optionsContainer" style="display:flex; flex-direction:column; gap:10px;">
+        <!-- 옵션 버튼이 자바스크립트로 동적 렌더링됩니다 -->
+      </div>
+    </div>
+
+    <!-- MBTI 최종 선택 영역 (Step 6) -->
+    <div id="mbtiStepContainer" style="display:none;">
+      <div style="font-size:36px; margin-bottom:8px;">📜</div>
+      <h3 style="font-size:17px; margin:0 0 6px 0; color:#d4af37;">호그와트 기숙사 배정</h3>
+      <p style="font-size:13px; color:#a0a0b2; margin:0 0 16px 0;">나의 MBTI를 선택하면 4대 기숙사 룸으로 자동 배정됩니다.</p>
+      <select id="userMbtiSelect" style="width:100%; padding:12px; background:#101018; border:1px solid #d4af37; color:#fff; border-radius:10px; font-size:15px; margin-bottom:20px; outline:none;">
+        <option value="ENTP">ENTP (그리핀도르)</option>
+        <option value="ENFP">ENFP (그리핀도르)</option>
+        <option value="ENTJ">ENTJ (슬리데린)</option>
+        <option value="ESTP">ESTP (그리핀도르)</option>
+        <option value="ESTJ">ESTJ (슬리데린)</option>
+        <option value="INTJ">INTJ (슬리데린)</option>
+        <option value="INTP">INTP (래번클로)</option>
+        <option value="INFJ">INFJ (래번클로)</option>
+        <option value="INFP">INFP (래번클로)</option>
+        <option value="ISFP">ISFP (후플푸프)</option>
+        <option value="ISFJ">ISFJ (후플푸프)</option>
+        <option value="ISTP">ISTP (슬리데린)</option>
+        <option value="ISTJ">ISTJ (후플푸프)</option>
+        <option value="ENFJ">ENFJ (후플푸프)</option>
+        <option value="ESFJ">ESFJ (후플푸프)</option>
+        <option value="ESFP">ESFP (그리핀도르)</option>
+      </select>
+      <button type="button" onclick="finalizeCharacterCreation()" style="width:100%; background:linear-gradient(135deg, #d4af37 0%, #aa820a 100%); color:#111; border:none; padding:13px; border-radius:10px; font-size:15px; font-weight:800; cursor:pointer;">
+        내 캐릭터 완성하고 입학하기 →
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // 5문항 소팅 질문 데이터
+  const sortingQuestions = [
+    {
+      icon: "🪞",
+      title: "Q1. 아침 첫 거울",
+      desc: "잠에서 깨어 거울을 마주했을 때 나의 눈빛은?",
+      options: [
+        { label: "서늘하고 단정한 직관적인 눈매", trait: "sharp" },
+        { label: "둥글고 생기 넘치는 호기심 어린 눈매", trait: "soft" }
+      ]
+    },
+    {
+      icon: "✂️",
+      title: "Q2. 헤어 스타일",
+      desc: "30일 루틴 동안 유지할 머리 모양은?",
+      options: [
+        { label: "귀 뒤로 깔끔하게 넘긴 흑발 스트레이트/숏", trait: "clean" },
+        { label: "어깨선 아래로 자연스럽게 흐르는 브라운 웨이브", trait: "wave" }
+      ]
+    },
+    {
+      icon: "👔",
+      title: "Q3. 제복 실루엣",
+      desc: "아카데미 교복을 걸치는 나의 스타일은?",
+      options: [
+        { label: "깃을 바짝 세운 슬림핏 블레이저 & 타이", trait: "slim" },
+        { label: "루즈하고 포근하게 감싸는 오버핏 케이프 니트", trait: "loose" }
+      ]
+    },
+    {
+      icon: "🖋️",
+      title: "Q4. 루틴 파트너",
+      desc: "책상 위에 항상 올려둘 나만의 상징물은?",
+      options: [
+        { label: "은도금 깃펜과 두꺼운 가죽 저널 노트", trait: "pen" },
+        { label: "잎사귀가 돋아나는 작은 약초 유리 화분", trait: "plant" }
+      ]
+    },
+    {
+      icon: "🕯️",
+      title: "Q5. 활동 시간대",
+      desc: "하루 중 가장 높은 집중력이 터지는 순간은?",
+      options: [
+        { label: "푸른 새벽빛이 창문으로 들어오는 아침", trait: "morning" },
+        { label: "주황빛 스탠드 불빛만 켜진 고요한 심야", trait: "night" }
+      ]
+    }
+  ];
+
+  let currentSortStep = 0;
+  const userChoices = [];
+
+  function renderSortStep() {
+    const qCont = document.getElementById("questionContainer");
+    const mbtiCont = document.getElementById("mbtiStepContainer");
+    const stepText = document.getElementById("sortStepText");
+
+    if (currentSortStep < sortingQuestions.length) {
+      qCont.style.display = "flex";
+      mbtiCont.style.display = "none";
+      stepText.innerText = (currentSortStep + 1) + " / 6";
+
+      const q = sortingQuestions[currentSortStep];
+      document.getElementById("qIcon").innerText = q.icon;
+      document.getElementById("qTitle").innerText = q.title;
+      document.getElementById("qDesc").innerText = q.desc;
+
+      const optsCont = document.getElementById("optionsContainer");
+      optsCont.innerHTML = "";
+
+      q.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.innerText = opt.label;
+        btn.style.cssText = "width:100%; padding:13px 14px; background:#12121c; border:1px solid #2e2e42; border-radius:10px; color:#e0e0ea; font-size:14px; text-align:left; cursor:pointer; transition:all 0.2s; font-weight:500;";
+        btn.onmouseover = () => { btn.style.borderColor = "#d4af37"; btn.style.background = "#1d1d2c"; };
+        btn.onmouseout = () => { btn.style.borderColor = "#2e2e42"; btn.style.background = "#12121c"; };
+        btn.onclick = () => {
+          userChoices.push(opt.trait);
+          currentSortStep++;
+          renderSortStep();
+        };
+        optsCont.appendChild(btn);
+      });
+    } else {
+      // Step 6: MBTI 선택
+      qCont.style.display = "none";
+      mbtiCont.style.display = "block";
+      stepText.innerText = "6 / 6";
+    }
+  }
+
+  // 인트로 화면의 "루틴 시작하기" 클릭 시 실행
+  function closeIntroAndStart() {
+    const intro = document.getElementById("introModal");
+    if (intro) intro.style.display = "none";
+    const sortModal = document.getElementById("sortingModal");
+    if (sortModal) {
+      sortModal.style.display = "flex";
+      currentSortStep = 0;
+      userChoices.length = 0;
+      renderSortStep();
+    }
+  }
+
+  // 최종 캐릭터 저장 및 방 진입
+  function finalizeCharacterCreation() {
+    const mbti = document.getElementById("userMbtiSelect").value;
+    
+    // 외형 인덱스 결정 (질문 조합에 따라 char-1 ~ char-4 매핑)
+    let charIndex = 1;
+    if (userChoices.includes("sharp") && userChoices.includes("clean")) charIndex = 1;
+    else if (userChoices.includes("sharp") && userChoices.includes("wave")) charIndex = 2;
+    else if (userChoices.includes("soft") && userChoices.includes("clean")) charIndex = 3;
+    else charIndex = 4;
+
+    const charAsset = "assets/char-" + charIndex + ".jpg";
+
+    // 상태 저장
+    if (typeof state !== "undefined") {
+      state.mbti = mbti;
+      state.avatar = charAsset;
+      state.traits = userChoices;
+      if (typeof safeSaveState === "function") safeSaveState();
+    }
+    localStorage.setItem("stride30_character", JSON.stringify({ mbti, avatar: charAsset, traits: userChoices }));
+
+    document.getElementById("sortingModal").style.display = "none";
+    alert(mbti + " 기숙사로 배정되었습니다! 마법 방으로 입장합니다.");
+    location.reload();
+  }
+</script>
+
 </body>
 </html>
