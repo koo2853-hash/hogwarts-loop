@@ -1,0 +1,3081 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>호그와트 30 · 기숙사 성 & 캐릭터 루틴</title>
+  <meta name="theme-color" content="#FAF6EE">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="호그와트 30">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #FAF6EE;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F3EDE0;
+      --border: #E5DCCA;
+      --border-strong: #D5C7AE;
+      --text-main: #2A241E;
+      --text-soft: #6F6456;
+      --text-muted: #9A8F7E;
+      --accent: #8E2C2C;
+      --accent-soft: #F9ECEC;
+      --gold: #C69330;
+      --gold-soft: #FCF4DF;
+      --clear: #2F7D57;
+      --clear-soft: #E9F6EF;
+      --cloak: #4B8BA4;
+      --cloak-soft: #E8F4F8;
+      --danger: #C54646;
+      --shadow: 0 8px 24px rgba(56, 42, 24, 0.08);
+    }
+
+    body[data-house="gryffindor"] { --accent: #9C2F2F; --accent-soft: #FAEBEB; }
+    body[data-house="ravenclaw"]  { --accent: #274B7A; --accent-soft: #EAF1FA; }
+    body[data-house="hufflepuff"] { --accent: #A97719; --accent-soft: #FBF4E2; }
+    body[data-house="slytherin"]  { --accent: #24664B; --accent-soft: #E8F5EF; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #282320 0%, #161311 100%);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 920px;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.65);
+    }
+
+    @media (min-width: 500px) {
+      .app-shell {
+        height: min(94dvh, 880px);
+        border-radius: 32px;
+        border: 5px solid #2D2621;
+      }
+    }
+
+    .app-shell.cloak-active {
+      border-color: var(--cloak);
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.65), 0 0 32px rgba(75, 139, 164, 0.45);
+    }
+
+    /* =====================================================================
+       LIVE KEYFRAME ANIMATIONS (Character Idle, Routine Scenes, Plaza)
+       ===================================================================== */
+    @keyframes charFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-5px) scale(1.015); }
+    }
+    @keyframes charJog {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      25% { transform: translateY(-8px) rotate(2deg); }
+      50% { transform: translateY(-1px) rotate(-1deg); }
+      75% { transform: translateY(-7px) rotate(2.5deg); }
+    }
+    @keyframes charSway {
+      0%, 100% { transform: rotate(-2.2deg) translateY(0); }
+      50% { transform: rotate(2.2deg) translateY(-3px); }
+    }
+    @keyframes charCelebrate {
+      0% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-16px) scale(1.12); }
+      60% { transform: translateY(-4px) scale(0.98); }
+      80% { transform: translateY(-10px) scale(1.05); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    @keyframes driftSlow {
+      0% { transform: translateX(-10%) translateY(0); opacity: 0.7; }
+      50% { transform: translateX(12%) translateY(-5px); opacity: 1; }
+      100% { transform: translateX(-10%) translateY(0); opacity: 0.7; }
+    }
+    @keyframes riseParticle {
+      0% { transform: translateY(14px) scale(0.7); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(-38px) scale(1.15); opacity: 0; }
+    }
+    @keyframes pulseAura {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.06); }
+    }
+    @keyframes wandSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(15deg) scale(1.16); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    @keyframes bgPan {
+      0%, 100% { transform: scale(1.04) translateX(0px); }
+      50% { transform: scale(1.08) translateX(-10px); }
+    }
+
+    /* =====================================================================
+       4-STEP ONBOARDING WIZARD OVERLAY
+       ===================================================================== */
+    .onboarding-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg-app);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .onboarding-overlay.open { display: flex; }
+
+    .ob-header {
+      padding: calc(13px + env(safe-area-inset-top, 0px)) 16px 10px;
+      background: #FFF;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .ob-progress-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .ob-prog-seg { height: 4px; border-radius: 999px; background: #E5DCCF; transition: background 0.25s; }
+    .ob-prog-seg.done { background: var(--accent); }
+    .ob-body {
+      flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 12px; -webkit-overflow-scrolling: touch;
+    }
+    .ob-footer {
+      flex-shrink: 0; padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+      background: #FFF; border-top: 1px solid var(--border); display: flex; gap: 8px;
+    }
+
+    .char-picker-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .char-opt {
+      border-radius: 13px; border: 2px solid var(--border); background: #FFF;
+      padding: 5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      transition: all 0.16s;
+    }
+    .char-opt img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 9px; display: block; }
+    .char-opt span { font-size: 9.5px; font-weight: 800; color: var(--text-soft); white-space: nowrap; }
+    .char-opt.active { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
+    .char-opt.active span { color: var(--accent); }
+
+    .mbti-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .mbti-btn {
+      padding: 8px 4px; border-radius: 9px; border: 1.5px solid var(--border-strong);
+      background: #FFF; color: var(--text-main); font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .mbti-btn.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
+
+    .preset-card {
+      padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border); background: #FFF;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer; text-align: left; transition: all 0.15s;
+    }
+    .preset-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .preset-check {
+      width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border-strong);
+      display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900;
+      flex-shrink: 0; background: #FFF; color: transparent;
+    }
+    .preset-card.selected .preset-check { background: var(--accent); border-color: var(--accent); color: #FFF; }
+
+    /* =====================================================================
+       TOP HUD
+       ===================================================================== */
+    .top-hud {
+      flex-shrink: 0;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 13px 8px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .brand-btn { display: flex; align-items: center; gap: 8px; background: transparent; border: none; cursor: pointer; text-align: left; min-width: 0; flex: 1; }
+    .hud-avatar-wrap {
+      position: relative; width: 38px; height: 38px; border-radius: 12px;
+      border: 2px solid var(--accent); overflow: hidden; flex-shrink: 0; background: var(--accent-soft);
+    }
+    .hud-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hud-house-badge {
+      position: absolute; bottom: -2px; right: -2px; width: 16px; height: 16px; border-radius: 50%;
+      background: #FFF; border: 1px solid var(--border-strong); font-size: 9px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hud-title { font-size: 13px; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-sub { font-size: 10px; font-weight: 700; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .hud-chips { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .chip {
+      height: 27px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--bg-soft); color: var(--text-main); font-size: 10px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 3px; cursor: pointer; white-space: nowrap; position: relative;
+    }
+    .chip.ticket { background: var(--gold-soft); border-color: var(--gold); color: #875F14; }
+    .chip.alert { background: #FFF0EE; border-color: #E08078; color: #B4372E; }
+    .chip.synced { background: var(--clear-soft); border-color: var(--clear); color: var(--clear); }
+
+    .notice-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 9px; border-radius: 9px; background: var(--gold-soft); border: 1px solid #E5C88B;
+      font-size: 10.5px; font-weight: 700; color: #6B4A0E; cursor: pointer;
+    }
+    .notice-banner.show { display: flex; }
+
+    .xp-strip { display: flex; align-items: center; gap: 8px; }
+    .xp-rail { flex: 1; height: 5px; border-radius: 999px; background: #EAE2D5; overflow: hidden; }
+    .xp-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); border-radius: 999px; transition: width 0.35s ease; }
+    .xp-txt { font-size: 9.5px; font-weight: 700; color: var(--text-soft); white-space: nowrap; }
+
+    /* =====================================================================
+       5-SCREEN STAGE
+       ===================================================================== */
+    .stage-viewport { flex: 1; min-height: 0; overflow: hidden; position: relative; }
+    .screens-track { display: flex; width: 500%; height: 100%; transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+    .game-screen {
+      width: 20%; height: 100%; padding: 9px 12px 10px;
+      display: flex; flex-direction: column; gap: 8px;
+      overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+    }
+
+    /* =====================================================================
+       SCREEN 0: FULL-FIT CASTLE MAP + VISIT REQUEST PANEL
+       ===================================================================== */
+    .house-filter-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; flex-shrink: 0; }
+    .house-tab {
+      padding: 6px 2px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background: #FFF; color: var(--text-soft); font-size: 10px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .house-tab.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
+
+    .castle-frame {
+      width: 100%; flex-shrink: 0; background: #0F1322; border-radius: 15px;
+      border: 2px solid var(--border-strong); overflow: hidden; box-shadow: var(--shadow);
+    }
+    .castle-aspect { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0F1322; }
+    .castle-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .room-hotspot {
+      position: absolute; border-radius: 4px; border: 1px solid rgba(255, 240, 195, 0.2);
+      background: rgba(255, 242, 200, 0.03); cursor: pointer; transition: all 0.16s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .room-hotspot.is-mine {
+      border: 2px solid #FFD866; background: rgba(255, 216, 102, 0.25);
+      box-shadow: 0 0 10px rgba(255, 216, 102, 0.7); z-index: 4;
+    }
+    .room-hotspot.is-preview {
+      border: 2px solid #FFFFFF; background: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.85); z-index: 5;
+    }
+    .room-hotspot.is-occupied {
+      border: 1.5px dashed #7CE8FF; background: rgba(124, 232, 255, 0.16); z-index: 3;
+    }
+    .room-hotspot.is-approved {
+      border: 1.5px solid #6CE5A4; background: rgba(108, 229, 164, 0.2); z-index: 3;
+    }
+    .room-dot {
+      font-size: 7.5px; font-weight: 900; padding: 1px 3.5px; border-radius: 999px;
+      background: rgba(14, 12, 22, 0.84); color: #FFF4D4; line-height: 1.2; white-space: nowrap; pointer-events: none;
+    }
+    .room-hotspot.is-mine .room-dot { background: #FFD866; color: #1E1304; }
+    .room-hotspot.is-occupied .room-dot { background: #1B4B5E; color: #DDF7FF; }
+    .room-hotspot.is-approved .room-dot { background: #1E6B47; color: #E4FFF0; }
+
+    .castle-legend {
+      padding: 5px 10px; background: #141827; color: #D7CEBD; font-size: 10px; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255, 224, 140, 0.18);
+    }
+
+    .room-pill-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; flex-shrink: 0; }
+    .room-pill-btn {
+      padding: 6px 4px; border-radius: 9px; border: 1px solid var(--border-strong);
+      background: #FFF; color: var(--text-main); font-size: 10.5px; font-weight: 800; cursor: pointer;
+    }
+    .room-pill-btn.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
+    .room-pill-btn.mine { border-color: var(--gold); background: var(--gold-soft); color: #7C540F; }
+
+    .castle-info-card {
+      background: #FFF; border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow);
+    }
+    .resident-row {
+      display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+      border-radius: 12px; background: var(--bg-soft); border: 1px solid var(--border);
+    }
+    .resident-avatar {
+      width: 48px; height: 48px; border-radius: 14px; object-fit: cover;
+      border: 2px solid #FFF; box-shadow: 0 3px 10px rgba(0,0,0,0.12); flex-shrink: 0;
+    }
+    .room-thumb-mini {
+      width: 56px; height: 56px; border-radius: 11px; object-fit: cover;
+      border: 1.5px solid var(--border-strong); flex-shrink: 0;
+    }
+    .room-thumb-mini.locked { filter: blur(3.5px) brightness(0.85); }
+
+    /* =====================================================================
+       SCREEN 1: MY ROOM + LIVING CHARACTER + PROMPT REMODEL
+       ===================================================================== */
+    .room-stage-card {
+      position: relative; width: 100%; aspect-ratio: 1 / 0.88; max-height: 315px;
+      border-radius: 18px; overflow: hidden; border: 1.5px solid var(--border-strong);
+      background: #EFE7D9; box-shadow: var(--shadow); flex-shrink: 0;
+    }
+    .room-hero-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.35s ease, transform 0.4s ease; }
+
+    .room-magic-veil {
+      position: absolute; inset: 0; z-index: 12; background: rgba(255, 250, 240, 0.88);
+      backdrop-filter: blur(6px); display: none; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px; text-align: center;
+    }
+    .room-magic-veil.active { display: flex; }
+    .magic-wand-icon { font-size: 40px; animation: wandSpin 0.8s ease-in-out infinite; }
+
+    /* Live Character Inside My Room (Main Game Home Focal Point) */
+    .room-char-stage {
+      position: absolute; bottom: 48px; left: 12px; right: 12px; z-index: 5;
+      display: flex; align-items: flex-end; gap: 10px; pointer-events: auto;
+    }
+    .room-char-avatar-box {
+      position: relative; width: 82px; height: 82px; border-radius: 50%;
+      border: 3.5px solid #FFF; box-shadow: 0 10px 26px rgba(42, 32, 20, 0.34);
+      overflow: hidden; cursor: pointer; background: #FFF; flex-shrink: 0;
+      animation: charFloat 3s ease-in-out infinite;
+    }
+    .room-char-avatar-box.bounce-now { animation: charCelebrate 0.85s ease-in-out 1; border-color: #FFD866; }
+    .room-char-avatar-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .room-char-aura {
+      position: absolute; inset: -4px; border-radius: 50%;
+      border: 2px solid var(--cloak); animation: pulseAura 2s ease-in-out infinite; pointer-events: none; display: none;
+    }
+    .app-shell.cloak-active .room-char-aura { display: block; }
+
+    .room-speech-bubble {
+      background: rgba(255, 255, 255, 0.94); border: 1px solid var(--border-strong);
+      border-radius: 14px 14px 14px 4px; padding: 6px 10px; max-width: 195px;
+      font-size: 10.5px; font-weight: 700; color: var(--text-main);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14); cursor: pointer; line-height: 1.35;
+    }
+
+    .room-overlay-top {
+      position: absolute; top: 9px; left: 9px; right: 9px; z-index: 6;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .glass-pill {
+      padding: 5px 10px; border-radius: 999px; background: rgba(255, 252, 246, 0.92);
+      border: 1px solid rgba(190, 170, 140, 0.55); font-size: 10.5px; font-weight: 800; color: var(--text-main);
+      backdrop-filter: blur(8px);
+    }
+    .room-overlay-bottom {
+      position: absolute; bottom: 8px; left: 9px; right: 9px; z-index: 6;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .remodel-cta-btn {
+      padding: 8px 13px; border-radius: 999px; border: none;
+      background: linear-gradient(135deg, #D59B2E, #B77C17); color: #FFF;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 5px 14px rgba(173, 118, 22, 0.42);
+    }
+
+    .album-strip {
+      display: flex; align-items: center; gap: 7px; overflow-x: auto; padding: 2px 1px;
+      scrollbar-width: none;
+    }
+    .album-strip::-webkit-scrollbar { display: none; }
+    .album-thumb {
+      width: 52px; height: 52px; border-radius: 11px; border: 2px solid var(--border);
+      overflow: hidden; flex-shrink: 0; cursor: pointer; position: relative; background: #EEE;
+    }
+    .album-thumb.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .album-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .album-tag {
+      position: absolute; bottom: 0; left: 0; right: 0; background: rgba(25, 20, 16, 0.72);
+      color: #FFF; font-size: 8px; font-weight: 700; text-align: center; padding: 1px 0;
+    }
+
+    /* =====================================================================
+       SHARED CARDS, GUIDE CALLOUTS, CONTROLS
+       ===================================================================== */
+    .card {
+      background: #FFF; border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; display: flex; flex-direction: column; gap: 9px; box-shadow: var(--shadow);
+    }
+    .guide-box {
+      padding: 9px 11px; border-radius: 12px; background: #FFFBF0;
+      border: 1px solid #EAD7A8; font-size: 11px; line-height: 1.5; color: #5E481B;
+    }
+    .guide-box strong { color: #3E2E0C; }
+
+    .cloak-card {
+      padding: 10px 12px; border-radius: 14px; background: var(--cloak-soft);
+      border: 1.5px solid #B5D4E0; display: flex; flex-direction: column; gap: 7px;
+    }
+    .cloak-card.active { background: #D8EEF6; border-color: var(--cloak); }
+
+    .bar-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .seg-tabs {
+      display: flex; gap: 4px; background: var(--bg-soft); padding: 3px;
+      border-radius: 11px; border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .seg-btn {
+      flex: 1; padding: 6px 5px; border-radius: 8px; border: none; background: transparent;
+      color: var(--text-soft); font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .seg-btn.active { background: #FFF; color: var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+    .tag-pill {
+      padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(0,0,0,0.06); white-space: nowrap;
+    }
+    .tag-pill.gold { background: var(--gold-soft); color: #8A6114; }
+    .tag-pill.clear { background: var(--clear-soft); color: var(--clear); }
+    .tag-pill.cloak { background: var(--cloak-soft); color: var(--cloak); }
+
+    /* =====================================================================
+       SCREEN 2: ANIMATED LIVING QUEST DECK
+       ===================================================================== */
+    .quest-carousel-wrap { display: flex; flex-direction: column; gap: 7px; }
+    .carousel-viewport { overflow: hidden; border-radius: 16px; }
+    .carousel-track { display: flex; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+    .carousel-slide { width: 100%; flex-shrink: 0; padding: 1px; }
+
+    /* Immersive 16:9 Live Cinematic Routine Stage */
+    .routine-live-stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+      border: 1.5px solid var(--border-strong); background: #262220;
+      box-shadow: 0 6px 18px rgba(48, 36, 20, 0.14);
+    }
+    .routine-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      animation: bgPan 11s ease-in-out infinite;
+    }
+    .routine-bg.motion-run-bg { animation: bgPan 6s ease-in-out infinite; }
+    .routine-bg.done-glow { filter: brightness(1.07) saturate(1.12); }
+
+    .routine-fx-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 2;
+    }
+    .routine-stage-scrim {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none;
+      background: linear-gradient(180deg, rgba(20, 18, 28, 0.14) 0%, rgba(20, 18, 28, 0) 45%, rgba(20, 18, 28, 0.62) 100%);
+    }
+    .live-badge {
+      position: absolute; top: 8px; left: 8px; z-index: 4;
+      padding: 3px 9px; border-radius: 999px; background: rgba(20, 18, 28, 0.68);
+      color: #FFF; font-size: 9.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;
+      backdrop-filter: blur(6px);
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #59E699; animation: pulseAura 1.4s infinite; }
+
+    .routine-scene-footer {
+      position: absolute; bottom: 8px; left: 9px; right: 9px; z-index: 4;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .routine-caption-pill {
+      background: rgba(255, 253, 248, 0.92); backdrop-filter: blur(6px);
+      border-radius: 10px; padding: 5px 9px; font-size: 10.5px; font-weight: 800; color: var(--text-main);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2); flex: 1; min-width: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .routine-mini-me {
+      width: 32px; height: 32px; border-radius: 50%; border: 2px solid #FFF;
+      overflow: hidden; flex-shrink: 0; box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+    }
+    .routine-mini-me img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .routine-done-ribbon {
+      position: absolute; top: 8px; right: 8px; z-index: 5;
+      padding: 4px 9px; border-radius: 999px; background: linear-gradient(135deg, #2F7D57, #3E9E6E);
+      color: #FFF; font-size: 10px; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .quest-help-strip {
+      padding: 6px 9px; border-radius: 9px; background: #FFFBF0; border: 1px solid #EAD7A8;
+      font-size: 10.5px; color: #5E481B; line-height: 1.4;
+    }
+
+    .lumos-box {
+      padding: 8px 10px; border-radius: 11px; background: var(--bg-soft);
+      border-left: 3px solid var(--gold); font-size: 11.5px; line-height: 1.45;
+    }
+    .rune-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .rune-btn {
+      padding: 6px 4px; border-radius: 9px; border: 1px solid var(--border-strong);
+      background: #FFF; font-size: 10.5px; font-weight: 800; color: var(--text-soft); cursor: pointer;
+    }
+    .rune-btn[data-state="lumos"] { background: var(--gold-soft); border-color: var(--gold); color: #8A6114; }
+    .rune-btn[data-state="full"] { background: var(--clear-soft); border-color: var(--clear); color: var(--clear); }
+
+    .step-btn {
+      width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: #FFF; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .pager-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pager-arrow {
+      width: 30px; height: 28px; border-radius: 9px; border: 1px solid var(--border-strong);
+      background: #FFF; color: var(--text-main); font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .dots { display: flex; align-items: center; justify-content: center; gap: 5px; flex: 1; }
+    .dot { width: 6px; height: 6px; border-radius: 999px; background: #D4C8B4; border: none; cursor: pointer; transition: all 0.2s; }
+    .dot.active { width: 18px; background: var(--accent); }
+
+    /* =====================================================================
+       SCREEN 3: REVIEW & 30-DAY STAMPS
+       ===================================================================== */
+    .stamp-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+    .stamp-day {
+      aspect-ratio: 1 / 1; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg-soft); color: var(--text-soft); font-size: 9.5px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stamp-day.lit { background: linear-gradient(135deg, #D59B2E, #B77C17); border-color: #B77C17; color: #FFF; }
+
+    /* =====================================================================
+       SCREEN 4: SHARED GATHERING PLAZA + BUDDY + BANQUET
+       ===================================================================== */
+    .zone-tabs { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .zone-tabs::-webkit-scrollbar { display: none; }
+    .zone-pill {
+      padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: #FFF; color: var(--text-soft); font-size: 10.5px; font-weight: 800;
+      white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    }
+    .zone-pill.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
+
+    .plaza-stage {
+      position: relative; width: 100%; height: 225px; border-radius: 16px; overflow: hidden;
+      border: 2px solid var(--border-strong); background: #221D1A; box-shadow: var(--shadow);
+    }
+    .plaza-bg { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(0.96); }
+    .plaza-scrim {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(16,14,22,0.18) 0%, rgba(16,14,22,0.08) 45%, rgba(16,14,22,0.52) 100%);
+    }
+    .plaza-header-pill {
+      position: absolute; top: 8px; left: 8px; right: 8px; z-index: 4;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .plaza-actor {
+      position: absolute; z-index: 5; display: flex; flex-direction: column; align-items: center;
+      cursor: pointer; transition: transform 0.2s;
+    }
+    .plaza-actor:hover { transform: scale(1.06); z-index: 8; }
+    .plaza-actor-bubble {
+      background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(180, 160, 130, 0.5);
+      border-radius: 10px; padding: 3px 7px; font-size: 9px; font-weight: 800; color: var(--text-main);
+      white-space: nowrap; max-width: 118px; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 4px; box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+    .plaza-actor-img-wrap {
+      width: 50px; height: 50px; border-radius: 50%; border: 2.5px solid #FFF;
+      overflow: hidden; box-shadow: 0 6px 14px rgba(0,0,0,0.34); background: #FFF;
+      animation: charFloat 3s ease-in-out infinite;
+    }
+    .plaza-actor.is-me .plaza-actor-img-wrap { border-color: #FFD866; box-shadow: 0 0 14px rgba(255, 216, 102, 0.85); }
+    .plaza-actor-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .plaza-actor-name {
+      margin-top: 3px; padding: 1px 6px; border-radius: 999px; background: rgba(18, 15, 22, 0.8);
+      color: #FFF; font-size: 9px; font-weight: 800; white-space: nowrap;
+    }
+    .plaza-actor.is-me .plaza-actor-name { background: #D59B2E; color: #FFF; }
+    .plaza-fx-burst {
+      position: absolute; font-size: 22px; pointer-events: none; z-index: 9;
+      animation: riseParticle 1.4s ease-out forwards;
+    }
+
+    /* =====================================================================
+       INPUTS & BUTTONS
+       ===================================================================== */
+    .input, .textarea, .select {
+      width: 100%; border-radius: 10px; border: 1px solid var(--border-strong);
+      background: #FFFDF9; color: var(--text-main); font-family: inherit; font-size: 12px;
+      padding: 8px 10px; outline: none;
+    }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--accent); }
+    .textarea { resize: none; min-height: 54px; line-height: 1.45; }
+
+    .btn-pair { display: flex; gap: 7px; }
+    .btn {
+      padding: 9px 11px; border-radius: 11px; border: 1px solid var(--border-strong);
+      background: #FFF; color: var(--text-main); font-size: 11.5px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #FFF; }
+    .btn.gold { background: linear-gradient(135deg, #D59B2E, #B77C17); border-color: #B77C17; color: #FFF; }
+    .btn.clear-on { background: var(--clear); border-color: var(--clear); color: #FFF; }
+    .btn.lumos { background: var(--gold-soft); border-color: var(--gold); color: #8A6114; }
+    .btn.lumos.active { background: var(--gold); color: #FFF; }
+    .btn.cloak { background: var(--cloak); border-color: var(--cloak); color: #FFF; }
+    .btn.danger { background: #FFF2F2; border-color: #E4B4B4; color: var(--danger); }
+    .btn-pair > .btn { flex: 1; }
+
+    /* =====================================================================
+       BOTTOM NAVIGATION
+       ===================================================================== */
+    .bottom-nav {
+      flex-shrink: 0; display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      background: #FFFFFF; border-top: 1px solid var(--border); gap: 3px;
+    }
+    .nav-btn {
+      border: none; background: transparent; border-radius: 11px; padding: 5px 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      color: var(--text-muted); font-size: 9.5px; font-weight: 800; cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 17px; line-height: 1; }
+    .nav-btn.active { background: var(--accent-soft); color: var(--accent); }
+
+    /* =====================================================================
+       BOTTOM SHEET MODAL & TOAST
+       ===================================================================== */
+    .sheet-backdrop {
+      position: absolute; inset: 0; z-index: 70; background: rgba(24, 19, 14, 0.54);
+      backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%; max-height: 88%; background: #FFFDF9; border-radius: 22px 22px 0 0;
+      border-top: 1.5px solid var(--border-strong); padding: 12px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+      display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
+      box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.25);
+    }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: #D7CBB6; margin: 0 auto 2px; }
+    .style-chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .style-chip {
+      padding: 6px 9px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: #FFF; color: var(--text-soft); font-size: 10.5px; font-weight: 800; cursor: pointer;
+    }
+    .style-chip.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
+
+    .prompt-preview {
+      padding: 9px 10px; border-radius: 10px; background: #23201D; color: #F5EEDB;
+      font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; line-height: 1.45;
+      max-height: 76px; overflow-y: auto;
+    }
+
+    .toast {
+      position: absolute; top: calc(56px + env(safe-area-inset-top, 0px)); left: 50%;
+      transform: translate(-50%, -14px); background: #27211B; color: #FFF8EA;
+      padding: 8px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 90;
+      white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.3);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body data-house="gryffindor">
+  <div class="app-shell" id="appShell">
+
+    <!-- ===================================================================
+         4-STEP ONBOARDING WIZARD (Character + MBTI -> House/Room -> Routines)
+         =================================================================== -->
+    <div class="onboarding-overlay" id="onboardingOverlay">
+      <div class="ob-header">
+        <div class="bar-row">
+          <strong style="font-size:15px;" id="obTitle">🎩 1/4 · 내 캐릭터 & MBTI 등록</strong>
+          <div style="display:flex; gap:5px;">
+            <button class="chip" onclick="forceRefreshApp()">🔄 새로고침</button>
+            <button class="chip" onclick="skipOnboarding()">건너뛰기</button>
+          </div>
+        </div>
+        <div class="ob-progress-row" id="obProgress">
+          <div class="ob-prog-seg done"></div>
+          <div class="ob-prog-seg"></div>
+          <div class="ob-prog-seg"></div>
+          <div class="ob-prog-seg"></div>
+        </div>
+      </div>
+      <div class="ob-body" id="obBody"></div>
+      <div class="ob-footer" id="obFooter"></div>
+    </div>
+
+    <!-- TOP HUD -->
+    <header class="top-hud">
+      <div class="hud-row">
+        <button class="brand-btn" onclick="openCharacterSheet()" title="내 캐릭터 & 프로필 꾸미기">
+          <div class="hud-avatar-wrap">
+            <img id="hudAvatar" src="./assets/char-1.jpg" alt="내 캐릭터">
+            <span class="hud-house-badge" id="hudCrest">🦁</span>
+          </div>
+          <div style="min-width:0;">
+            <div class="hud-title" id="hudName">수습 마법사 · 404호</div>
+            <div class="hud-sub" id="hudHouseSub">그리핀도르 (4F) · 캐릭터 탭해서 꾸미기</div>
+          </div>
+        </button>
+        <div class="hud-chips">
+          <button class="chip" id="refreshBtn" onclick="forceRefreshApp()" style="background:#FFF; border-color:var(--accent); color:var(--accent);">🔄 새로고침</button>
+          <button class="chip alert" id="inboxChip" onclick="openInboxSheet()">🔔 1</button>
+          <button class="chip ticket" id="ticketChip" onclick="openRemodelSheet()">🎟️ 1</button>
+          <button class="chip" onclick="openSettingsSheet()">⚙️</button>
+        </div>
+      </div>
+      <div class="notice-banner" id="noticeBanner" onclick="openClubAdminSheet()">
+        <span id="noticeText" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📢 모임 공지</span>
+        <span style="flex-shrink:0; font-size:10px;">✏️</span>
+      </div>
+      <div class="xp-strip">
+        <div class="xp-rail"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+        <span class="xp-txt" id="xpText">LV.1 · 0/120 XP</span>
+      </div>
+    </header>
+
+    <!-- MAIN 5-SCREEN STAGE -->
+    <main class="stage-viewport">
+      <div class="screens-track" id="screensTrack">
+
+        <!-- ===============================================================
+             SCREEN 0 (MAIN HOME): MY CHARACTER & MY ROOM
+             =============================================================== -->
+        <section class="game-screen" id="tab-room">
+          <div class="room-stage-card" id="homeRoomStage" style="max-height:335px;">
+            <img id="myRoomHero" src="./assets/room-gryffindor.jpg" alt="내 기숙사 1인실" class="room-hero-img">
+
+            <!-- Magic transformation overlay -->
+            <div class="room-magic-veil" id="roomMagicVeil">
+              <div class="magic-wand-icon">🪄</div>
+              <strong style="font-size:14px; color:var(--accent);">프롬프트 마법으로 방을 꾸미는 중...</strong>
+              <span style="font-size:11px; color:var(--text-soft);" id="roomMagicCaption">파스텔 햇살과 소품을 배치하고 있어요 ✨</span>
+            </div>
+
+            <div class="room-overlay-top">
+              <span class="glass-pill" id="roomBadgeLabel">🦁 404호 · 1인실</span>
+              <span class="glass-pill" id="roomTicketStatus">🎟️ 티켓 1장</span>
+            </div>
+
+            <!-- Living My Character inside Room -->
+            <div class="room-char-stage">
+              <div class="room-char-avatar-box" id="homeCharBox" onclick="patMyCharacter()" title="캐릭터 터치해 인사하기">
+                <div class="room-char-aura"></div>
+                <img id="roomMyCharImg" src="./assets/char-1.jpg" alt="내 캐릭터">
+              </div>
+              <div class="room-speech-bubble" id="roomCharSpeech" onclick="openCharacterSheet()">
+                오늘도 작은 루틴 하나부터! ✨
+              </div>
+            </div>
+
+            <div class="room-overlay-bottom">
+              <button class="glass-pill" style="cursor:pointer;" onclick="openCharacterSheet()">👤 캐릭터 꾸미기</button>
+              <button class="remodel-cta-btn" onclick="openRemodelSheet()">🪄 프롬프트로 방 바꾸기</button>
+            </div>
+          </div>
+
+          <!-- Home Quick Routine & Castle Map Shortcuts -->
+          <div class="card" style="padding:10px 12px; gap:8px;">
+            <div class="bar-row">
+              <strong style="font-size:12.5px;" id="homeQuestSummary">⚔️ 오늘의 루틴 · 0/3 완료</strong>
+              <button class="btn primary" style="padding:6px 11px; font-size:11px;" onclick="goScreen(2)">루틴 하러가기 →</button>
+            </div>
+            <div class="btn-pair">
+              <button class="btn" style="padding:7px 8px; font-size:11px;" onclick="goScreen(1)">🏰 기숙사 성 지도</button>
+              <button class="btn" style="padding:7px 8px; font-size:11px;" onclick="goScreen(4)">🎪 공동 광장 가기</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="bar-row">
+              <strong style="font-size:12.5px;">✨ 내 방 인테리어 기록</strong>
+              <div style="display:flex; gap:5px;">
+                <button class="chip" onclick="openInviteSheet()">✉️ 친구 초대</button>
+                <button class="chip" onclick="openRoomEditSheet()">✏️ 메모</button>
+              </div>
+            </div>
+            <div class="album-strip" id="remodelAlbum"></div>
+            <div style="font-size:11.5px; color:var(--text-soft); line-height:1.45;" id="roomPromptQuote">
+              💡 위 <strong>[🪄 프롬프트로 방 바꾸기]</strong> 버튼을 눌러 원하는 분위기를 입력하면 방이 바로 바뀌어요!
+            </div>
+          </div>
+
+          <div class="card" style="padding:10px 12px;">
+            <div class="bar-row">
+              <strong style="font-size:12px;">🔓 내 방 공개 · 초대 상태</strong>
+              <button class="chip" id="roomPrivacyChip" onclick="cycleRoomPrivacy()">🔓 허가된 친구만</button>
+            </div>
+            <div style="font-size:11px; color:var(--text-soft);" id="roomGuestSummary">
+              방문 허가된 친구들이 내 방에 놀러와 응원을 남길 수 있어요.
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SCREEN 1: FULL-FIT CASTLE MAP + VISIT REQUEST / APPROVAL
+             =============================================================== -->
+        <section class="game-screen" id="tab-castle">
+          <div class="house-filter-row" id="houseFilterRow">
+            <button class="house-tab active" data-house="gryffindor" onclick="focusFloor('gryffindor')">🦁 4F 그리핀</button>
+            <button class="house-tab" data-house="slytherin" onclick="focusFloor('slytherin')">🐍 3F 슬리데린</button>
+            <button class="house-tab" data-house="ravenclaw" onclick="focusFloor('ravenclaw')">🦅 2F 래번클로</button>
+            <button class="house-tab" data-house="hufflepuff" onclick="focusFloor('hufflepuff')">🦡 1F 후플푸프</button>
+          </div>
+
+          <div class="castle-frame">
+            <div class="castle-aspect">
+              <img src="./assets/castle-map.jpg" alt="호그와트 30 성 단면도" class="castle-img">
+              <div id="castleHotspots"></div>
+            </div>
+            <div class="castle-legend">
+              <span>★ 노랑: 내 방 · 초록: 방문허가 · 점선: 이웃</span>
+              <span id="castleMemberCount">👥 입주 5명</span>
+            </div>
+          </div>
+
+          <div class="room-pill-grid" id="floorRoomPills"></div>
+
+          <div class="castle-info-card">
+            <div class="bar-row">
+              <div style="min-width:0;">
+                <div style="font-size:13.5px; font-weight:800;" id="selRoomTitle">404호 · 별빛 탑 1인실</div>
+                <div style="font-size:11px; color:var(--text-soft);" id="selRoomDesc">그리핀도르 4층 끝 코너의 아늑한 1인실</div>
+              </div>
+              <span class="tag-pill" id="selRoomFloor">4F</span>
+            </div>
+
+            <!-- Dynamic Resident / Common Zone Preview -->
+            <div id="selRoomPreviewBox"></div>
+
+            <div class="btn-pair" id="castleActionBtns"></div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SCREEN 2: ANIMATED LIVING QUEST DECK + UNIFIED CLOAK
+             =============================================================== -->
+        <section class="game-screen" id="tab-quests">
+          <div class="bar-row">
+            <div class="bar-row" style="gap:5px;">
+              <select id="monthSelect" class="select" style="width:auto; padding:5px 8px; font-weight:800; font-size:11.5px;" onchange="changeMonth(this.value)"></select>
+              <span class="tag-pill clear" id="monthRateBadge">0%</span>
+            </div>
+            <button class="btn primary" style="padding:6px 10px; font-size:11px;" onclick="openQuestModal()">+ 루틴 추가</button>
+          </div>
+
+          <!-- Unified Transparent Cloak Explanation & Toggle -->
+          <div class="cloak-card" id="cloakCard">
+            <div class="bar-row">
+              <div style="min-width:0;">
+                <strong style="font-size:12px; color:#23576C;">🧥 투명망토 (월 2회 공식 휴식권)</strong>
+                <div style="font-size:10.5px; color:#456D7E; line-height:1.35;">
+                  바쁘거나 아픈 날, 실패 대신 <strong>공식 휴식</strong>으로 보호받는 카드예요.
+                </div>
+              </div>
+              <button class="btn cloak" id="cloakBtn" style="padding:7px 10px; font-size:10.5px; flex-shrink:0;" onclick="toggleCloak()">🧥 쓰기 (2/2)</button>
+            </div>
+          </div>
+
+          <!-- Living Animated Quest Cards -->
+          <div class="quest-carousel-wrap">
+            <div class="carousel-viewport" id="questViewport">
+              <div class="carousel-track" id="questTrack"></div>
+            </div>
+            <div class="pager-bar">
+              <button class="pager-arrow" onclick="moveQuestCard(-1)">‹</button>
+              <div class="dots" id="questDots"></div>
+              <button class="pager-arrow" onclick="moveQuestCard(1)">›</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:9px 11px;">
+            <div class="bar-row">
+              <span style="font-size:11px; font-weight:800;">🎯 2027 나의 한 줄 연간 목표</span>
+              <button class="chip" onclick="openAnnualEditSheet()">✏️ 수정</button>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-soft);" id="annualGoalPreview">올해의 큰 방향을 적어두면 흔들릴 때 돌아올 수 있어요.</div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SCREEN 3: MONTHLY & QUARTERLY REVIEW (CLEAR EXPLANATION OF O.W.L.)
+             =============================================================== -->
+        <section class="game-screen" id="tab-review">
+          <div class="guide-box">
+            <strong>🦉 정기 점검(O.W.L.)이 뭔가요?</strong><br>
+            해리포터의 마법사 시험에서 따온 <strong>3개월마다 하는 나의 습관 점검표</strong>예요. 매일 아래 도장판을 찍고, 분기 말에 잘한 점·방해물·다음 시도를 적으면 <strong>🎟️ 방 꾸미기 티켓 +1</strong>을 받아요!
+          </div>
+
+          <!-- 30-day Stamp Board FIRST so daily value is immediate -->
+          <div class="card">
+            <div class="bar-row">
+              <strong style="font-size:12.5px;" id="stampTitle">✨ 1월 30일 실천 도장판</strong>
+              <span class="tag-pill gold" id="stampCountBadge">0 / 30일</span>
+            </div>
+            <div style="font-size:10.5px; color:var(--text-soft);">바쁜 날 최소 기준만 해도 그날 날짜를 눌러 도장을 찍으세요!</div>
+            <div class="stamp-grid" id="stampGrid"></div>
+          </div>
+
+          <div class="seg-tabs" id="owlQuarterTabs">
+            <button class="seg-btn active" data-q="Q1" onclick="selectOwlQuarter('Q1')">1분기(3월)</button>
+            <button class="seg-btn" data-q="Q2" onclick="selectOwlQuarter('Q2')">2분기(6월)</button>
+            <button class="seg-btn" data-q="Q3" onclick="selectOwlQuarter('Q3')">3분기(9월)</button>
+            <button class="seg-btn" data-q="Q4" onclick="selectOwlQuarter('Q4')">4분기(12월)</button>
+          </div>
+
+          <div class="card">
+            <div class="bar-row">
+              <strong style="font-size:12.5px;" id="owlRateText">1분기 평균 0%</strong>
+              <button class="btn gold" id="owlDoneBtn" style="padding:5px 10px; font-size:10.5px;" onclick="toggleOwlDone()">점검 완료 (+🎟️1)</button>
+            </div>
+            <div class="carousel-viewport" id="owlViewport">
+              <div class="carousel-track" id="owlTrack">
+                <div class="carousel-slide" style="display:flex; flex-direction:column; gap:7px;">
+                  <span class="tag-pill">1/4 · 방해물 찾기 (보가트)</span>
+                  <div style="font-size:10.5px; color:var(--text-soft);">이번 분기 루틴을 방해한 가장 큰 이유 1가지는 무엇이었나요?</div>
+                  <input type="text" class="input" id="owlDate" placeholder="점검 날짜 (예: 2027-03-31)" oninput="updateOwl('date', this.value)">
+                  <textarea class="textarea" id="owlBoggart" placeholder="예: 야근 후 피곤해서 운동화를 못 신었다 → 현관에 운동화 꺼내두기" oninput="updateOwl('boggart', this.value)"></textarea>
+                </div>
+                <div class="carousel-slide" style="display:flex; flex-direction:column; gap:7px;">
+                  <span class="tag-pill clear">2/4 · 잘한 점 & 아쉬운 점</span>
+                  <textarea class="textarea" id="owlKeep" placeholder="💚 잘해서 계속 유지할 점 (Keep)" oninput="updateOwl('keep', this.value)"></textarea>
+                  <textarea class="textarea" id="owlProblem" placeholder="🌧️ 버거워서 줄이거나 바꿀 점 (Problem)" oninput="updateOwl('problem', this.value)"></textarea>
+                </div>
+                <div class="carousel-slide" style="display:flex; flex-direction:column; gap:7px;">
+                  <span class="tag-pill gold">3/4 · 다음 분기 실험 1가지</span>
+                  <div style="font-size:10.5px; color:var(--text-soft);">다음 3개월에 딱 하나만 쉽게 바꿔본다면?</div>
+                  <textarea class="textarea" id="owlTry" placeholder="예: 주 5회 러닝 → 주 3회 + 루모스(산책 10분)으로 난이도 조정" oninput="updateOwl('tryAction', this.value)"></textarea>
+                </div>
+                <div class="carousel-slide" style="display:flex; flex-direction:column; gap:7px;">
+                  <span class="tag-pill">4/4 · 나에게 주는 작은 보상</span>
+                  <div style="font-size:10.5px; color:var(--text-soft);">3개월을 버텨낸 나를 위해 어떤 선물을 줄까요?</div>
+                  <textarea class="textarea" id="owlReward" placeholder="예: 맛있는 브런치 먹기, 새 러닝 양말 사기, 내 방 리모델링!" oninput="updateOwl('reward', this.value)"></textarea>
+                </div>
+              </div>
+            </div>
+            <div class="pager-bar">
+              <button class="pager-arrow" onclick="moveOwlCard(-1)">‹</button>
+              <div class="dots" id="owlDots"></div>
+              <button class="pager-arrow" onclick="moveOwlCard(1)">›</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SCREEN 4: SHARED PLAZA + BUDDY + BANQUET & RULES
+             =============================================================== -->
+        <section class="game-screen" id="tab-plaza">
+          <div class="guide-box" style="padding:8px 10px;">
+            <strong>🏛️ 광장·모임에서 할 수 있는 것</strong><br>
+            ① <strong>공동 광장</strong>에 캐릭터들이 모여 응원하기 · ② <strong>버디</strong>와 안부/방 초대 · ③ <strong>연말 결산 & 규칙</strong> 확인
+          </div>
+
+          <div class="seg-tabs" id="hallTabs">
+            <button class="seg-btn active" onclick="setHallTab(0)">🎪 공동 광장</button>
+            <button class="seg-btn" onclick="setHallTab(1)">🤝 버디·초대</button>
+            <button class="seg-btn" onclick="setHallTab(2)">🏆 연말·규칙</button>
+          </div>
+
+          <!-- Sub-panel 0: Interactive Shared Gathering Plaza -->
+          <div id="plazaSub0" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="zone-tabs" id="zoneTabs"></div>
+
+            <div class="plaza-stage" id="plazaStage">
+              <img id="plazaBg" src="./assets/zone-hall.jpg" alt="공동구역 광장" class="plaza-bg">
+              <div class="plaza-scrim"></div>
+              <div class="plaza-header-pill">
+                <span class="glass-pill" id="plazaZoneTitle">🏛️ 대강당</span>
+                <span class="glass-pill" id="plazaHeadcount">👥 4명 모임 중</span>
+              </div>
+              <div id="plazaActorsLayer"></div>
+            </div>
+
+            <div class="card" style="padding:10px 12px; gap:8px;">
+              <div style="font-size:11px; color:var(--text-soft);" id="plazaZoneDesc">
+                캐릭터를 탭하면 방 방문을 요청할 수 있어요!
+              </div>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="myPlazaStatusInput" class="input" style="flex:1; font-size:11.5px;" placeholder="내 캐릭터 말풍선 (예: 오늘 3km 뛰었어요! 🏃)" oninput="updateMyPlazaStatus(this.value)">
+              </div>
+              <div class="btn-pair">
+                <button class="btn primary" id="joinZoneBtn" onclick="joinCurrentZone()">📍 여기로 모이기</button>
+                <button class="btn gold" onclick="sendPlazaCheer()">✨ 다 같이 응원!</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel 1: Buddy Check-in & Room Invites -->
+          <div id="plazaSub1" style="display:none; flex-direction:column; gap:8px;">
+            <div class="card">
+              <div class="bar-row">
+                <strong style="font-size:13px;">🤝 이번 달 내 짝꿍 버디</strong>
+                <span class="tag-pill clear">서로 응원하는 1:1 짝꿍</span>
+              </div>
+              <div style="font-size:11px; color:var(--text-soft); line-height:1.45;">
+                다른 기숙사 멤버와 짝꿍이 되어 보름(15일)·월말(30일)에 가볍게 안부를 나누고 서로 방에 놀러가요.
+              </div>
+              <div class="btn-pair">
+                <input type="text" class="input" id="buddyPartnerName" placeholder="버디 닉네임" oninput="updateBuddyMeta('buddyPartnerName', this.value)">
+                <select class="select" id="buddyRoomSelect" style="width:128px; flex:none;" onchange="updateBuddyMeta('buddyPartnerRoom', this.value)">
+                  <option value="102">102호 (하윤)</option>
+                  <option value="401">401호 (민준)</option>
+                  <option value="202">202호 (지호)</option>
+                  <option value="301">301호 (서연)</option>
+                </select>
+              </div>
+              <input type="text" class="input" id="buddy1Note" placeholder="버디에게 남긴 응원 한 줄 (예: 이번 주 루모스 화이팅!)" oninput="updateBuddyNote(0, this.value)">
+              <div class="btn-pair">
+                <button class="btn" id="buddy1Btn" onclick="toggleBuddy(0)">☕ 1차 체크인(15일)</button>
+                <button class="btn" id="buddy2Btn" onclick="toggleBuddy(1)">🕯️ 2차 체크인(30일)</button>
+              </div>
+              <button class="btn gold" onclick="openInboxSheet()">💌 방 방문 요청·초대함 열기</button>
+            </div>
+          </div>
+
+          <!-- Sub-panel 2: Year-End Banquet & Clear Rules -->
+          <div id="plazaSub2" style="display:none; flex-direction:column; gap:8px;">
+            <div class="card">
+              <div class="bar-row">
+                <strong style="font-size:13px;">🏆 12월 연말 대연회 (결산)</strong>
+                <span class="tag-pill gold" id="bqAnnualRate">연간 0%</span>
+              </div>
+              <div style="font-size:11px; color:var(--text-soft);">1년 동안 쌓은 나의 기록과 기숙사 추억을 시상식처럼 기록해요.</div>
+              <input type="text" class="input" id="bqMvp" placeholder="🏅 올해 가장 뿌듯했던 순간 (MVP)" oninput="updateBanquet('mvp', this.value)">
+              <input type="text" class="input" id="bqResilience" placeholder="🔥 포기할 뻔했다가 다시 돌아온 순간 (불사조상)" oninput="updateBanquet('resilience', this.value)">
+              <input type="text" class="input" id="bqSeed2028" placeholder="🌱 2028년에 이어가고 싶은 습관 씨앗" oninput="updateBanquet('seed2028', this.value)">
+            </div>
+
+            <div class="card">
+              <div class="bar-row">
+                <strong style="font-size:12.5px;">📜 호그와트 30 핵심 약속</strong>
+                <button class="chip" onclick="openClubAdminSheet()">👑 수정</button>
+              </div>
+              <div class="lumos-box" id="ruleText1"></div>
+              <div class="lumos-box" id="ruleText2"></div>
+              <div class="lumos-box" id="ruleText3"></div>
+              <div class="btn-pair">
+                <a class="btn" style="text-decoration:none;" href="https://docs.google.com/spreadsheets/d/1tm0ZbtsoDLSyLrlxj4b1NbPpbuXv2RT3kSpGP8KJpLA/edit" target="_blank" rel="noopener">📊 구글 시트</a>
+                <button class="btn primary" onclick="exportData()">💾 백업 저장</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- BOTTOM 5-TAB NAVIGATION (Home: Character & Room First!) -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-screen="0" onclick="goScreen(0)"><span class="ico">🏠</span><span>홈·내 방</span></button>
+      <button class="nav-btn" data-screen="1" onclick="goScreen(1)"><span class="ico">🏰</span><span>기숙사 성</span></button>
+      <button class="nav-btn" data-screen="2" onclick="goScreen(2)"><span class="ico">⚔️</span><span>퀘스트</span></button>
+      <button class="nav-btn" data-screen="3" onclick="goScreen(3)"><span class="ico">📊</span><span>정기 점검</span></button>
+      <button class="nav-btn" data-screen="4" onclick="goScreen(4)"><span class="ico">🏛️</span><span>광장·모임</span></button>
+    </nav>
+
+    <!-- BOTTOM SHEET MODAL -->
+    <div class="sheet-backdrop" id="sheetBackdrop" onclick="if(event.target===this) closeSheet()">
+      <div class="sheet" id="sheetContent"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <input type="file" id="roomFileInput" accept="image/*" style="display:none;" onchange="handleRoomImageUpload(event)">
+    <input type="file" id="charFileInput" accept="image/*" style="display:none;" onchange="handleCharImageUpload(event)">
+    <input type="file" id="importInput" accept="application/json" style="display:none;" onchange="importData(event)">
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'hogwarts_loop_state_2027';
+    const CLOUD_AUTH_KEY = 'hogwarts_loop_cloud_auth';
+
+    const CHARACTER_PRESETS = [
+      { id: 'char-1', label: '티타임 로즈', img: './assets/char-1.jpg', defaultSpeech: '따뜻한 차 한 잔과 함께 오늘 루틴 시작! ☕' },
+      { id: 'char-2', label: '기록 안경', img: './assets/char-2.jpg', defaultSpeech: '작은 기록이 쌓여 마법이 돼요 📖' },
+      { id: 'char-3', label: '허브 보태니컬', img: './assets/char-3.jpg', defaultSpeech: '오늘도 무리하지 말고 천천히 자라나요 🌿' },
+      { id: 'char-4', label: '별빛 깃펜', img: './assets/char-4.jpg', defaultSpeech: '루모스 5분만 켜도 오늘 성공! ✨' }
+    ];
+
+    const HOUSE_META = {
+      gryffindor: { ko: '그리핀도르', icon: '🦁', floor: '4F', defaultRoom: '404', honor: '불사조 단장', pair: '후플푸프·래번클로', values: '용기·실행·도전', starterImg: './assets/room-gryffindor.jpg' },
+      ravenclaw:  { ko: '래번클로',   icon: '🦅', floor: '2F', defaultRoom: '204', honor: '별빛 현자',   pair: '그리핀도르·후플푸프', values: '호기심·지혜·기록', starterImg: './assets/room-ravenclaw.jpg' },
+      hufflepuff: { ko: '후플푸프',   icon: '🦡', floor: '1F', defaultRoom: '101', honor: '황금 오소리', pair: '슬리데린·그리핀도르', values: '다정·꾸준함·연대', starterImg: './assets/room-hufflepuff.jpg' },
+      slytherin:  { ko: '슬리데린',   icon: '🐍', floor: '3F', defaultRoom: '301', honor: '에메랄드 마스터', pair: '래번클로·후플푸프', values: '전략·집중·성취', starterImg: './assets/room-slytherin.jpg' }
+    };
+
+    const MBTI_TO_HOUSE = {
+      ESTP:'gryffindor', ESFP:'gryffindor', ENFP:'gryffindor', ENFJ:'gryffindor',
+      INTP:'ravenclaw',  INTJ:'ravenclaw',  ENTP:'ravenclaw',  INFJ:'ravenclaw',
+      ISFJ:'hufflepuff', ESFJ:'hufflepuff', ISTJ:'hufflepuff', INFP:'hufflepuff',
+      ENTJ:'slytherin',  ESTJ:'slytherin',  ISTP:'slytherin',  ISFP:'slytherin'
+    };
+    const ALL_MBTIS = ['ENFP','ENFJ','ESTP','ESFP','ENTP','INTP','INTJ','INFJ','INFP','ISFJ','ESFJ','ISTJ','ENTJ','ESTJ','ISTP','ISFP'];
+
+    const CASTLE_ROOMS = [
+      { id: '401', house: 'gryffindor', floor: '4F', name: '401호 · 다락 창가 1인실', desc: '그리핀도르 4층 왼쪽의 아늑한 1인실', l: 6.5, t: 13.0, w: 9.8, h: 18.5 },
+      { id: '402', house: 'gryffindor', floor: '4F', name: '402호 · 랜턴 1인실', desc: '따뜻한 황금 등불이 켜진 4층 방', l: 16.5, t: 13.0, w: 9.8, h: 18.5 },
+      { id: '403', house: 'gryffindor', floor: '4F', name: '403호 · 서까래 아지트', desc: '책상과 책이 가득한 조용한 1인실', l: 26.5, t: 13.0, w: 9.8, h: 18.5 },
+      { id: '404', house: 'gryffindor', floor: '4F', name: '404호 · 별빛 탑 1인실', desc: '그리핀도르 4층 끝 코너의 아늑한 방', l: 36.5, t: 13.0, w: 10.2, h: 18.5 },
+      { id: 'LOUNGE', house: 'gryffindor', floor: '4F', name: '4F 벽난로 대강당 라운지', desc: '모두 모여 회고와 수다를 나누는 공동구역', l: 60.5, t: 6.0, w: 30.0, h: 25.5, isCommon: true, zoneId: 'hall' },
+
+      { id: 'GYM', house: 'slytherin', floor: '3F', name: '3F 체력 수련실 (Gym)', desc: '러닝·근력 퀘스트 멤버들이 모이는 수련장', l: 6.5, t: 35.0, w: 40.2, h: 18.5, isCommon: true, zoneId: 'gym' },
+      { id: 'SPA', house: 'slytherin', floor: '3F', name: '3F 별빛 온천', desc: '투명망토 휴식 멤버들이 쉬어가는 힐링 구역', l: 60.5, t: 35.0, w: 20.0, h: 18.5, isCommon: true, zoneId: 'spa' },
+      { id: '301', house: 'slytherin', floor: '3F', name: '301호 · 호수 전망 1인실', desc: '슬리데린 3층 프라이빗 집중 방', l: 80.8, t: 35.0, w: 10.0, h: 18.5 },
+
+      { id: '202', house: 'ravenclaw', floor: '2F', name: '202호 · 서재 1인실', desc: '높은 책장과 사다리가 있는 독서가의 방', l: 6.5, t: 56.5, w: 9.8, h: 18.5 },
+      { id: '203', house: 'ravenclaw', floor: '2F', name: '203호 · 천문 망원경 방', desc: '황동 망원경이 놓인 래번클로 1인실', l: 16.5, t: 56.5, w: 9.8, h: 18.5 },
+      { id: '204', house: 'ravenclaw', floor: '2F', name: '204호 · 별빛 창가 1인실', desc: '푸른 고딕 창문 너머 달빛이 스미는 침실', l: 26.5, t: 56.5, w: 9.8, h: 18.5 },
+      { id: '205', house: 'ravenclaw', floor: '2F', name: '205호 · 아틀리에 1인실', desc: '책상과 필기구가 정돈된 몰입 공간', l: 36.5, t: 56.5, w: 10.2, h: 18.5 },
+      { id: '201', house: 'ravenclaw', floor: '2F', name: '2F 창작 공방', desc: '그림·글쓰기·독서 멤버들이 모이는 공방', l: 60.5, t: 56.5, w: 30.0, h: 18.5, isCommon: true, zoneId: 'atelier' },
+
+      { id: '101', house: 'hufflepuff', floor: '1F', name: '101호 · 햇살 정원 1인실', desc: '창가 초록 덩굴과 햇살이 가득한 방', l: 6.5, t: 78.0, w: 9.8, h: 18.5 },
+      { id: '102', house: 'hufflepuff', floor: '1F', name: '102호 · 허브 캐노피 방', desc: '허브 향기가 은은한 따뜻한 1인실', l: 16.5, t: 78.0, w: 9.8, h: 18.5 },
+      { id: '103', house: 'hufflepuff', floor: '1F', name: '103호 · 보태니컬 라운지 방', desc: '식물과 소파가 어우러진 휴식 1인실', l: 26.5, t: 78.0, w: 9.8, h: 18.5 },
+      { id: '104', house: 'hufflepuff', floor: '1F', name: '104호 · 온실 서재 1인실', desc: '따뜻한 나무 책장과 꽃무늬 침실', l: 36.5, t: 78.0, w: 10.2, h: 18.5 },
+      { id: 'KIT', house: 'hufflepuff', floor: '1F', name: '1F 따뜻한 키친', desc: '건강 식단과 티타임을 함께하는 주방', l: 60.5, t: 78.0, w: 30.0, h: 18.5, isCommon: true, zoneId: 'atelier' }
+    ];
+
+    /* Built-in Castle Neighbors (so visit requests, approvals, room touring & plaza gathering work immediately!) */
+    const DEFAULT_NEIGHBORS = [
+      {
+        id: 'hayoon', name: '하윤', house: 'hufflepuff', roomId: '102', mbti: 'ISFJ',
+        avatar: './assets/char-3.jpg', roomImg: './assets/room-greenhouse.jpg',
+        roomTitle: '햇살 유리 온실 1인실',
+        roomNote: '아침마다 허브차 마시고 식물 물 주며 하루를 열어요 🌿',
+        zoneId: 'hall', status: '오늘 루모스 10분 완료! ☕', xp: 340, isBuddy: true
+      },
+      {
+        id: 'minjun', name: '민준', house: 'gryffindor', roomId: '401', mbti: 'ENFP',
+        avatar: './assets/char-4.jpg', roomImg: './assets/room-gryffindor.jpg',
+        roomTitle: '따뜻한 우드 러너의 방',
+        roomNote: '주 3회 5km 러닝 도전 중! 운동장 같이 뛰실 분 🏃',
+        zoneId: 'field', status: '운동장 3km 뛰는 중! 🏃‍♂️', xp: 410
+      },
+      {
+        id: 'jiho', name: '지호', house: 'ravenclaw', roomId: '202', mbti: 'INTP',
+        avatar: './assets/char-2.jpg', roomImg: './assets/room-ravenclaw.jpg',
+        roomTitle: '별빛 서재 & 노트방',
+        roomNote: '매일 책 15쪽 + 영어 5분 꾸준히 쌓는 중 📖',
+        zoneId: 'atelier', status: '책 10쪽 읽고 메모 중 📖', xp: 290
+      },
+      {
+        id: 'seoyeon', name: '서연', house: 'slytherin', roomId: '301', mbti: 'ENTJ',
+        avatar: './assets/char-1.jpg', roomImg: './assets/room-pastel.jpg',
+        roomTitle: '프렌치 파스텔 냥이 방',
+        roomNote: '밝은 민트·핑크 벽난로와 고양이 있는 힐링 공간 🐱',
+        zoneId: 'spa', status: '투명망토로 푹 쉬는 중 🧥', xp: 370
+      }
+    ];
+
+    const SHARED_ZONES = [
+      { id: 'hall', name: '🏛️ 대강당', bg: './assets/zone-hall.jpg', desc: '기숙사 친구들이 모여 월간 회고와 티타임을 나누는 메인 강당이에요.' },
+      { id: 'field', name: '🏟️ 퀴디치 운동장', bg: './assets/zone-field.jpg', desc: '러닝·산책·체력 루틴 멤버들이 상쾌하게 함께 뛰는 야외 운동장이에요.' },
+      { id: 'gym', name: '🏋️ 3F Gym', bg: './assets/castle-map.jpg', desc: '홈트·필라테스·근력 퀘스트를 인증하고 응원하는 3층 체력 수련실이에요.' },
+      { id: 'spa', name: '♨️ 별빛 온천', bg: './assets/room-greenhouse.jpg', desc: '투명망토를 쓰고 죄책감 없이 쉬어가며 에너지를 충전하는 힐링 공간이에요.' },
+      { id: 'atelier', name: '🎨 공방·키친', bg: './assets/room-pastel.jpg', desc: '독서·글쓰기·그림·건강 식단 루틴을 함께 기록하는 아늑한 공방이에요.' }
+    ];
+
+    const ROUTINE_PRESETS = [
+      { id: 'run', category: '운동·러닝', name: '주 3회 러닝 또는 가벼운 운동', lumos: '운동복 입고 스트레칭 5분 또는 10분 산책', target: 12 },
+      { id: 'read', category: '독서·기록', name: '잠들기 전 독서 & 3줄 기록', lumos: '책 1쪽 펼치고 오늘 한 줄만 적기', target: 15 },
+      { id: 'study', category: '공부·창작', name: '영어 · 자격증 · 창작 20분 집중', lumos: '단어 3개 보기 또는 스케치 3분', target: 12 },
+      { id: 'calm', category: '마음·건강', name: '따뜻한 차 · 명상 · 일찍 잠들기', lumos: '물 한 잔 마시고 깊은 심호흡 3번', target: 15 },
+      { id: 'buddy', category: '버디·교류', name: '버디에게 근황 & 응원 한 줄 보내기', lumos: '광장에서 이모티콘 인사 1번 보내기', target: 4 }
+    ];
+
+    const REMODEL_STYLES = [
+      { id: 'pastel', label: '프렌치 파스텔', baseImg: './assets/room-pastel.jpg', filter: 'brightness(1.06) saturate(1.08)', tint: 'rgba(255, 224, 236, 0.14)', prompt: 'French pastel illustrated 1-person cozy bedroom, mint-blue gold walls, warm fireplace, blush bed, sleeping white cat' },
+      { id: 'greenhouse', label: '보태니컬 온실', baseImg: './assets/room-greenhouse.jpg', filter: 'brightness(1.05) saturate(1.1)', tint: 'rgba(216, 250, 232, 0.14)', prompt: 'Luminous 2.5D isometric glass conservatory botanical 1-person room, arched sunlit windows, blooming pink tree, ivy vines' },
+      { id: 'cream', label: '크림 우드 로파이', baseImg: './assets/room-hufflepuff.jpg', filter: 'brightness(1.08) contrast(0.96)', tint: 'rgba(255, 240, 210, 0.16)', prompt: 'Airy warm cream and light-oak wood 2.5D isometric 1-person studio bedroom, sunlit window blinds, cozy desk lamp' },
+      { id: 'mini3d', label: '따뜻한 3D 미니어처', baseImg: './assets/room-gryffindor.jpg', filter: 'brightness(1.05) saturate(1.06)', tint: 'rgba(255, 220, 175, 0.15)', prompt: 'Cozy 2.5D isometric 3D diorama 1-person bedroom, warm amber fairy lights, soft wooden floor, desk and bookshelves' },
+      { id: 'starlight', label: '별빛 천문대', baseImg: './assets/room-ravenclaw.jpg', filter: 'brightness(1.08) saturate(1.08)', tint: 'rgba(185, 212, 255, 0.16)', prompt: 'Dreamy twilight blue 2.5D isometric 1-person bedroom, warm bedside lamps, starry wall art, cozy bookshelves' }
+    ];
+
+    const PROMPT_CHIPS = [
+      '밝은 분위기 파스텔톤',
+      '햇살 가득한 창가 식물',
+      '아늑한 고양이와 난로',
+      '반짝이는 별빛 전구',
+      '따뜻한 우드 독서 책상'
+    ];
+
+    function getCurrentWeekKey() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 1);
+      return `${now.getFullYear()}-W${Math.ceil((((now - start) / 86400000) + start.getDay() + 1) / 7)}`;
+    }
+
+    function createEmptyMonth(seed = false) {
+      return {
+        cloakUsedCount: 0,
+        buddyPartnerName: '하윤',
+        buddyPartnerRoom: '102',
+        buddy: [{ done: false, note: '' }, { done: false, note: '' }],
+        stamps: [],
+        allClearRewarded: false,
+        quests: seed ? [
+          { id: 101, category: '운동·러닝', name: '주 3회 러닝 또는 산책', lumos: '운동복 입고 스트레칭 5분', target: 12, actual: 2, status: 'pending', weeks: ['full','pending','pending','pending'], boggartNote: '' },
+          { id: 102, category: '독서·기록', name: '잠들기 전 독서 & 3줄 기록', lumos: '책 1쪽 펼치고 한 줄 메모', target: 15, actual: 3, status: 'lumos', weeks: ['lumos','pending','pending','pending'], boggartNote: '' },
+          { id: '103'*1, category: '마음·건강', name: '따뜻한 차 · 스트레칭 휴식', lumos: '물 한 잔 마시고 심호흡 3번', target: 15, actual: 1, status: 'pending', weeks: ['pending','pending','pending','pending'], boggartNote: '' }
+        ] : []
+      };
+    }
+
+    function createDefaultState() {
+      const months = {};
+      for (let m = 1; m <= 12; m++) months[m] = createEmptyMonth(m === 1);
+      return {
+        onboarded: false,
+        wizardName: '',
+        mbti: '',
+        house: 'gryffindor',
+        roomId: '404',
+        avatarId: 'char-1',
+        customAvatarImg: '',
+        charSpeech: '오늘도 작은 루틴 하나부터! ✨',
+        myZoneId: 'hall',
+        roomPrivacy: 'approval', // 'approval' | 'public' | 'private'
+        visitPermissions: { hayoon: 'approved' }, // neighborId -> 'none' | 'requested' | 'approved'
+        incomingRequests: [
+          { id: 'req-1', fromId: 'minjun', fromName: '민준', fromRoom: '401', avatar: './assets/char-4.jpg', msg: '새로 입주하셨다길래 방 구경 가도 될까요? 🏠', status: 'pending' }
+        ],
+        guestbookByRoom: {
+          '102': [{ from: '지호', msg: '유리 온실 방 너무 예뻐요! 🌿' }]
+        },
+        annualGoal: '올해는 완벽주의 내려놓고, 작은 루모스 습관으로 12개월 완주하기',
+        activeMonth: 1,
+        activeOwlQuarter: 'Q1',
+        remodelTickets: 1,
+        lastWeeklyTicketWeek: getCurrentWeekKey(),
+        customRoomImg: '',
+        customRoomTitle: '',
+        customRoomPrompt: '',
+        remodelHistory: [],
+        clubSettings: {
+          notice: '',
+          rule1: '바쁜 날엔 최소 기준(루모스)만 해도 100% 성공으로 인정해요.',
+          rule2: '투명망토(공식 휴식권)는 월 2회, 죄책감 없이 쉬어가는 보호막이에요.',
+          rule3: '루틴 올클리어 또는 매주 1회 티켓으로 내 방을 프롬프트로 바꿀 수 있어요.'
+        },
+        months,
+        owl: {
+          Q1: { done: false, date: '', boggart: '', keep: '', problem: '', tryAction: '', reward: '' },
+          Q2: { done: false, date: '', boggart: '', keep: '', problem: '', tryAction: '', reward: '' },
+          Q3: { done: false, date: '', boggart: '', keep: '', problem: '', tryAction: '', reward: '' },
+          Q4: { done: false, date: '', boggart: '', keep: '', problem: '', tryAction: '', reward: '' }
+        },
+        banquet: { mvp: '', resilience: '', houseCup: '', seed2028: '' }
+      };
+    }
+
+    let state = createDefaultState();
+    let currentScreen = 0;
+    let activeFloorHouse = 'gryffindor';
+    let previewRoomId = '404';
+    let activePlazaZone = 'hall';
+    let questCardIdx = 0, owlCardIdx = 0, hallIdx = 0;
+    let activeHistoryIdx = -1;
+    let selectedStyleId = 'pastel';
+    let customPromptText = '';
+    let editingQuestId = null;
+    let celebratingQuestId = null;
+
+    // Onboarding state
+    let obStep = 1;
+    let obDraft = { name: '', mbti: '', house: 'gryffindor', roomId: '404', avatarId: 'char-1', selectedPresets: ['run', 'read', 'calm'], customRoutines: [] };
+
+    // Cloud sync state
+    let cloudAvailable = false, cloudAuth = null, castleDirectory = [], cloudPushTimer = null;
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.innerText = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function getMyAvatarSrc() {
+      if (state.customAvatarImg) return state.customAvatarImg;
+      const found = CHARACTER_PRESETS.find(c => c.id === state.avatarId) || CHARACTER_PRESETS[0];
+      return found.img;
+    }
+
+    function normalizeQuest(q) {
+      const weeks = Array.isArray(q.weeks) && q.weeks.length === 4 ? q.weeks : ['pending','pending','pending','pending'];
+      return {
+        id: q.id || Date.now() + Math.floor(Math.random() * 1000),
+        category: q.category || '운동·러닝',
+        name: q.name || '새로운 루틴',
+        lumos: q.lumos || '최소 5분만 실행하기',
+        target: Number(q.target) || 12,
+        actual: Number(q.actual) || 0,
+        status: q.status || 'pending',
+        weeks,
+        boggartNote: q.boggartNote || ''
+      };
+    }
+
+    function migrateState(saved) {
+      const base = createDefaultState();
+      if (!saved || typeof saved !== 'object') return base;
+      const merged = {
+        ...base, ...saved,
+        onboarded: Boolean(saved.onboarded),
+        avatarId: saved.avatarId || 'char-1',
+        customAvatarImg: saved.customAvatarImg || '',
+        charSpeech: saved.charSpeech || base.charSpeech,
+        myZoneId: saved.myZoneId || 'hall',
+        roomPrivacy: saved.roomPrivacy || 'approval',
+        visitPermissions: { ...base.visitPermissions, ...(saved.visitPermissions || {}) },
+        incomingRequests: Array.isArray(saved.incomingRequests) ? saved.incomingRequests : base.incomingRequests,
+        guestbookByRoom: { ...base.guestbookByRoom, ...(saved.guestbookByRoom || {}) },
+        remodelHistory: Array.isArray(saved.remodelHistory) ? saved.remodelHistory : [],
+        clubSettings: { ...base.clubSettings, ...(saved.clubSettings || {}) },
+        banquet: { ...base.banquet, ...(saved.banquet || {}) }
+      };
+      for (let m = 1; m <= 12; m++) {
+        if (saved.months && saved.months[m]) {
+          const sm = saved.months[m];
+          merged.months[m] = {
+            ...createEmptyMonth(false), ...sm,
+            cloakUsedCount: Math.min(2, Math.max(0, typeof sm.cloakUsedCount === 'number' ? sm.cloakUsedCount : (sm.cloakUsed ? 1 : 0))),
+            quests: (sm.quests || []).map(normalizeQuest),
+            buddy: Array.isArray(sm.buddy) && sm.buddy.length === 2 ? sm.buddy : [{ done: false, note: '' }, { done: false, note: '' }],
+            stamps: Array.isArray(sm.stamps) ? sm.stamps : []
+          };
+        }
+      }
+      ['Q1','Q2','Q3','Q4'].forEach(q => { if (saved.owl && saved.owl[q]) merged.owl[q] = { ...base.owl[q], ...saved.owl[q] }; });
+      const wkKey = getCurrentWeekKey();
+      if (merged.lastWeeklyTicketWeek !== wkKey) {
+        merged.lastWeeklyTicketWeek = wkKey;
+        merged.remodelTickets = (merged.remodelTickets || 0) + 1;
+      }
+      return merged;
+    }
+
+    function loadState() {
+      try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) state = migrateState(JSON.parse(raw)); } catch { state = createDefaultState(); }
+      try { const auth = localStorage.getItem(CLOUD_AUTH_KEY); if (auth) cloudAuth = JSON.parse(auth); } catch {}
+      activeFloorHouse = state.house || 'gryffindor';
+      previewRoomId = state.roomId || '404';
+      activePlazaZone = state.myZoneId || 'hall';
+      render();
+      if (!state.onboarded) startOnboarding();
+      initCloud();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+      scheduleCloudPush();
+    }
+    function saveStateSilent() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      scheduleCloudPush();
+    }
+
+    /* =====================================================================
+       4-STEP ONBOARDING WIZARD (With Character Selection!)
+       ===================================================================== */
+    function startOnboarding() {
+      obStep = 1;
+      obDraft = {
+        name: state.wizardName || '',
+        mbti: state.mbti || '',
+        house: state.house || 'gryffindor',
+        roomId: state.roomId || HOUSE_META[state.house || 'gryffindor'].defaultRoom,
+        avatarId: state.avatarId || 'char-1',
+        selectedPresets: ['run', 'read', 'calm'],
+        customRoutines: []
+      };
+      document.getElementById('onboardingOverlay').classList.add('open');
+      renderOnboarding();
+    }
+
+    function skipOnboarding() {
+      state.onboarded = true;
+      if (!state.wizardName) state.wizardName = '수습 마법사';
+      document.getElementById('onboardingOverlay').classList.remove('open');
+      saveState();
+      showToast('⚙️ 설정에서 언제든 입학 절차를 다시 할 수 있어요!');
+    }
+
+    function obPickAvatar(id) { obDraft.avatarId = id; renderOnboarding(); }
+    function obPickMbti(m) {
+      obDraft.mbti = m;
+      const h = MBTI_TO_HOUSE[m];
+      if (h) { obDraft.house = h; obDraft.roomId = HOUSE_META[h].defaultRoom; document.body.dataset.house = h; }
+      renderOnboarding();
+    }
+    function obPickHouse(h) { obDraft.house = h; obDraft.roomId = HOUSE_META[h].defaultRoom; document.body.dataset.house = h; renderOnboarding(); }
+    function obPickRoom(id) { obDraft.roomId = id; renderOnboarding(); }
+    function obTogglePreset(pid) {
+      obDraft.selectedPresets = obDraft.selectedPresets.includes(pid)
+        ? obDraft.selectedPresets.filter(x => x !== pid)
+        : [...obDraft.selectedPresets, pid];
+      renderOnboarding();
+    }
+    function obAddCustomRoutine() {
+      const nEl = document.getElementById('obCustomName'), lEl = document.getElementById('obCustomLumos');
+      const name = nEl ? nEl.value.trim() : '';
+      if (!name) { showToast('목표 이름을 입력해주세요.'); return; }
+      const lumos = (lEl && lEl.value.trim()) ? lEl.value.trim() : '최소 5분만 실행하기';
+      obDraft.customRoutines.push({ id: Date.now(), category: '공부·창작', name, lumos, target: 12 });
+      renderOnboarding();
+    }
+    function obRemoveCustom(id) { obDraft.customRoutines = obDraft.customRoutines.filter(x => x.id !== id); renderOnboarding(); }
+
+    function finishOnboarding() {
+      state.wizardName = obDraft.name.trim() || '수습 마법사';
+      state.mbti = obDraft.mbti;
+      state.house = obDraft.house;
+      state.roomId = obDraft.roomId;
+      state.avatarId = obDraft.avatarId;
+      const charPreset = CHARACTER_PRESETS.find(c => c.id === state.avatarId);
+      if (charPreset) state.charSpeech = charPreset.defaultSpeech;
+      state.onboarded = true;
+
+      const chosen = [
+        ...ROUTINE_PRESETS.filter(p => obDraft.selectedPresets.includes(p.id)),
+        ...obDraft.customRoutines
+      ];
+      if (chosen.length > 0) {
+        state.months[state.activeMonth].quests = chosen.map((p, idx) => ({
+          id: Date.now() + idx, category: p.category, name: p.name, lumos: p.lumos,
+          target: p.target || 12, actual: 0, status: 'pending',
+          weeks: ['pending','pending','pending','pending'], boggartNote: ''
+        }));
+      }
+      activeFloorHouse = state.house;
+      previewRoomId = state.roomId;
+      document.getElementById('onboardingOverlay').classList.remove('open');
+      goScreen(0);
+      saveState();
+      showToast(`🏰 ${HOUSE_META[state.house].icon} ${HOUSE_META[state.house].ko} ${state.roomId}호 입학을 환영합니다!`);
+    }
+
+    function renderOnboarding() {
+      document.body.dataset.house = obDraft.house;
+      const titles = [
+        '🎩 1/4 · 내 캐릭터 & MBTI 등록',
+        '🏰 2/4 · 기숙사 배정 & 호실 선택',
+        '📜 3/4 · 이번 달 기본 루틴 선택',
+        '✨ 4/4 · 2027 입학증 확인'
+      ];
+      document.getElementById('obTitle').innerText = titles[obStep - 1];
+      document.querySelectorAll('#obProgress .ob-prog-seg').forEach((s, i) => s.classList.toggle('done', i < obStep));
+
+      const body = document.getElementById('obBody'), footer = document.getElementById('obFooter');
+      const h = HOUSE_META[obDraft.house];
+      const chosenChar = CHARACTER_PRESETS.find(c => c.id === obDraft.avatarId) || CHARACTER_PRESETS[0];
+
+      if (obStep === 1) {
+        body.innerHTML = `
+          <div>
+            <div style="font-size:11.5px; font-weight:800; margin-bottom:6px;">① 내 마법사 캐릭터 선택 (성·방·퀘스트·광장에 등장!)</div>
+            <div class="char-picker-grid">
+              ${CHARACTER_PRESETS.map(c => `
+                <button class="char-opt ${obDraft.avatarId===c.id?'active':''}" onclick="obPickAvatar('${c.id}')">
+                  <img src="${c.img}" alt="${c.label}">
+                  <span>${c.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11.5px; font-weight:800; margin-bottom:5px;">② 마법사 닉네임</div>
+            <input type="text" class="input" id="obNameInp" value="${escapeHtml(obDraft.name)}" placeholder="예: 사자 / 지수 / 해리" oninput="obDraft.name=this.value">
+          </div>
+          <div>
+            <div style="font-size:11.5px; font-weight:800; margin-bottom:5px;">③ 내 MBTI 선택 (기숙사 자동 추천)</div>
+            <div class="mbti-grid">
+              ${ALL_MBTIS.map(m => `<button class="mbti-btn ${obDraft.mbti===m?'active':''}" onclick="obPickMbti('${m}')">${m}</button>`).join('')}
+            </div>
+          </div>
+          <div class="lumos-box" style="font-size:11px;">
+            ${obDraft.mbti
+              ? `🎩 배정 모자 추천: <strong>${obDraft.mbti} → ${h.icon} ${h.ko}</strong> (${h.values})`
+              : `💡 MBTI를 고르면 어울리는 기숙사가 자동 선택돼요. 다음 단계에서 변경도 가능해요!`}
+          </div>
+        `;
+        footer.innerHTML = `<button class="btn primary" style="flex:1;" onclick="obStep=2; renderOnboarding();">다음: 기숙사 & 호실 선택 →</button>`;
+      } else if (obStep === 2) {
+        const floorRooms = CASTLE_ROOMS.filter(r => r.house === obDraft.house && !r.isCommon);
+        body.innerHTML = `
+          <div class="card" style="padding:11px; background:var(--accent-soft); border-color:var(--accent);">
+            <div class="bar-row">
+              <strong style="font-size:14.5px; color:var(--accent);">${h.icon} ${h.ko} (${h.floor}) 배정!</strong>
+              <span class="tag-pill">${obDraft.mbti || '직접 선택'}</span>
+            </div>
+            <div style="font-size:11px; color:var(--text-main);">${h.values} · 우등생 칭호: <strong>${h.honor}</strong></div>
+          </div>
+          <div class="house-filter-row">
+            ${Object.entries(HOUSE_META).map(([k, v]) => `<button class="house-tab ${obDraft.house===k?'active':''}" onclick="obPickHouse('${k}')">${v.icon} ${v.ko.slice(0,3)}</button>`).join('')}
+          </div>
+          <div>
+            <div style="font-size:11.5px; font-weight:800; margin-bottom:5px;">🏰 성 단면도에서 내 1인실 호실 선택</div>
+            <div class="castle-frame">
+              <div class="castle-aspect">
+                <img src="./assets/castle-map.jpg" alt="성 단면도" class="castle-img">
+                ${floorRooms.map(r => `<div class="room-hotspot ${obDraft.roomId===r.id?'is-mine':''}" style="left:${r.l}%; top:${r.t}%; width:${r.w}%; height:${r.h}%;" onclick="obPickRoom('${r.id}')"><span class="room-dot">${r.id}</span></div>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="room-pill-grid" style="grid-template-columns:repeat(${Math.min(4, floorRooms.length)}, 1fr);">
+            ${floorRooms.map(r => `<button class="room-pill-btn ${obDraft.roomId===r.id?'mine':''}" onclick="obPickRoom('${r.id}')">${r.id}호${obDraft.roomId===r.id?' ★':''}</button>`).join('')}
+          </div>
+        `;
+        footer.innerHTML = `
+          <button class="btn" onclick="obStep=1; renderOnboarding();">← 이전</button>
+          <button class="btn primary" style="flex:1;" onclick="obStep=3; renderOnboarding();">다음: 기본 루틴 고르기 →</button>
+        `;
+      } else if (obStep === 3) {
+        const total = obDraft.selectedPresets.length + obDraft.customRoutines.length;
+        body.innerHTML = `
+          <div class="bar-row">
+            <span style="font-size:12px; font-weight:800;">이번 달 함께할 기본 루틴 선택</span>
+            <span class="tag-pill gold">${total}개 선택</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            ${ROUTINE_PRESETS.map(p => {
+              const sel = obDraft.selectedPresets.includes(p.id);
+              return `
+                <button class="preset-card ${sel?'selected':''}" onclick="obTogglePreset('${p.id}')">
+                  <div style="min-width:0;">
+                    <div style="font-size:12px; font-weight:800;">${p.name}</div>
+                    <div style="font-size:10.5px; color:var(--text-soft);">🕯️ 바쁜 날 최소 기준: ${p.lumos}</div>
+                  </div>
+                  <span class="preset-check">✓</span>
+                </button>
+              `;
+            }).join('')}
+            ${obDraft.customRoutines.map(c => `
+              <div class="preset-card selected" style="cursor:default;">
+                <div style="min-width:0;">
+                  <div style="font-size:12px; font-weight:800;">✨ ${escapeHtml(c.name)}</div>
+                  <div style="font-size:10.5px; color:var(--text-soft);">🕯️ 바쁜 날 최소 기준: ${escapeHtml(c.lumos)}</div>
+                </div>
+                <button class="btn danger" style="padding:3px 7px; font-size:10px;" onclick="obRemoveCustom(${c.id})">삭제</button>
+              </div>
+            `).join('')}
+          </div>
+          <div style="background:#FFF; border:1px dashed var(--border-strong); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:6px;">
+            <strong style="font-size:11.5px;">+ 나만의 루틴 직접 추가</strong>
+            <input type="text" id="obCustomName" class="input" placeholder="예: 주 3회 필라테스 / 그림 1장">
+            <input type="text" id="obCustomLumos" class="input" placeholder="바쁜 날 최소 기준 (예: 매트 펴고 스트레칭 3분)">
+            <button class="btn" onclick="obAddCustomRoutine()">목록에 추가</button>
+          </div>
+        `;
+        footer.innerHTML = `
+          <button class="btn" onclick="obStep=2; renderOnboarding();">← 이전</button>
+          <button class="btn primary" style="flex:1;" onclick="obStep=4; renderOnboarding();">다음: 입학증 확인 →</button>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="card" style="padding:15px; gap:10px; text-align:center; border-color:var(--gold); background:#FFFDF8;">
+            <div style="display:flex; justify-content:center; align-items:center; gap:12px;">
+              <img src="${chosenChar.img}" alt="내 캐릭터" style="width:74px; height:74px; border-radius:50%; object-fit:cover; border:3px solid var(--accent); box-shadow:0 6px 16px rgba(0,0,0,0.14);">
+              <div style="text-align:left;">
+                <strong style="font-size:16px;">${escapeHtml(obDraft.name.trim() || '수습 마법사')}</strong>
+                <div style="font-size:11.5px; color:var(--accent); font-weight:800;">${h.icon} ${h.ko} · ${obDraft.roomId}호</div>
+                <div style="font-size:10.5px; color:var(--text-soft);">${obDraft.mbti || '자유 배정'} · ${chosenChar.label}</div>
+              </div>
+            </div>
+            <img src="${h.starterImg}" alt="기본 방" style="width:100%; max-height:165px; object-fit:cover; border-radius:14px; border:1.5px solid var(--border);">
+            <div class="lumos-box" style="text-align:left; font-size:11px; line-height:1.55;">
+              • 등록 루틴: <strong>${obDraft.selectedPresets.length + obDraft.customRoutines.length}개</strong> (라이브 캐릭터 모션 지원)<br>
+              • 안전장치: <strong>🧥 투명망토(월 2회 공식 휴식권)</strong> + <strong>🎟️ 방 리모델링 티켓 1장</strong><br>
+              • 성 이웃들에게 <strong>방문 요청</strong>을 보내고 <strong>공동 광장</strong>에서 함께 모여보세요!
+            </div>
+          </div>
+        `;
+        footer.innerHTML = `
+          <button class="btn" onclick="obStep=3; renderOnboarding();">← 이전</button>
+          <button class="btn gold" style="flex:1;" onclick="finishOnboarding()">🏰 호그와트 30 입학 완료!</button>
+        `;
+      }
+    }
+
+    /* =====================================================================
+       NEIGHBORS, VISIT REQUEST / APPROVAL & ROOM TOUR SYSTEM
+       ===================================================================== */
+    function getAllResidents() {
+      const list = DEFAULT_NEIGHBORS.filter(n => n.roomId !== state.roomId).map(n => ({ ...n }));
+      castleDirectory.forEach(m => {
+        if (m.name !== (cloudAuth?.name || state.wizardName) && !list.some(x => x.roomId === m.roomId)) {
+          list.push({
+            id: `cloud_${m.name}`, name: m.name, house: m.house || 'gryffindor', roomId: m.roomId,
+            mbti: m.mbti || '', avatar: CHARACTER_PRESETS[0].img,
+            roomImg: (HOUSE_META[m.house] || HOUSE_META.gryffindor).starterImg,
+            roomTitle: `${m.roomId}호 1인실`, roomNote: m.roomNote || '함께 30일 루틴 도전 중!',
+            zoneId: 'hall', status: '오늘 루틴 화이팅! ✨', xp: m.xp || 0
+          });
+        }
+      });
+      return list;
+    }
+
+    function getResidentAtRoom(roomId) {
+      return getAllResidents().find(r => r.roomId === roomId) || null;
+    }
+
+    function getVisitState(residentId) {
+      return state.visitPermissions[residentId] || 'none';
+    }
+
+    function requestVisitRoom(residentId) {
+      const res = getAllResidents().find(r => r.id === residentId);
+      if (!res) return;
+      state.visitPermissions[residentId] = 'requested';
+      saveState();
+      showToast(`💌 ${res.name}(${res.roomId}호)님에게 방문 요청을 보냈어요!`);
+
+      // Realistic interactive response so local & live users can experience approval seamlessly
+      setTimeout(() => {
+        if (state.visitPermissions[residentId] === 'requested') {
+          state.visitPermissions[residentId] = 'approved';
+          saveState();
+          showToast(`✅ ${res.name}(${res.roomId}호)님이 방 방문을 허가했어요! 지금 놀러가보세요 🚪`);
+        }
+      }, 1700);
+    }
+
+    function openVisitResidentRoom(residentId) {
+      const res = getAllResidents().find(r => r.id === residentId);
+      if (!res) return;
+      const h = HOUSE_META[res.house] || HOUSE_META.gryffindor;
+      const gb = state.guestbookByRoom[res.roomId] || [];
+
+      openSheet(`
+        <div class="sheet-handle"></div>
+        <div class="bar-row">
+          <strong style="font-size:14.5px;">🚪 ${escapeHtml(res.name)}님의 ${res.roomId}호 방 구경</strong>
+          <span class="tag-pill clear">✅ 방문 허가됨</span>
+        </div>
+        <div class="room-stage-card" style="max-height:240px;">
+          <img src="${res.roomImg}" alt="이웃 방" class="room-hero-img">
+          <div class="room-overlay-top">
+            <span class="glass-pill">${h.icon} ${h.ko} · ${res.roomId}호</span>
+            <span class="glass-pill">✨ ${res.xp} XP</span>
+          </div>
+          <div class="room-char-stage" style="bottom:12px;">
+            <div class="room-char-avatar-box" style="width:58px; height:58px;">
+              <img src="${res.avatar}" alt="${escapeHtml(res.name)}">
+            </div>
+            <div class="room-speech-bubble">
+              "놀러와줘서 고마워요! ${escapeHtml(res.status)}"
+            </div>
+          </div>
+        </div>
+        <div class="lumos-box" style="font-size:11.5px;">
+          <strong>🪄 ${escapeHtml(res.roomTitle)}</strong><br>${escapeHtml(res.roomNote)}
+        </div>
+        <div style="display:flex; flex-direction:column; gap:5px;">
+          <strong style="font-size:11.5px;">💌 방명록 응원 남기기</strong>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="style-chip" onclick="leaveGuestbook('${res.roomId}', '👏 방 너무 아늑하고 예뻐요!')">👏 방 예뻐요!</button>
+            <button class="style-chip" onclick="leaveGuestbook('${res.roomId}', '☕ 따뜻한 차 두고 가요~')">☕ 차 한 잔</button>
+            <button class="style-chip" onclick="leaveGuestbook('${res.roomId}', '🔥 이번 주 루틴도 화이팅!')">🔥 루틴 응원</button>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:4px; max-height:95px; overflow-y:auto;">
+            ${gb.length ? gb.slice(-4).reverse().map(g => `<div style="font-size:11px; padding:5px 8px; border-radius:8px; background:var(--bg-soft);"><strong>${escapeHtml(g.from)}</strong>: ${escapeHtml(g.msg)}</div>`).join('') : '<div style="font-size:11px; color:var(--text-muted);">첫 번째 응원 메시지를 남겨보세요!</div>'}
+          </div>
+        </div>
+        <button class="btn primary" onclick="closeSheet()">내 성으로 돌아가기</button>
+      `);
+    }
+
+    function leaveGuestbook(roomId, msg) {
+      if (!state.guestbookByRoom[roomId]) state.guestbookByRoom[roomId] = [];
+      state.guestbookByRoom[roomId].push({ from: state.wizardName || '나', msg });
+      saveState();
+      const res = getResidentAtRoom(roomId);
+      if (res) openVisitResidentRoom(res.id);
+      showToast('💌 이웃 방명록에 응원을 남겼어요!');
+    }
+
+    function openInboxSheet() {
+      const pending = state.incomingRequests.filter(r => r.status === 'pending');
+      const residents = getAllResidents();
+      openSheet(`
+        <div class="sheet-handle"></div>
+        <div class="bar-row">
+          <strong style="font-size:14.5px;">🔔 방 방문 요청 & 초대함</strong>
+          <span class="tag-pill">${pending.length}건 대기</span>
+        </div>
+        <strong style="font-size:12px;">📥 내 방(${state.roomId}호)으로 들어온 방문 요청</strong>
+        ${state.incomingRequests.length ? state.incomingRequests.map(req => `
+          <div class="resident-row">
+            <img src="${req.avatar}" class="resident-avatar" alt="${escapeHtml(req.fromName)}">
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:12px; font-weight:800;">${escapeHtml(req.fromName)} (${req.fromRoom}호)</div>
+              <div style="font-size:10.5px; color:var(--text-soft);">${escapeHtml(req.msg)}</div>
+              ${req.status === 'pending' ? `
+                <div class="btn-pair" style="margin-top:6px;">
+                  <button class="btn clear-on" style="padding:5px 8px; font-size:10.5px;" onclick="respondIncoming('${req.id}', 'approved')">✅ 방문 허가</button>
+                  <button class="btn" style="padding:5px 8px; font-size:10.5px;" onclick="respondIncoming('${req.id}', 'declined')">다음에</button>
+                </div>
+              ` : `<span class="tag-pill ${req.status==='approved'?'clear':''}" style="margin-top:4px; display:inline-block;">${req.status==='approved'?'✅ 방문 허가 완료':'보류됨'}</span>`}
+            </div>
+          </div>
+        `).join('') : '<div style="font-size:11.5px; color:var(--text-soft);">들어온 방문 요청이 아직 없어요.</div>'}
+
+        <strong style="font-size:12px; margin-top:4px;">📤 이웃 방 방문 허가 현황</strong>
+        ${residents.map(r => {
+          const vs = getVisitState(r.id);
+          return `
+            <div class="resident-row" style="padding:7px 9px;">
+              <img src="${r.avatar}" class="resident-avatar" style="width:38px; height:38px;" alt="${escapeHtml(r.name)}">
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:12px; font-weight:800;">${escapeHtml(r.name)} · ${r.roomId}호</div>
+                <div style="font-size:10px; color:var(--text-soft);">${HOUSE_META[r.house].icon} ${HOUSE_META[r.house].ko}</div>
+              </div>
+              ${vs === 'approved'
+                ? `<button class="btn clear-on" style="padding:5px 9px; font-size:10.5px;" onclick="openVisitResidentRoom('${r.id}')">🚪 구경하기</button>`
+                : (vs === 'requested'
+                  ? `<span class="tag-pill gold">⏳ 대기 중</span>`
+                  : `<button class="btn" style="padding:5px 9px; font-size:10.5px;" onclick="requestVisitRoom('${r.id}')">💌 요청</button>`)}
+            </div>
+          `;
+        }).join('')}
+        <button class="btn" onclick="closeSheet()">닫기</button>
+      `);
+    }
+
+    function respondIncoming(reqId, decision) {
+      const item = state.incomingRequests.find(r => r.id === reqId);
+      if (!item) return;
+      item.status = decision;
+      saveState();
+      openInboxSheet();
+      showToast(decision === 'approved' ? `✅ ${item.fromName}님의 방 방문을 허가했어요!` : '요청을 보류했어요.');
+    }
+
+    function openInviteSheet() {
+      const residents = getAllResidents();
+      openSheet(`
+        <div class="sheet-handle"></div>
+        <strong style="font-size:14.5px;">✉️ 내 방(${state.roomId}호)으로 친구 초대하기</strong>
+        <div style="font-size:11.5px; color:var(--text-soft);">초대장을 보내면 친구가 내 방을 바로 구경하고 방명록을 남길 수 있어요.</div>
+        ${residents.map(r => `
+          <div class="resident-row" style="padding:8px 10px;">
+            <img src="${r.avatar}" class="resident-avatar" style="width:40px; height:40px;" alt="${escapeHtml(r.name)}">
+            <div style="flex:1;">
+              <div style="font-size:12px; font-weight:800;">${escapeHtml(r.name)} (${r.roomId}호)</div>
+              <div style="font-size:10px; color:var(--text-soft);">${HOUSE_META[r.house].icon} ${HOUSE_META[r.house].ko}</div>
+            </div>
+            <button class="btn gold" style="padding:6px 10px; font-size:10.5px;" onclick="sendRoomInvite('${escapeHtml(r.name)}')">✉️ 초대장 발송</button>
+          </div>
+        `).join('')}
+        <button class="btn" onclick="closeSheet()">닫기</button>
+      `);
+    }
+
+    function sendRoomInvite(name) {
+      closeSheet();
+      showToast(`✉️ ${name}님에게 ${state.roomId}호 초대장을 보냈어요!`);
+    }
+
+    function cycleRoomPrivacy() {
+      const order = ['approval', 'public', 'private'];
+      const next = order[(order.indexOf(state.roomPrivacy) + 1) % order.length];
+      state.roomPrivacy = next;
+      saveState();
+      const labels = { approval: '🔓 허가된 친구만 입장', public: '🌐 성 이웃 전체 공개', private: '🔒 나만 보기 (비공개)' };
+      showToast(`방 공개 설정: ${labels[next]}`);
+    }
+
+    /* =====================================================================
+       LIVE PROMPT-TO-ROOM STUDIO (1-CLICK REAL ROOM REMODELING!)
+       ===================================================================== */
+    function buildFullPrompt() {
+      const s = REMODEL_STYLES.find(x => x.id === selectedStyleId) || REMODEL_STYLES[0];
+      const h = HOUSE_META[state.house] || HOUSE_META.gryffindor;
+      return `${s.prompt}. 1-person cozy Hogwarts-inspired room (${h.ko} ${state.roomId}호).${customPromptText.trim() ? ' User theme: ' + customPromptText.trim() + '.' : ''}`;
+    }
+
+    function openRemodelSheet() {
+      const t = state.remodelTickets || 0;
+      const curStyle = REMODEL_STYLES.find(s => s.id === selectedStyleId) || REMODEL_STYLES[0];
+      openSheet(`
+        <div class="sheet-handle"></div>
+        <div class="bar-row">
+          <strong style="font-size:15px;">🪄 ${state.roomId}호 프롬프트 방 리모델링</strong>
+          <span class="tag-pill gold">🎟️ 티켓 ${t}장</span>
+        </div>
+
+        <div style="font-size:11px; color:var(--text-soft); line-height:1.4;">
+          원하는 스타일을 고르고 분위기를 입력한 뒤 <strong>아래 보라/골드 버튼</strong>을 누르면 방이 바로 바뀌어요!
+        </div>
+
+        <div class="style-chip-row">
+          ${REMODEL_STYLES.map(s => `<button class="style-chip ${selectedStyleId===s.id?'active':''}" onclick="selectRemodelStyle('${s.id}')">${s.label}</button>`).join('')}
+        </div>
+
+        <textarea class="textarea" id="remodelPromptInput" placeholder="예: 밝은 분위기 파스텔톤, 햇살 창가와 고양이, 초록 식물" oninput="customPromptText=this.value; updatePromptPreview();">${escapeHtml(customPromptText)}</textarea>
+
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          ${PROMPT_CHIPS.map(ch => `<button class="chip" style="height:24px; font-size:9.5px;" onclick="appendPromptChip('${ch}')">+ ${ch}</button>`).join('')}
+        </div>
+
+        <button class="btn gold" style="padding:12px; font-size:13px;" onclick="runInstantPromptRemodel()">
+          ✨ 이 프롬프트로 바로 방 바꾸기 ${t > 0 ? '(🎟️ 1장 사용)' : '(✨ 무료 미리보기 적용)'}
+        </button>
+
+        <details style="background:var(--bg-soft); border-radius:10px; padding:8px 10px; font-size:11px;">
+          <summary style="cursor:pointer; font-weight:800; color:var(--text-soft);">외부 AI 프롬프트 복사 / 내 사진 직접 올리기</summary>
+          <div style="display:flex; flex-direction:column; gap:7px; margin-top:8px;">
+            <div class="prompt-preview" id="promptPreviewBox">${escapeHtml(buildFullPrompt())}</div>
+            <div class="btn-pair">
+              <button class="btn" onclick="copyRemodelPrompt()">📋 프롬프트 복사</button>
+              <button class="btn" onclick="triggerRoomUpload()">📷 내 사진 업로드</button>
+            </div>
+          </div>
+        </details>
+      `);
+    }
+
+    function selectRemodelStyle(id) { selectedStyleId = id; openRemodelSheet(); }
+    function appendPromptChip(text) {
+      customPromptText = customPromptText.trim() ? `${customPromptText.trim()}, ${text}` : text;
+      const inp = document.getElementById('remodelPromptInput');
+      if (inp) inp.value = customPromptText;
+      updatePromptPreview();
+    }
+    function updatePromptPreview() { const b = document.getElementById('promptPreviewBox'); if (b) b.innerText = buildFullPrompt(); }
+    function copyRemodelPrompt() {
+      const txt = buildFullPrompt();
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => showToast('📋 외부 AI용 프롬프트 복사 완료!')).catch(() => showToast('프롬프트를 선택해 복사해주세요.'));
+    }
+    function triggerRoomUpload() { document.getElementById('roomFileInput').click(); }
+
+    /* Real In-App Canvas Prompt Renderer: transforms the selected base room according to Korean prompt keywords */
+    function runInstantPromptRemodel() {
+      const style = REMODEL_STYLES.find(s => s.id === selectedStyleId) || REMODEL_STYLES[0];
+      const promptKo = customPromptText.trim() || style.label;
+      const usedTicket = (state.remodelTickets || 0) > 0;
+
+      closeSheet();
+      goScreen(0);
+
+      const veil = document.getElementById('roomMagicVeil');
+      const cap = document.getElementById('roomMagicCaption');
+      cap.innerText = `"${promptKo}" 분위기로 방을 다시 그리는 중... ✨`;
+      veil.classList.add('active');
+
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const W = 720, H = 640;
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Parse prompt keywords for real visual grading & atmosphere
+        const p = promptKo.toLowerCase();
+        const isBright = /밝|파스텔|화사|햇살|봄|핑크|크림|pastel|bright|sun/.test(p);
+        const isPlant = /식물|온실|초록|꽃|정원|허브|숲|plant|green|flower/.test(p);
+        const isStar = /별|밤|달|천문|우주|보라|star|night|moon/.test(p);
+        const isWarm = /따뜻|난로|우드|아늑|커피|촛불|가을|warm|cozy|wood/.test(p);
+        const hasCat = /고양이|냥|cat/.test(p);
+
+        let filterStr = style.filter;
+        if (isBright) filterStr = 'brightness(1.12) contrast(0.95) saturate(1.12)';
+        else if (isStar) filterStr = 'brightness(0.96) contrast(1.06) saturate(1.15) hue-rotate(-8deg)';
+        else if (isWarm) filterStr = 'brightness(1.06) sepia(0.14) saturate(1.12)';
+        ctx.filter = filterStr;
+
+        // Cover-fit image
+        const scale = Math.max(W / img.width, H / img.height);
+        const sw = img.width * scale, sh = img.height * scale;
+        ctx.drawImage(img, (W - sw) / 2, (H - sh) / 2, sw, sh);
+        ctx.filter = 'none';
+
+        // Atmospheric color wash & sunlight beam
+        ctx.fillStyle = isBright ? 'rgba(255, 232, 242, 0.16)' : (isPlant ? 'rgba(210, 250, 224, 0.16)' : (isStar ? 'rgba(120, 150, 245, 0.18)' : style.tint));
+        ctx.fillRect(0, 0, W, H);
+
+        if (isBright || isWarm || isPlant) {
+          const sunGrad = ctx.createRadialGradient(W * 0.78, H * 0.14, 10, W * 0.78, H * 0.14, 340);
+          sunGrad.addColorStop(0, 'rgba(255, 252, 232, 0.45)');
+          sunGrad.addColorStop(1, 'rgba(255, 252, 232, 0)');
+          ctx.fillStyle = sunGrad;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Delicate sparkle / botanical / star accents
+        ctx.save();
+        for (let i = 0; i < 16; i++) {
+          const x = 60 + ((i * 97) % (W - 120));
+          const y = 55 + ((i * 61) % (H - 180));
+          ctx.fillStyle = isStar ? 'rgba(255, 244, 180, 0.85)' : 'rgba(255, 255, 255, 0.78)';
+          ctx.beginPath();
+          ctx.arc(x, y, 2.2 + (i % 3), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.font = '26px sans-serif';
+        if (isPlant) { ctx.fillText('🌿', 580, 118); ctx.fillText('🌸', 110, 140); }
+        if (isStar)  { ctx.fillText('✨', 590, 105); ctx.fillText('🌙', 115, 112); }
+        if (hasCat)  { ctx.fillText('🐱', 590, 500); }
+        ctx.restore();
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+
+        setTimeout(() => {
+          veil.classList.remove('active');
+          if (usedTicket) state.remodelTickets = Math.max(0, (state.remodelTickets || 0) - 1);
+          state.customRoomImg = dataUrl;
+          state.customRoomTitle = promptKo.slice(0, 22);
+          state.customRoomPrompt = promptKo;
+          const now = new Date();
+          state.remodelHistory.push({
+            date: `${now.getMonth() + 1}/${now.getDate()}`,
+            label: style.label,
+            prompt: promptKo,
+            img: dataUrl
+          });
+          if (state.remodelHistory.length > 8) state.remodelHistory.shift();
+          activeHistoryIdx = -1;
+          saveState();
+          showToast(`✨ "${promptKo.slice(0, 14)}" 테마로 내 방이 바뀌었어요!`);
+        }, 850);
+      };
+      img.onerror = () => {
+        veil.classList.remove('active');
+        showToast('방 이미지를 불러오지 못했어요. 다시 시도해주세요.');
+      };
+      img.src = style.baseImg;
+    }
+
+    function handleRoomImageUpload(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxSide = 760, sc = Math.min(1, maxSide / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * sc); canvas.height = Math.round(img.height * sc);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          state.customRoomImg = dataUrl;
+          state.customRoomTitle = customPromptText.trim().slice(0, 22) || '내 사진 리모델링';
+          state.customRoomPrompt = customPromptText.trim() || '직접 업로드한 나만의 방';
+          const now = new Date();
+          state.remodelHistory.push({ date: `${now.getMonth() + 1}/${now.getDate()}`, label: '내 사진', prompt: state.customRoomPrompt, img: dataUrl });
+          if (state.remodelHistory.length > 8) state.remodelHistory.shift();
+          activeHistoryIdx = -1;
+          closeSheet(); saveState(); goScreen(0);
+          showToast('🏠 내 사진으로 방을 교체했어요!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file); e.target.value = '';
+    }
+
+    /* =====================================================================
+       CHARACTER CUSTOMIZATION SHEET
+       ===================================================================== */
+    function openCharacterSheet() {
+      const speechChips = [
+        '오늘도 작은 루틴 하나부터! ✨',
+        '운동장 3km 뛰고 올게요 🏃',
+        '독서 10분 집중 모드 📖',
+        '투명망토 쓰고 푹 쉬는 중 🧥',
+        '제 방 놀러 오실 분! 🏠'
+      ];
+      openSheet(`
+        <div class="sheet-handle"></div>
+        <strong style="font-size:15px;">👤 내 마법사 캐릭터 꾸미기</strong>
+        <div class="char-picker-grid">
+          ${CHARACTER_PRESETS.map(c => `
+            <button class="char-opt ${!state.customAvatarImg && state.avatarId===c.id?'active':''}" onclick="selectCharacterPreset('${c.id}')">
+              <img src="${c.img}" alt="${c.label}">
+              <span>${c.label}</span>
+            </button>
+          `).join('')}
+        </div>
+        <button class="btn" onclick="document.getElementById('charFileInput').click()">📷 내 사진으로 캐릭터 설정</button>
+        <div>
+          <div style="font-size:11.5px; font-weight:800; margin-bottom:4px;">💬 내 캐릭터 상태 말풍선</div>
+          <input type="text" class="input" id="charSpeechInput" value="${escapeHtml(state.charSpeech)}" placeholder="지금 하고 있는 루틴이나 기분을 적어보세요">
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          ${speechChips.map(s => `<button class="chip" style="height:24px; font-size:9.5px;" onclick="document.getElementById('charSpeechInput').value='${s}'">${s}</button>`).join('')}
+        </div>
+        <div class="btn-pair">
+          <button class="btn" onclick="closeSheet()">닫기</button>
+          <button class="btn primary" onclick="saveCharacterProfile()">캐릭터 저장</button>
+        </div>
+      `);
+    }
+
+    function selectCharacterPreset(id) {
+      state.avatarId = id;
+      state.customAvatarImg = '';
+      saveState();
+      openCharacterSheet();
+    }
+
+    function saveCharacterProfile() {
+      const sp = document.getElementById('charSpeechInput');
+      if (sp) state.charSpeech = sp.value.trim() || '오늘도 작은 루틴 하나부터! ✨';
+      closeSheet(); saveState();
+      showToast('👤 내 캐릭터 설정을 저장했어요!');
+    }
+
+    function handleCharImageUpload(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+          const s = Math.min(img.width, img.height);
+          c.getContext('2d').drawImage(img, (img.width - s)/2, (img.height - s)/2, s, s, 0, 0, 256, 256);
+          state.customAvatarImg = c.toDataURL('image/jpeg', 0.82);
+          saveState(); openCharacterSheet();
+          showToast('📷 내 사진 캐릭터 적용 완료!');
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(f); e.target.value = '';
+    }
+
+    /* =====================================================================
+       SHARED GATHERING PLAZA (강당 · 운동장 · GYM · 온천 · 공방)
+       ===================================================================== */
+    function selectPlazaZone(zoneId) {
+      activePlazaZone = zoneId;
+      renderPlaza();
+    }
+
+    function openPlazaZoneFromCastle(zoneId) {
+      activePlazaZone = zoneId;
+      hallIdx = 0;
+      goScreen(4);
+      setHallTab(0);
+      renderPlaza();
+    }
+
+    function joinCurrentZone() {
+      state.myZoneId = activePlazaZone;
+      saveState();
+      const z = SHARED_ZONES.find(x => x.id === activePlazaZone);
+      showToast(`📍 내 캐릭터가 ${z ? z.name : '광장'}에 합류했어요!`);
+      sendPlazaCheer();
+    }
+
+    function updateMyPlazaStatus(val) {
+      state.charSpeech = val;
+      saveStateSilent();
+      renderPlaza();
+      document.getElementById('roomCharSpeech').innerText = val || '오늘도 작은 루틴 하나부터! ✨';
+    }
+
+    function sendPlazaCheer() {
+      const stage = document.getElementById('plazaStage');
+      if (!stage) return;
+      const icons = ['✨', '👏', '💛', '🎉', '☕', '🔥'];
+      for (let i = 0; i < 7; i++) {
+        const span = document.createElement('span');
+        span.className = 'plaza-fx-burst';
+        span.innerText = icons[i % icons.length];
+        span.style.left = `${14 + Math.random() * 72}%`;
+        span.style.bottom = `${20 + Math.random() * 40}%`;
+        stage.appendChild(span);
+        setTimeout(() => span.remove(), 1450);
+      }
+      showToast('✨ 광장에 모인 모두에게 응원을 보냈어요!');
+    }
+
+    function tapPlazaResident(residentId) {
+      const res = getAllResidents().find(r => r.id === residentId);
+      if (!res) return;
+      const vs = getVisitState(res.id);
+      const h = HOUSE_META[res.house] || HOUSE_META.gryffindor;
+      openSheet(`
+        <div class="sheet-handle"></div>
+        <div class="resident-row">
+          <img src="${res.avatar}" class="resident-avatar" style="width:58px; height:58px;" alt="${escapeHtml(res.name)}">
+          <div style="flex:1;">
+            <strong style="font-size:14px;">${escapeHtml(res.name)} · ${res.roomId}호</strong>
+            <div style="font-size:11px; color:var(--accent); font-weight:700;">${h.icon} ${h.ko} · ${res.mbti}</div>
+            <div style="font-size:11px; color:var(--text-soft); margin-top:2px;">"${escapeHtml(res.status)}"</div>
+          </div>
+        </div>
+        <div class="btn-pair">
+          <button class="btn" onclick="closeSheet(); showToast('👋 ${escapeHtml(res.name)}님에게 반갑게 인사했어요!')">👋 인사하기</button>
+          ${vs === 'approved'
+            ? `<button class="btn clear-on" onclick="openVisitResidentRoom('${res.id}')">🚪 ${res.roomId}호 구경하기</button>`
+            : (vs === 'requested'
+              ? `<button class="btn" disabled>⏳ 방문 허가 대기 중</button>`
+              : `<button class="btn gold" onclick="closeSheet(); requestVisitRoom('${res.id}')">💌 방 방문 요청</button>`)}
+        </div>
+      `);
+    }
+
+    /* =====================================================================
+       NAVIGATION, CASTLE & QUEST ACTIONS
+       ===================================================================== */
+    function goScreen(idx) {
+      currentScreen = Math.max(0, Math.min(4, idx));
+      document.getElementById('screensTrack').style.transform = `translateX(-${currentScreen * 20}%)`;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.screen) === currentScreen));
+    }
+
+    function focusFloor(houseKey) {
+      activeFloorHouse = houseKey;
+      const firstRoom = CASTLE_ROOMS.find(r => r.house === houseKey && !r.isCommon);
+      if (firstRoom) previewRoomId = firstRoom.id;
+      renderCastle();
+    }
+
+    function tapCastleRoom(roomId) {
+      previewRoomId = roomId;
+      const r = CASTLE_ROOMS.find(x => x.id === roomId);
+      if (r) activeFloorHouse = r.house;
+      renderCastle();
+    }
+
+    function claimSelectedRoom() {
+      const r = CASTLE_ROOMS.find(x => x.id === previewRoomId);
+      if (!r || r.isCommon) { showToast('1인실 호실을 선택해주세요! (공용 공간은 광장에서 모여요)'); return; }
+      state.house = r.house; state.roomId = r.id;
+      saveState();
+      showToast(`🗝️ ${HOUSE_META[r.house].icon} ${r.id}호로 내 기숙사 방이 확정되었어요!`);
+    }
+
+    function selectHistory(idx) { activeHistoryIdx = idx; renderMyRoom(); }
+
+    /* Quests */
+    function getMonthRate(m) {
+      const mData = state.months[m];
+      if (mData.cloakUsedCount > 0 && !mData.quests.length) return 100;
+      if (!mData.quests.length) return 0;
+      return Math.round((mData.quests.filter(q => q.status === 'full' || q.status === 'lumos').length / mData.quests.length) * 100);
+    }
+    function getQuarterRate(qNum) { const ms = [(qNum-1)*3+1,(qNum-1)*3+2,(qNum-1)*3+3]; return Math.round(ms.reduce((s,m)=>s+getMonthRate(m),0)/3); }
+    function getAnnualAverage() { let s = 0; for (let m = 1; m <= 12; m++) s += getMonthRate(m); return Math.round(s / 12); }
+    function getTotalXp() {
+      let xp = 0;
+      for (let m = 1; m <= 12; m++) {
+        const d = state.months[m];
+        d.quests.forEach(q => {
+          if (q.status === 'full') xp += 30; else if (q.status === 'lumos') xp += 25;
+          q.weeks.forEach(w => { if (w === 'full') xp += 8; else if (w === 'lumos') xp += 6; });
+        });
+        xp += (d.stamps || []).length * 3;
+        if (d.buddy[0].done) xp += 15; if (d.buddy[1].done) xp += 15;
+      }
+      ['Q1','Q2','Q3','Q4'].forEach(q => { if (state.owl[q].done) xp += 40; });
+      return xp;
+    }
+
+    function checkAllClearReward(mData) {
+      if (mData.quests.length > 0 && mData.quests.every(q => q.status === 'full' || q.status === 'lumos') && !mData.allClearRewarded) {
+        mData.allClearRewarded = true;
+        state.remodelTickets = (state.remodelTickets || 0) + 1;
+        showToast('🎉 이번 달 모든 루틴 달성! 방 리모델링 티켓 +1 지급!');
+      }
+    }
+
+    function changeMonth(m) { state.activeMonth = Number(m); questCardIdx = 0; saveState(); }
+    function toggleCloak() {
+      const mData = state.months[state.activeMonth];
+      if (mData.cloakUsedCount > 0) {
+        mData.cloakUsedCount = 0;
+        showToast('✨ 투명망토를 벗고 일반 모드로 돌아왔어요.');
+      } else {
+        mData.cloakUsedCount = 1;
+        showToast('🧥 투명망토 활성화! 죄책감 없이 공식 휴식 중이에요.');
+      }
+      saveState();
+    }
+
+    function toggleStatus(qid, next) {
+      const mData = state.months[state.activeMonth], q = mData.quests.find(x => x.id === qid);
+      if (!q) return;
+      q.status = q.status === next ? 'pending' : next;
+      if (q.status !== 'pending') {
+        celebratingQuestId = qid;
+        if (q.actual === 0) q.actual = 1;
+        const today = Math.min(30, new Date().getDate());
+        if (!mData.stamps.includes(today)) mData.stamps.push(today);
+        showToast(q.status === 'lumos' ? '🕯️ 바쁜 날 최소 기준만 해도 오늘 100% 성공!' : '✨ 오늘 목표를 완벽하게 달성했어요! 🎉');
+        setTimeout(() => { celebratingQuestId = null; renderQuestDeck(); }, 2200);
+      }
+      checkAllClearReward(mData); saveState();
+    }
+
+    function adjustActual(qid, delta) { const q = state.months[state.activeMonth].quests.find(x => x.id === qid); if (!q) return; q.actual = Math.max(0, q.actual + delta); saveState(); }
+    function cycleWeek(qid, w) {
+      const q = state.months[state.activeMonth].quests.find(x => x.id === qid); if (!q) return;
+      const ord = ['pending','lumos','full']; q.weeks[w] = ord[(ord.indexOf(q.weeks[w]) + 1) % 3];
+      saveState();
+    }
+    function updateBoggartNote(qid, val) { const q = state.months[state.activeMonth].quests.find(x => x.id === qid); if (!q) return; q.boggartNote = val; saveStateSilent(); }
+    function deleteQuest(qid) {
+      const mData = state.months[state.activeMonth];
+      mData.quests = mData.quests.filter(x => x.id !== qid);
+      questCardIdx = Math.max(0, Math.min(questCardIdx, mData.quests.length - 1));
+      saveState(); showToast('루틴을 삭제했어요.');
+    }
+
+    function moveQuestCard(d) { const len = Math.max(1, state.months[state.activeMonth].quests.length); questCardIdx = (questCardIdx + d + len) % len; syncQuestCarousel(); }
+    function goQuestCard(i) { questCardIdx = i; syncQuestCarousel(); }
+    function syncQuestCarousel() {
+      const len = Math.max(1, state.months[state.activeMonth].quests.length);
+      questCardIdx = Math.max(0, Math.min(questCardIdx, len - 1));
+      document.getElementById('questTrack').style.transform = `translateX(-${questCardIdx * 100}%)`;
+      document.querySelectorAll('#questDots .dot').forEach((d, i) => d.classList.toggle('active', i === questCardIdx));
+    }
+
+    /* Review & Plaza Tab helpers */
+    function selectOwlQuarter(q) { state.activeOwlQuarter = q; owlCardIdx = 0; saveState(); }
+    function updateOwl(k, v) { state.owl[state.activeOwlQuarter][k] = v; saveStateSilent(); }
+    function toggleOwlDone() {
+      const o = state.owl[state.activeOwlQuarter]; o.done = !o.done;
+      if (o.done) { state.remodelTickets = (state.remodelTickets || 0) + 1; showToast(`🦉 ${state.activeOwlQuarter} 정기 점검 완료! 리모델링 티켓 +1`); }
+      saveState();
+    }
+    function moveOwlCard(d) { owlCardIdx = (owlCardIdx + d + 4) % 4; setOwlCard(owlCardIdx); }
+    function setOwlCard(i) {
+      owlCardIdx = Math.max(0, Math.min(3, i));
+      document.getElementById('owlTrack').style.transform = `translateX(-${owlCardIdx * 100}%)`;
+      document.querySelectorAll('#owlDots .dot').forEach((d, idx) => d.classList.toggle('active', idx === owlCardIdx));
+    }
+    function toggleStamp(day) {
+      const s = state.months[state.activeMonth].stamps, i = s.indexOf(day);
+      if (i >= 0) s.splice(i, 1); else s.push(day);
+      saveState();
+    }
+    function setHallTab(i) {
+      hallIdx = Math.max(0, Math.min(2, i));
+      document.querySelectorAll('#hallTabs .seg-btn').forEach((b, idx) => b.classList.toggle('active', idx === hallIdx));
+      [0,1,2].forEach(n => { document.getElementById(`plazaSub${n}`).style.display = (n === hallIdx) ? 'flex' : 'none'; });
+    }
+    function updateBuddyMeta(k, v) { state.months[state.activeMonth][k] = v; saveStateSilent(); renderCastle(); }
+    function updateBuddyNote(i, v) { state.months[state.activeMonth].buddy[i].note = v; saveStateSilent(); }
+    function toggleBuddy(i) { const b = state.months[state.activeMonth].buddy[i]; b.done = !b.done; saveState(); if (b.done) showToast(`🤝 ${i+1}차 버디 체크인 완료!`); }
+    function updateBanquet(k, v) { state.banquet[k] = v; saveStateSilent(); }
+
+    /* =====================================================================
+       MOBILE IN-APP EDITING SHEETS (Quest, Room Note, Annual Goal, Settings)
+       ===================================================================== */
+    function openSheet(html) { document.getElementById('sheetContent').innerHTML = html; document.getElementById('sheetBackdrop').classList.add('open'); }
+    function closeSheet() { document.getElementById('sheetBackdrop').classList.remove('open'); }
+
+    function openQuestModal(qid = null) {
+      editingQuestId = qid;
+      const existing = qid ? state.months[state.activeMonth].quests.find(x => x.id === qid) : null;
+      const cats = ['운동·러닝', '독서·기록', '공부·창작', '마음·건강', '버디·교류'];
+      openSheet(`
+        <div class="sheet-handle"></div>
+        <strong style="font-size:15px;">${existing ? '✏️ 루틴 수정하기' : '✨ 새 루틴 추가하기'}</strong>
+        <select class="select" id="qCat">${cats.map(c => `<option ${existing && existing.category===c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+        <input type="text" class="input" id="qName" value="${escapeHtml(existing ? existing.name : '')}" placeholder="목표 (예: 주 3회 러닝 / 책 2권 읽기)">
+        <input type="text" class="input" id="qLumos" value="${escapeHtml(existing ? existing.lumos : '')}" placeholder="🕯️ 바쁜 날 최소 기준 (예: 스트레칭 5분 / 책 1쪽)">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:11.5px; font-weight:700; color:var(--text-soft);">이번 달 목표 횟수</span>
+          <input type="number" class="input" id="qTarget" value="${existing ? existing.target : 12}" min="1" max="31" style="width:90px;">
+        </div>
+        <div class="btn-pair">
+          <button class="btn" onclick="closeSheet()">취소</button>
+          <button class="btn primary" onclick="saveQuestFromModal()">${existing ? '수정 저장' : '루틴 추가'}</button>
+        </div>
+      `);
+    }
+
+    function saveQuestFromModal() {
+      const name = document.getElementById('qName').value.trim();
+      if (!name) { showToast('루틴 이름을 입력해주세요.'); return; }
+      const cat = document.getElementById('qCat').value;
+      const lumos = document.getElementById('qLumos').value.trim() || '최소 5분만 실행하기';
+      const target = Math.max(1, Number(document.getElementById('qTarget').value) || 12);
+      const list = state.months[state.activeMonth].quests;
+      if (editingQuestId) {
+        const q = list.find(x => x.id === editingQuestId);
+        if (q) { q.category = cat; q.name = name; q.lumos = lumos; q.target = target; }
+      } else {
+        list.push({ id: Date.now(), category: cat, name, lumos, target, actual: 0, status: 'pending', weeks: ['pending','pending','pending','pending'], boggartNote: '' });
+        questCardIdx = list.length - 1;
+      }
+      editingQuestId = null; closeSheet(); saveState(); showToast('✅ 루틴이 저장되었어요!');
+    }
+
+    function openRoomEditSheet() {
+      openSheet(`
+        <div class="sheet-handle"></div>
+        <strong style="font-size:15px;">✏️ 내 방(${state.roomId}호) 소개 수정</strong>
+        <input type="text" class="input" id="editRoomTitle" value="${escapeHtml(state.customRoomTitle)}" placeholder="방 이름 (예: 파스텔 햇살 1인실)">
+        <textarea class="textarea" id="editRoomNote" placeholder="이웃이 놀러왔을 때 보여줄 방 소개 메모">${escapeHtml(state.customRoomPrompt)}</textarea>
+        <div class="btn-pair">
+          <button class="btn" onclick="closeSheet()">취소</button>
+          <button class="btn primary" onclick="saveRoomEdit()">저장</button>
+        </div>
+      `);
+    }
+    function saveRoomEdit() {
+      state.customRoomTitle = document.getElementById('editRoomTitle').value.trim();
+      state.customRoomPrompt = document.getElementById('editRoomNote').value.trim();
+      closeSheet(); saveState(); showToast('🏠 내 방 소개를 수정했어요!');
+    }
+
+    function openAnnualEditSheet() {
+      openSheet(`
+        <div class="sheet-handle"></div>
+        <strong style="font-size:15px;">🎯 2027 연간 목표 수정</strong>
+        <textarea class="textarea" id="editAnnualInp">${escapeHtml(state.annualGoal)}</textarea>
+        <div class="btn-pair">
+          <button class="btn" onclick="closeSheet()">취소</button>
+          <button class="btn primary" onclick="state.annualGoal=document.getElementById('editAnnualInp').value.trim(); closeSheet(); saveState(); showToast('🎯 연간 목표 저장 완료!');">저장</button>
+        </div>
+      `);
+    }
+
+    function openClubAdminSheet() {
+      const cs = state.clubSettings;
+      openSheet(`
+        <div class="sheet-handle"></div>
+        <strong style="font-size:15px;">👑 모임 공지 & 핵심 약속 수정</strong>
+        <input type="text" class="input" id="clubNoticeInp" value="${escapeHtml(cs.notice)}" placeholder="상단 공지 배너 문구 (비워두면 숨김)">
+        <input type="text" class="input" id="clubRule1Inp" value="${escapeHtml(cs.rule1)}">
+        <input type="text" class="input" id="clubRule2Inp" value="${escapeHtml(cs.rule2)}">
+        <input type="text" class="input" id="clubRule3Inp" value="${escapeHtml(cs.rule3)}">
+        <div class="btn-pair">
+          <button class="btn" onclick="closeSheet()">닫기</button>
+          <button class="btn primary" onclick="saveClubAdmin()">저장</button>
+        </div>
+      `);
+    }
+    function saveClubAdmin() {
+      state.clubSettings = {
+        notice: document.getElementById('clubNoticeInp').value.trim(),
+        rule1: document.getElementById('clubRule1Inp').value.trim() || state.clubSettings.rule1,
+        rule2: document.getElementById('clubRule2Inp').value.trim() || state.clubSettings.rule2,
+        rule3: document.getElementById('clubRule3Inp').value.trim() || state.clubSettings.rule3
+      };
+      closeSheet(); saveState(); showToast('👑 공지·약속을 저장했어요!');
+    }
+
+    function openSettingsSheet() {
+      openSheet(`
+        <div class="sheet-handle"></div>
+        <strong style="font-size:15px;">⚙️ 프로필 & 앱 설정</strong>
+        <input type="text" class="input" id="setWizardName" value="${escapeHtml(state.wizardName)}" placeholder="마법사 닉네임">
+        <div class="btn-pair">
+          <select class="select" id="setHouse">
+            <option value="gryffindor" ${state.house==='gryffindor'?'selected':''}>🦁 그리핀도르 (4F)</option>
+            <option value="ravenclaw" ${state.house==='ravenclaw'?'selected':''}>🦅 래번클로 (2F)</option>
+            <option value="hufflepuff" ${state.house==='hufflepuff'?'selected':''}>🦡 후플푸프 (1F)</option>
+            <option value="slytherin" ${state.house==='slytherin'?'selected':''}>🐍 슬리데린 (3F)</option>
+          </select>
+          <select class="select" id="setMbti">
+            <option value="">MBTI</option>
+            ${ALL_MBTIS.map(m => `<option value="${m}" ${state.mbti===m?'selected':''}>${m}</option>`).join('')}
+          </select>
+        </div>
+        <button class="btn primary" onclick="applySettings()">프로필 저장</button>
+        <div class="btn-pair">
+          <button class="btn gold" onclick="closeSheet(); startOnboarding();">🎩 입학 절차 다시 하기</button>
+          <button class="btn" onclick="closeSheet(); openCharacterSheet();">👤 캐릭터 변경</button>
+        </div>
+        <div class="btn-pair">
+          <button class="btn" onclick="exportData()">💾 백업</button>
+          <button class="btn" onclick="document.getElementById('importInput').click()">📂 복원</button>
+        </div>
+      `);
+    }
+    function applySettings() {
+      state.wizardName = document.getElementById('setWizardName').value.trim() || '수습 마법사';
+      state.house = document.getElementById('setHouse').value;
+      state.mbti = document.getElementById('setMbti').value;
+      closeSheet(); saveState(); showToast('⚙️ 프로필을 저장했어요!');
+    }
+
+    function exportData() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `hogwarts30-${state.wizardName || 'backup'}.json`;
+      a.click(); showToast('💾 JSON 백업 저장 완료!');
+    }
+    function importData(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { try { state = migrateState(JSON.parse(ev.target.result)); saveState(); closeSheet(); showToast('📂 백업 복원 완료!'); } catch { alert('올바른 JSON 파일이 아닙니다.'); } };
+      r.readAsText(f); e.target.value = '';
+    }
+
+    /* Cloud Sync (Optional Cloudflare Workers + D1) */
+    async function initCloud() {
+      try {
+        const res = await fetch('/api/health'); if (!res.ok) return;
+        const info = await res.json(); if (!info.ok) return;
+        cloudAvailable = true;
+        const [clubRes, castleRes] = await Promise.all([fetch('/api/club'), fetch('/api/castle')]);
+        if (clubRes.ok) { const c = await clubRes.json(); if (c?.settings) state.clubSettings = { ...state.clubSettings, ...c.settings }; }
+        if (castleRes.ok) { const d = await castleRes.json(); if (Array.isArray(d.members)) castleDirectory = d.members; }
+        render();
+      } catch { cloudAvailable = false; }
+    }
+    function scheduleCloudPush() {
+      if (!cloudAvailable || !cloudAuth) return;
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => {
+        fetch('/api/member/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: cloudAuth.name, pin: cloudAuth.pin, state }) }).catch(() => {});
+      }, 900);
+    }
+    function openCloudSheet() {
+      openSheet(`
+        <div class="sheet-handle"></div>
+        <strong style="font-size:15px;">☁️ 모바일 동기화 안내</strong>
+        <div class="lumos-box" style="font-size:11.5px; line-height:1.5;">
+          ${cloudAvailable
+            ? '✅ 온라인 서버와 연결되어 있어 모든 변경 사항이 실시간 저장됩니다.'
+            : '💾 현재는 로컬 브라우저에 자동 저장 중이에요. Cloudflare 온라인 배포가 연결되면 친구들과 실시간으로 방 방문과 광장을 함께 쓸 수 있어요!'}
+        </div>
+        <button class="btn primary" onclick="closeSheet()">확인</button>
+      `);
+    }
+
+    /* =====================================================================
+       RENDERERS
+       ===================================================================== */
+    function renderHud() {
+      const h = HOUSE_META[state.house] || HOUSE_META.gryffindor;
+      const mData = state.months[state.activeMonth];
+      const xp = getTotalXp(), lv = Math.floor(xp / 120) + 1, cur = xp % 120;
+      const pendingReqs = state.incomingRequests.filter(r => r.status === 'pending').length;
+
+      document.body.dataset.house = state.house;
+      document.getElementById('appShell').classList.toggle('cloak-active', mData.cloakUsedCount > 0);
+      document.getElementById('hudAvatar').src = getMyAvatarSrc();
+      document.getElementById('hudCrest').innerText = h.icon;
+      document.getElementById('hudName').innerText = `${state.wizardName || '수습 마법사'} · ${state.roomId}호`;
+      document.getElementById('hudHouseSub').innerText = mData.cloakUsedCount > 0
+        ? '🧥 투명망토 공식 휴식 중'
+        : `${h.ko} (${h.floor})${state.mbti ? ` · ${state.mbti}` : ''}`;
+
+      const inboxChip = document.getElementById('inboxChip');
+      inboxChip.innerText = `🔔 ${pendingReqs}`;
+      inboxChip.classList.toggle('alert', pendingReqs > 0);
+
+      document.getElementById('ticketChip').innerText = `🎟️ ${state.remodelTickets || 0}`;
+
+      const nb = document.getElementById('noticeBanner'), hasN = Boolean(state.clubSettings && state.clubSettings.notice);
+      nb.classList.toggle('show', hasN);
+      if (hasN) document.getElementById('noticeText').innerText = `📢 ${state.clubSettings.notice}`;
+
+      document.getElementById('xpFill').style.width = `${Math.round((cur / 120) * 100)}%`;
+      document.getElementById('xpText').innerText = `LV.${lv} · ${cur}/120 XP`;
+    }
+
+    function renderCastle() {
+      document.querySelectorAll('#houseFilterRow .house-tab').forEach(b => b.classList.toggle('active', b.dataset.house === activeFloorHouse));
+      const residents = getAllResidents();
+      const byRoom = {}; residents.forEach(r => { byRoom[r.roomId] = r; });
+
+      document.getElementById('castleMemberCount').innerText = `👥 입주 ${residents.length + 1}명`;
+
+      document.getElementById('castleHotspots').innerHTML = CASTLE_ROOMS.map(r => {
+        const isMine = r.id === state.roomId;
+        const isPreview = r.id === previewRoomId && !isMine;
+        const occ = byRoom[r.id];
+        const approved = occ && getVisitState(occ.id) === 'approved';
+        const cls = `${isMine ? 'is-mine' : ''} ${isPreview ? 'is-preview' : ''} ${approved ? 'is-approved' : (occ ? 'is-occupied' : '')}`;
+        const label = isMine ? `★${r.id}` : (occ ? occ.name.slice(0, 3) : r.id);
+        return `<div class="room-hotspot ${cls}" style="left:${r.l}%; top:${r.t}%; width:${r.w}%; height:${r.h}%;" onclick="tapCastleRoom('${r.id}')"><span class="room-dot">${escapeHtml(label)}</span></div>`;
+      }).join('');
+
+      const floorCode = HOUSE_META[activeFloorHouse].floor;
+      const floorRooms = CASTLE_ROOMS.filter(r => r.floor === floorCode);
+      const pillBox = document.getElementById('floorRoomPills');
+      pillBox.style.gridTemplateColumns = `repeat(${Math.min(5, floorRooms.length)}, 1fr)`;
+      pillBox.innerHTML = floorRooms.map(r => {
+        const isMine = r.id === state.roomId, isSel = r.id === previewRoomId, occ = byRoom[r.id];
+        const shortTxt = r.isCommon ? (r.id === 'LOUNGE' ? '라운지' : (r.id === 'SPA' ? '온천' : (r.id === 'KIT' ? '키친' : (r.id === '201' ? '공방' : r.id)))) : `${r.id}호`;
+        return `<button class="room-pill-btn ${isMine ? 'mine' : (isSel ? 'active' : '')}" onclick="tapCastleRoom('${r.id}')">${shortTxt}${isMine ? '★' : (occ ? '·👤' : '')}</button>`;
+      }).join('');
+
+      const sel = CASTLE_ROOMS.find(x => x.id === previewRoomId) || CASTLE_ROOMS[3];
+      const occ = byRoom[sel.id];
+      const isMine = sel.id === state.roomId;
+
+      document.getElementById('selRoomTitle').innerText = isMine ? `${sel.id}호 · ${state.wizardName || '내'} 방 (입주 중)` : (occ ? `${sel.id}호 · ${occ.name}님의 기숙사 방` : sel.name);
+      document.getElementById('selRoomDesc').innerText = occ ? occ.roomNote : sel.desc;
+      document.getElementById('selRoomFloor').innerText = sel.floor;
+
+      const previewBox = document.getElementById('selRoomPreviewBox');
+      const actEl = document.getElementById('castleActionBtns');
+
+      if (sel.isCommon) {
+        const z = SHARED_ZONES.find(x => x.id === sel.zoneId) || SHARED_ZONES[0];
+        const inZone = residents.filter(r => r.zoneId === z.id).length + (state.myZoneId === z.id ? 1 : 0);
+        previewBox.innerHTML = `
+          <div class="resident-row">
+            <img src="${z.bg}" class="room-thumb-mini" alt="${z.name}">
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:12px; font-weight:800;">🎪 공동구역 · 현재 ${inZone}명 모임 중</div>
+              <div style="font-size:10.5px; color:var(--text-soft);">${z.desc}</div>
+            </div>
+          </div>
+        `;
+        actEl.innerHTML = `<button class="btn primary" onclick="openPlazaZoneFromCastle('${z.id}')">🎪 이 공동구역 광장 가기 →</button>`;
+      } else if (isMine) {
+        const h = HOUSE_META[state.house] || HOUSE_META.gryffindor;
+        previewBox.innerHTML = `
+          <div class="resident-row">
+            <img src="${getMyAvatarSrc()}" class="resident-avatar" alt="내 캐릭터">
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:12px; font-weight:800;">${escapeHtml(state.wizardName || '수습 마법사')} (나)</div>
+              <div style="font-size:10.5px; color:var(--text-soft);">"${escapeHtml(state.charSpeech)}"</div>
+            </div>
+            <img src="${state.customRoomImg || h.starterImg}" class="room-thumb-mini" alt="내 방">
+          </div>
+        `;
+        actEl.innerHTML = `<button class="btn gold" onclick="openInviteSheet()">✉️ 친구 초대</button><button class="btn primary" onclick="goScreen(0)">🏠 내 방 들어가기 →</button>`;
+      } else if (occ) {
+        const vs = getVisitState(occ.id);
+        previewBox.innerHTML = `
+          <div class="resident-row">
+            <img src="${occ.avatar}" class="resident-avatar" alt="${escapeHtml(occ.name)}">
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:12px; font-weight:800;">${escapeHtml(occ.name)} ${occ.isBuddy ? '· 🤝 내 버디' : ''}</div>
+              <div style="font-size:10.5px; color:var(--text-soft);">${vs === 'approved' ? '✅ 방문 허가됨 · 지금 구경할 수 있어요!' : (vs === 'requested' ? '⏳ 방문 허가를 기다리고 있어요...' : '🔒 방문 요청 후 허가가 나면 구경 가능')}</div>
+            </div>
+            <img src="${occ.roomImg}" class="room-thumb-mini ${vs === 'approved' ? '' : 'locked'}" alt="이웃 방">
+          </div>
+        `;
+        if (vs === 'approved') {
+          actEl.innerHTML = `<button class="btn clear-on" onclick="openVisitResidentRoom('${occ.id}')">🚪 ${escapeHtml(occ.name)}님 방 구경하기</button><button class="btn" onclick="goScreen(0)">🏠 내 방</button>`;
+        } else if (vs === 'requested') {
+          actEl.innerHTML = `<button class="btn" disabled>⏳ 방문 허가 대기 중...</button><button class="btn primary" onclick="goScreen(0)">🏠 내 방</button>`;
+        } else {
+          actEl.innerHTML = `<button class="btn gold" onclick="requestVisitRoom('${occ.id}')">💌 방문 요청 보내기</button><button class="btn" onclick="goScreen(0)">🏠 내 방</button>`;
+        }
+      } else {
+        const h = HOUSE_META[sel.house];
+        previewBox.innerHTML = `
+          <div class="resident-row">
+            <img src="${h.starterImg}" class="room-thumb-mini" alt="빈 방">
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:12px; font-weight:800;">✨ 비어 있는 ${sel.id}호 1인실</div>
+              <div style="font-size:10.5px; color:var(--text-soft);">마음에 든다면 내 호실로 이사할 수 있어요.</div>
+            </div>
+          </div>
+        `;
+        actEl.innerHTML = `<button class="btn" onclick="claimSelectedRoom()">🗝️ 내 호실로 이사</button><button class="btn primary" onclick="goScreen(0)">🏠 내 방 가기 →</button>`;
+      }
+    }
+
+    function patMyCharacter() {
+      const box = document.getElementById('homeCharBox');
+      const stage = document.getElementById('homeRoomStage');
+      if (box) {
+        box.classList.remove('bounce-now');
+        void box.offsetWidth;
+        box.classList.add('bounce-now');
+      }
+      if (stage) {
+        ['✨', '💛', '🌟'].forEach((ic, idx) => {
+          const sp = document.createElement('span');
+          sp.className = 'plaza-fx-burst';
+          sp.innerText = ic;
+          sp.style.left = `${34 + idx * 24}px`;
+          sp.style.bottom = `${112 + idx * 8}px`;
+          stage.appendChild(sp);
+          setTimeout(() => sp.remove(), 1400);
+        });
+      }
+      const cheers = [
+        '오늘도 루모스 5분만 켜면 100% 성공! ✨',
+        '방 분위기가 참 아늑해요 💛',
+        '잠깐 광장 가서 친구들이랑 인사할까요? 🏛️',
+        '무리하지 말고 내 속도로 천천히 가요 🌿'
+      ];
+      const next = cheers[Math.floor(Math.random() * cheers.length)];
+      document.getElementById('roomCharSpeech').innerText = next;
+    }
+
+    function renderMyRoom() {
+      const h = HOUSE_META[state.house] || HOUSE_META.gryffindor;
+      const mData = state.months[state.activeMonth];
+      const doneCnt = mData.quests.filter(q => q.status === 'full' || q.status === 'lumos').length;
+      const hqs = document.getElementById('homeQuestSummary');
+      if (hqs) hqs.innerText = `⚔️ ${state.activeMonth}월 루틴 · ${doneCnt}/${mData.quests.length} 완료 (${getMonthRate(state.activeMonth)}%)`;
+      const tickets = state.remodelTickets || 0, hist = state.remodelHistory || [];
+      let shownImg = state.customRoomImg || h.starterImg;
+      let shownQuote = state.customRoomPrompt ? `🪄 적용 테마: "${state.customRoomPrompt}"` : '💡 위 [🪄 프롬프트로 방 바꾸기]를 눌러 원하는 분위기를 적으면 방이 바로 변신해요!';
+
+      if (activeHistoryIdx === -2) { shownImg = h.starterImg; shownQuote = '입주 첫날 기본 1인실 모습이에요.'; }
+      else if (activeHistoryIdx >= 0 && hist[activeHistoryIdx]) {
+        shownImg = hist[activeHistoryIdx].img;
+        shownQuote = `🪄 "${hist[activeHistoryIdx].prompt}" (${hist[activeHistoryIdx].date})`;
+      }
+
+      document.getElementById('myRoomHero').src = shownImg;
+      document.getElementById('roomBadgeLabel').innerText = `${h.icon} ${state.roomId}호 · ${state.customRoomTitle || '1인실'}`;
+      document.getElementById('roomTicketStatus').innerText = `🎟️ 티켓 ${tickets}장`;
+      document.getElementById('roomMyCharImg').src = getMyAvatarSrc();
+      document.getElementById('roomCharSpeech').innerText = state.charSpeech || '오늘도 작은 루틴 하나부터! ✨';
+      document.getElementById('roomPromptQuote').innerText = shownQuote;
+
+      const privLabels = { approval: '🔓 허가된 친구만', public: '🌐 전체 공개', private: '🔒 비공개' };
+      document.getElementById('roomPrivacyChip').innerText = privLabels[state.roomPrivacy] || '🔓 허가된 친구만';
+      const approvedCount = Object.values(state.visitPermissions).filter(v => v === 'approved').length;
+      document.getElementById('roomGuestSummary').innerText = `현재 이웃 ${approvedCount}명과 방 방문 허가가 연결되어 있어요.`;
+
+      const album = document.getElementById('remodelAlbum');
+      let html = `<div class="album-thumb ${activeHistoryIdx===-2 || (!hist.length && activeHistoryIdx===-1)?'active':''}" onclick="selectHistory(-2)"><img src="${h.starterImg}" alt="기본"><span class="album-tag">기본 방</span></div>`;
+      hist.forEach((it, i) => {
+        const isAct = (activeHistoryIdx === i) || (activeHistoryIdx === -1 && i === hist.length - 1);
+        html += `<div class="album-thumb ${isAct?'active':''}" onclick="selectHistory(${i})"><img src="${it.img}" alt="리모델링"><span class="album-tag">${it.date}</span></div>`;
+      });
+      album.innerHTML = html;
+    }
+
+    const ROUTINE_SCENE_POOL = [
+      {
+        key: 'run',
+        match: /운동|러닝|달리|산책|헬스|필라테스|요가|체력|걷기|수영|등산|스쿼트|근력/,
+        bg: './assets/zone-field.jpg',
+        fxMode: 'run',
+        bgCls: 'motion-run-bg',
+        label: '운동 · 러닝',
+        lineIdle: '🏃 상쾌한 아침 운동장 · 오늘 5분만 몸을 움직여봐요',
+        lineDone: '🎉 오늘 운동 완료! 상쾌한 바람과 함께 해냈어요'
+      },
+      {
+        key: 'read',
+        match: /독서|책|읽기|서재|북|문장|페이지/,
+        bg: './assets/room-ravenclaw.jpg',
+        fxMode: 'read',
+        bgCls: '',
+        label: '독서 · 서재',
+        lineIdle: '📖 아늑한 별빛 서재 · 오늘 딱 1쪽만 펼쳐볼까요?',
+        lineDone: '🎉 오늘 독서 완료! 지혜가 차곡차곡 쌓였어요'
+      },
+      {
+        key: 'sleep',
+        match: /기상|수면|잠|골든타임|미라클|스트레칭|휴식|명상|마음|건강|물|차|식단|루틴/,
+        bg: './assets/scene-calm.jpg',
+        fxMode: 'calm',
+        bgCls: '',
+        label: '기상 · 수면 · 휴식',
+        lineIdle: '🌅 햇살 온실 기지개 · 오늘 컨디션을 부드럽게 깨워요',
+        lineDone: '🎉 오늘 기상·건강 루틴 완료! 몸이 한결 편안해요'
+      },
+      {
+        key: 'study',
+        match: /재테크|투자|금융|경제|가계부|공부|영어|자격증|코딩|글쓰기|일기|기록|창작|그림|노트/,
+        bg: './assets/scene-study.jpg',
+        fxMode: 'study',
+        bgCls: '',
+        label: '공부 · 재테크 · 기록',
+        lineIdle: '📈 햇살 창가 책상 · 오늘 5분만 집중해서 기록해봐요',
+        lineDone: '🎉 오늘 공부·재테크 완료! 미래의 내가 고마워할 거예요'
+      },
+      {
+        key: 'buddy',
+        match: /버디|체크인|모임|교류|연대|친구|인사|대화|응원|안부|함께/,
+        bg: './assets/zone-hall.jpg',
+        fxMode: 'buddy',
+        bgCls: '',
+        label: '버디 · 교류',
+        lineIdle: '💛 햇살 대강당 · 버디와 가볍게 안부 한 줄 나눠요',
+        lineDone: '🎉 버디 체크인 완료! 함께하니까 훨씬 든든해요'
+      },
+      {
+        key: 'garden',
+        match: /산책|정원|식물|취미|정리|청소|미니멀/,
+        bg: './assets/room-greenhouse.jpg',
+        fxMode: 'calm',
+        bgCls: '',
+        label: '일상 · 리프레시',
+        lineIdle: '🌿 초록 온실 힐링 · 작은 정리 하나로 하루를 가볍게',
+        lineDone: '🎉 오늘 일상 루틴 완료! 기분이 상쾌해졌어요'
+      }
+    ];
+
+    function getRoutineVisualSpec(q, isDone, isCelebrating, usedBgs) {
+      // Match against name + category + minimum goal text so old/custom quests always get the exact right scene!
+      const haystack = `${q.name || ''} ${q.category || ''} ${q.lumos || ''}`;
+      // Priority check: specific topics (buddy, read, run, study, sleep) before broad words like '루틴'
+      const orderedKeys = ['buddy', 'read', 'run', 'study', 'sleep', 'garden'];
+      let picked = null;
+      for (const k of orderedKeys) {
+        const spec = ROUTINE_SCENE_POOL.find(s => s.key === k);
+        if (spec && spec.match.test(haystack)) {
+          picked = spec;
+          break;
+        }
+      }
+      if (!picked) picked = ROUTINE_SCENE_POOL[3];
+
+      // Guarantee NO two quest cards in the same month ever display the exact same background image
+      if (usedBgs && usedBgs.has(picked.bg)) {
+        const alt = ROUTINE_SCENE_POOL.find(s => !usedBgs.has(s.bg));
+        if (alt) picked = { ...picked, bg: alt.bg };
+      }
+      if (usedBgs) usedBgs.add(picked.bg);
+
+      return {
+        bg: picked.bg,
+        fxMode: picked.fxMode,
+        bgCls: picked.bgCls,
+        badgeLabel: picked.label,
+        showBuddy: picked.key === 'buddy',
+        line: isDone ? picked.lineDone : picked.lineIdle
+      };
+    }
+
+    /* 60fps Live Canvas Atmospheric Mini-Film Renderer for Quest Cards */
+    let routineFxRaf = null;
+    function startRoutineFxLoop() {
+      if (routineFxRaf) cancelAnimationFrame(routineFxRaf);
+      const canvases = Array.from(document.querySelectorAll('.routine-fx-canvas'));
+      if (!canvases.length) return;
+      const states = canvases.map(cv => {
+        cv.width = 360; cv.height = 202;
+        const mode = cv.dataset.mode || 'read';
+        const celeb = cv.dataset.celeb === '1';
+        const pts = Array.from({ length: celeb ? 32 : 20 }, (_, i) => ({
+          x: Math.random() * 360,
+          y: Math.random() * 202,
+          r: 1.5 + Math.random() * 3,
+          vx: mode === 'run' ? (2.2 + Math.random() * 2.5) : (-0.35 + Math.random() * 0.7),
+          vy: mode === 'calm' ? (-0.7 - Math.random() * 0.8) : (mode === 'run' ? (0.3 + Math.random() * 0.5) : (-0.4 - Math.random() * 0.5)),
+          phase: i * 0.7,
+          hue: celeb ? (i * 42) % 360 : 42
+        }));
+        return { cv, ctx: cv.getContext('2d'), mode, celeb, pts };
+      });
+
+      function tick(t) {
+        const sec = t * 0.001;
+        states.forEach(s => {
+          const { ctx, mode, celeb, pts } = s;
+          ctx.clearRect(0, 0, 360, 202);
+
+          // Soft breathing sunbeam light rays
+          if (mode === 'read' || mode === 'calm' || mode === 'study') {
+            const alpha = 0.09 + Math.sin(sec * 1.4) * 0.04;
+            const g = ctx.createLinearGradient(0, 0, 220, 202);
+            g.addColorStop(0, `rgba(255, 248, 210, ${alpha + 0.08})`);
+            g.addColorStop(1, 'rgba(255, 248, 210, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.moveTo(0, 0); ctx.lineTo(190, 0); ctx.lineTo(290, 202); ctx.lineTo(80, 202);
+            ctx.closePath(); ctx.fill();
+          }
+
+          // Rising silky tea steam + breathing mindfulness ring for Calm/Wellness
+          if (mode === 'calm') {
+            const breath = 0.5 + 0.5 * Math.sin(sec * 1.1);
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.22 + breath * 0.25})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(198, 96, 36 + breath * 14, 0, Math.PI * 2);
+            ctx.stroke();
+
+            for (let k = 0; k < 3; k++) {
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              for (let y = 0; y < 44; y += 4) {
+                const sx = 132 + k * 7 + Math.sin(sec * 2.2 + y * 0.16 + k) * 4;
+                const sy = 148 - y - ((sec * 14 + k * 12) % 24);
+                if (y === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+              }
+              ctx.stroke();
+            }
+          }
+
+          // Cozy warm reading lamp glow + turning page arcs for Reading
+          if (mode === 'read') {
+            const flick = 0.24 + Math.sin(sec * 3.1) * 0.06;
+            const lg = ctx.createRadialGradient(255, 86, 8, 255, 86, 130);
+            lg.addColorStop(0, `rgba(255, 224, 150, ${flick})`);
+            lg.addColorStop(1, 'rgba(255, 224, 150, 0)');
+            ctx.fillStyle = lg;
+            ctx.fillRect(0, 0, 360, 202);
+          }
+
+          // Rising glowing growth sparks / light rays for Study & Finance
+          if (mode === 'study') {
+            const prog = (sec * 0.45) % 1;
+            ctx.strokeStyle = 'rgba(255, 232, 140, 0.55)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(45, 145);
+            ctx.lineTo(45 + 95 * prog, 145 - 52 * prog);
+            ctx.stroke();
+          }
+
+          // Floating warm golden hearts & lanterns for Buddy
+          if (mode === 'buddy') {
+            for (let k = 0; k < 4; k++) {
+              const hx = 70 + k * 75 + Math.sin(sec * 1.8 + k) * 10;
+              const hy = 155 - ((sec * 24 + k * 38) % 120);
+              ctx.fillStyle = 'rgba(255, 214, 120, 0.72)';
+              ctx.beginPath();
+              ctx.arc(hx, hy, 4.5 + Math.sin(sec * 3 + k), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Dynamic wind breeze streaks for Running
+          if (mode === 'run') {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+            ctx.lineWidth = 1.6;
+            for (let k = 0; k < 5; k++) {
+              const rx = ((sec * 160 + k * 85) % 420) - 40;
+              const ry = 28 + k * 30;
+              ctx.beginPath();
+              ctx.moveTo(rx, ry); ctx.lineTo(rx - 36, ry + 3);
+              ctx.stroke();
+            }
+          }
+
+          // Floating particles (petals, golden dust motes, starlight, or celebration confetti)
+          pts.forEach(p => {
+            p.x += p.vx + Math.sin(sec + p.phase) * 0.25;
+            p.y += p.vy;
+            if (p.x > 370) p.x = -10; if (p.x < -10) p.x = 370;
+            if (p.y < -10) p.y = 210; if (p.y > 210) p.y = -10;
+
+            ctx.save();
+            if (celeb) {
+              ctx.fillStyle = `hsla(${p.hue}, 88%, 68%, 0.9)`;
+              ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 1, 0, Math.PI * 2); ctx.fill();
+            } else if (mode === 'run') {
+              ctx.fillStyle = 'rgba(255, 224, 236, 0.85)';
+              ctx.translate(p.x, p.y); ctx.rotate(sec * 2 + p.phase);
+              ctx.beginPath(); ctx.ellipse(0, 0, p.r + 1.8, p.r * 0.65, 0, 0, Math.PI * 2); ctx.fill();
+            } else {
+              const tw = 0.4 + 0.55 * Math.abs(Math.sin(sec * 2 + p.phase));
+              ctx.fillStyle = `rgba(255, 248, 212, ${tw})`;
+              ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+          });
+        });
+        routineFxRaf = requestAnimationFrame(tick);
+      }
+      routineFxRaf = requestAnimationFrame(tick);
+    }
+
+    function renderQuestDeck() {
+      const m = state.activeMonth, mData = state.months[m];
+      const ms = document.getElementById('monthSelect');
+      if (!ms.options.length) { for (let i = 1; i <= 12; i++) { const o = document.createElement('option'); o.value = i; o.textContent = `${i}월 루틴`; ms.appendChild(o); } }
+      ms.value = m;
+      document.getElementById('monthRateBadge').innerText = `${getMonthRate(m)}% 달성`;
+      document.getElementById('annualGoalPreview').innerText = state.annualGoal || '연간 목표를 수정해 적어보세요.';
+
+      const cloakActive = mData.cloakUsedCount > 0;
+      const cloakCard = document.getElementById('cloakCard');
+      cloakCard.classList.toggle('active', cloakActive);
+      const cb = document.getElementById('cloakBtn');
+      cb.innerText = cloakActive ? '✨ 휴식 해제' : `🧥 쓰기 (${2 - mData.cloakUsedCount}/2)`;
+
+      const track = document.getElementById('questTrack'), dots = document.getElementById('questDots');
+      track.innerHTML = ''; dots.innerHTML = '';
+      const roman = ['1주','2주','3주','4주'];
+      const myAvatar = getMyAvatarSrc();
+
+      if (!mData.quests.length) {
+        track.innerHTML = `<div class="carousel-slide"><div class="card" style="text-align:center; padding:24px;"><div style="font-size:32px;">📜</div><strong>${m}월 루틴이 아직 없어요</strong><button class="btn primary" onclick="openQuestModal()">+ 첫 루틴 추가하기</button></div></div>`;
+      } else {
+        const usedBgs = new Set();
+        mData.quests.forEach((q, idx) => {
+          const isDone = q.status === 'full' || q.status === 'lumos';
+          const isCeleb = celebratingQuestId === q.id;
+          const vis = getRoutineVisualSpec(q, isDone, isCeleb, usedBgs);
+          const slide = document.createElement('div'); slide.className = 'carousel-slide';
+          slide.innerHTML = `
+            <div class="card" style="gap:8px;">
+              <!-- DEDICATED 16:9 IMMERSIVE LIVE ROUTINE CINEMA -->
+              <div class="routine-live-stage">
+                <img src="${vis.bg}" class="routine-bg ${vis.bgCls} ${isDone?'done-glow':''}" alt="${escapeHtml(vis.badgeLabel)}">
+                <canvas class="routine-fx-canvas" data-mode="${vis.fxMode}" data-celeb="${isCeleb?'1':'0'}"></canvas>
+                <div class="routine-stage-scrim"></div>
+                <span class="live-badge"><span class="live-dot"></span> LIVE · ${escapeHtml(vis.badgeLabel)}</span>
+                ${isDone ? `<span class="routine-done-ribbon">${q.status==='full'?'✨ 목표 달성!':'🕯️ 최소 실천 성공!'}</span>` : ''}
+                <div class="routine-scene-footer">
+                  <div class="routine-mini-me"><img src="${myAvatar}" alt="내 캐릭터"></div>
+                  ${vis.showBuddy ? `<div class="routine-mini-me" style="margin-left:-14px; border-color:#FFE082;"><img src="./assets/char-3.jpg" alt="버디"></div>` : ''}
+                  <div class="routine-caption-pill">${vis.line}</div>
+                </div>
+              </div>
+
+              <div class="bar-row">
+                <strong style="font-size:14.5px; line-height:1.3;">${escapeHtml(q.name)}</strong>
+                <div style="display:flex; gap:4px; flex-shrink:0;">
+                  <button class="chip" onclick="openQuestModal(${q.id})">✏️</button>
+                  <button class="chip" onclick="deleteQuest(${q.id})">🗑</button>
+                </div>
+              </div>
+
+              <div class="lumos-box"><strong>🕯️ 바쁜 날 최소 기준 (이것만 해도 성공!):</strong> ${escapeHtml(q.lumos)}</div>
+
+              <div class="bar-row" style="font-size:11.5px;">
+                <span style="color:var(--text-soft); font-weight:700;">이번 달 실천 횟수</span>
+                <div style="display:flex; align-items:center; gap:7px;">
+                  <button class="step-btn" onclick="adjustActual(${q.id}, -1)">-</button>
+                  <strong>${q.actual} / ${q.target}회</strong>
+                  <button class="step-btn" onclick="adjustActual(${q.id}, 1)">+</button>
+                </div>
+              </div>
+
+              <div class="rune-grid">${q.weeks.map((st, w) => `<button class="rune-btn" data-state="${st}" onclick="cycleWeek(${q.id}, ${w})">${roman[w]} ${st==='full'?'✨완료':(st==='lumos'?'🕯️최소':'○')}</button>`).join('')}</div>
+
+              <div class="quest-help-strip">
+                💡 <strong>둘 다 100% 성공!</strong> 바쁜 날엔 <strong>[최소만 실천]</strong>, 다 했으면 <strong>[목표 완료]</strong>를 누르세요.
+              </div>
+
+              <div class="btn-pair">
+                <button class="btn lumos ${q.status==='lumos'?'active':''}" onclick="toggleStatus(${q.id}, 'lumos')">${q.status==='lumos'?'✓ 최소 실천 성공!':'🕯️ 최소만 실천'}</button>
+                <button class="btn primary ${q.status==='full'?'clear-on':''}" onclick="toggleStatus(${q.id}, 'full')">${q.status==='full'?'✓ 목표 달성 완료!':'✨ 목표 완료!'}</button>
+              </div>
+            </div>
+          `;
+          track.appendChild(slide);
+          const d = document.createElement('button'); d.className = 'dot'; d.onclick = () => goQuestCard(idx); dots.appendChild(d);
+        });
+      }
+      syncQuestCarousel();
+      startRoutineFxLoop();
+    }
+
+    function renderReview() {
+      const qKey = state.activeOwlQuarter, qNum = Number(qKey.replace('Q','')), o = state.owl[qKey];
+      document.querySelectorAll('#owlQuarterTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.q === qKey));
+      document.getElementById('owlRateText').innerText = `${qNum}분기 평균 달성률 ${getQuarterRate(qNum)}%`;
+      document.getElementById('owlDoneBtn').innerText = o.done ? '✓ 점검 완료됨' : '점검 완료 (+🎟️1)';
+      [['owlDate','date'],['owlBoggart','boggart'],['owlKeep','keep'],['owlProblem','problem'],['owlTry','tryAction'],['owlReward','reward']].forEach(([id, k]) => {
+        const el = document.getElementById(id); if (el && el.value !== (o[k] || '')) el.value = o[k] || '';
+      });
+      const dots = document.getElementById('owlDots');
+      if (!dots.children.length) [0,1,2,3].forEach(i => { const d = document.createElement('button'); d.className = 'dot'; d.onclick = () => setOwlCard(i); dots.appendChild(d); });
+      setOwlCard(owlCardIdx);
+
+      const m = state.activeMonth, stamps = state.months[m].stamps || [];
+      document.getElementById('stampTitle').innerText = `✨ ${m}월 30일 실천 도장판`;
+      document.getElementById('stampCountBadge').innerText = `${stamps.length} / 30일`;
+      document.getElementById('stampGrid').innerHTML = Array.from({length:30}, (_, i) => i + 1).map(day => `<button class="stamp-day ${stamps.includes(day)?'lit':''}" onclick="toggleStamp(${day})">${stamps.includes(day) ? '★' : day}</button>`).join('');
+    }
+
+    function renderPlaza() {
+      const z = SHARED_ZONES.find(x => x.id === activePlazaZone) || SHARED_ZONES[0];
+      document.getElementById('zoneTabs').innerHTML = SHARED_ZONES.map(zone => `<button class="zone-pill ${zone.id===activePlazaZone?'active':''}" onclick="selectPlazaZone('${zone.id}')">${zone.name}</button>`).join('');
+      document.getElementById('plazaBg').src = z.bg;
+      document.getElementById('plazaZoneTitle').innerText = z.name;
+      document.getElementById('plazaZoneDesc').innerText = `${z.desc} (캐릭터를 탭해 인사·방 방문 요청!)`;
+
+      const residentsHere = getAllResidents().filter(r => r.zoneId === z.id || (z.id === 'hall' && r.isBuddy));
+      const uniqueRes = [];
+      residentsHere.forEach(r => { if (!uniqueRes.some(u => u.id === r.id)) uniqueRes.push(r); });
+
+      const actors = uniqueRes.map(r => ({ id: r.id, name: r.name, avatar: r.avatar, status: r.status, isMe: false }));
+      const amIHere = state.myZoneId === z.id;
+      if (amIHere) {
+        actors.unshift({ id: 'me', name: `${state.wizardName || '나'} (나)`, avatar: getMyAvatarSrc(), status: state.charSpeech || '안녕! ✨', isMe: true });
+      }
+      document.getElementById('plazaHeadcount').innerText = `👥 ${actors.length}명 모임 중`;
+
+      const slots = [
+        { left: 10, bottom: 14 },
+        { left: 37, bottom: 26 },
+        { left: 64, bottom: 16 },
+        { left: 22, bottom: 48 },
+        { left: 54, bottom: 46 }
+      ];
+      document.getElementById('plazaActorsLayer').innerHTML = actors.slice(0, 5).map((a, idx) => {
+        const pos = slots[idx % slots.length];
+        return `
+          <div class="plaza-actor ${a.isMe ? 'is-me' : ''}" style="left:${pos.left}%; bottom:${pos.bottom}%;" onclick="${a.isMe ? 'openCharacterSheet()' : `tapPlazaResident('${a.id}')`}">
+            <div class="plaza-actor-bubble">${escapeHtml(a.status)}</div>
+            <div class="plaza-actor-img-wrap" style="animation-delay:${idx * 0.35}s;">
+              <img src="${a.avatar}" alt="${escapeHtml(a.name)}">
+            </div>
+            <span class="plaza-actor-name">${escapeHtml(a.name)}</span>
+          </div>
+        `;
+      }).join('');
+
+      const stInp = document.getElementById('myPlazaStatusInput');
+      if (stInp && stInp.value !== (state.charSpeech || '')) stInp.value = state.charSpeech || '';
+      const joinBtn = document.getElementById('joinZoneBtn');
+      joinBtn.innerText = amIHere ? '✓ 여기 모임 중!' : `📍 ${z.name.split(' ')[1] || '여기'}로 모이기`;
+      joinBtn.className = `btn ${amIHere ? 'clear-on' : 'primary'}`;
+
+      // Also sync Buddy & Banquet sub-panels
+      const mData = state.months[state.activeMonth];
+      const pName = document.getElementById('buddyPartnerName'); if (pName.value !== (mData.buddyPartnerName || '')) pName.value = mData.buddyPartnerName || '';
+      const pRoom = document.getElementById('buddyRoomSelect'); if (pRoom.value !== (mData.buddyPartnerRoom || '102')) pRoom.value = mData.buddyPartnerRoom || '102';
+      const b1n = document.getElementById('buddy1Note'); if (b1n.value !== (mData.buddy[0].note || '')) b1n.value = mData.buddy[0].note || '';
+      [0,1].forEach(i => { const btn = document.getElementById(`buddy${i+1}Btn`); btn.innerText = mData.buddy[i].done ? `✓ ${i+1}차 완료` : `☕ ${i+1}차 (${i===0?'15일':'30일'})`; btn.className = `btn ${mData.buddy[i].done ? 'clear-on' : ''}`; });
+
+      document.getElementById('bqAnnualRate').innerText = `연간 ${getAnnualAverage()}%`;
+      [['bqMvp','mvp'],['bqResilience','resilience'],['bqSeed2028','seed2028']].forEach(([id, k]) => { const el = document.getElementById(id); if (el.value !== (state.banquet[k] || '')) el.value = state.banquet[k] || ''; });
+      const cs = state.clubSettings;
+      document.getElementById('ruleText1').innerHTML = `<strong>🕯️ 1. 루모스 (최소 성공):</strong> ${escapeHtml(cs.rule1)}`;
+      document.getElementById('ruleText2').innerHTML = `<strong>🧥 2. 투명망토 (공식 휴식권):</strong> ${escapeHtml(cs.rule2)}`;
+      document.getElementById('ruleText3').innerHTML = `<strong>🪄 3. 프롬프트 방 꾸미기:</strong> ${escapeHtml(cs.rule3)}`;
+    }
+
+    function render() {
+      renderHud();
+      renderCastle();
+      renderMyRoom();
+      renderQuestDeck();
+      renderReview();
+      renderPlaza();
+    }
+
+    function bindSwipe(id, onL, onR) {
+      const el = document.getElementById(id); if (!el) return;
+      let sx = 0, sy = 0;
+      el.addEventListener('touchstart', e => { if (e.touches.length) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+      el.addEventListener('touchend', e => { if (!e.changedTouches.length) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { if (dx < 0) onL(); else onR(); } }, { passive: true });
+    }
+
+    async function forceRefreshApp() {
+      showToast('🔄 캐시를 비우고 최신 버전으로 새로고침합니다...');
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+      } catch {}
+      const url = new URL(window.location.href);
+      url.searchParams.set('v', String(Date.now()));
+      window.location.replace(url.toString());
+    }
+
+    window.onload = () => {
+      loadState();
+      bindSwipe('questViewport', () => moveQuestCard(1), () => moveQuestCard(-1));
+      bindSwipe('owlViewport', () => moveOwlCard(1), () => moveOwlCard(-1));
+      if ('serviceWorker' in navigator) {
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+          navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+          if ('caches' in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
+        } else {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      }
+    };
+  </script>
+</body>
+</html>

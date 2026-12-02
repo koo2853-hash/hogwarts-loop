@@ -1,0 +1,25 @@
+{
+  "name": "호그와트 30 — 기숙사 성 & AI 방 리모델링",
+  "short_name": "호그와트 30",
+  "description": "30일 마이크로 스프린트 · 분기 O.W.L. 점검 · 연말 트리위저드 대연회",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8F4EC",
+  "theme_color": "#F8F4EC",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

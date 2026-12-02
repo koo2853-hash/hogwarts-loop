@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#F8F4EC">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="호그와트 30">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <title>호그와트 30 · 기숙사 성 & AI 방 리모델링</title>
+  <style>
+    :root {
+      --bg-outer: #14121B;
+      --bg-app: #F8F4EC;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F1EAE0;
+      --text-main: #2A221D;
+      --text-soft: #6C6158;
+      --text-muted: #988C81;
+      --border: #E5DCCF;
+      --border-strong: #D2C3AE;
+      --gold: #C2913B;
+      --gold-soft: #FDF5E4;
+      --accent: #9C2F32;
+      --accent-soft: #FBEFEF;
+      --cloak: #4B8BA4;
+      --cloak-soft: #EAF5F9;
+      --clear: #2E7D54;
+      --clear-soft: #EBF7F0;
+      --shadow: 0 8px 24px rgba(42, 34, 29, 0.08);
+    }
+
+    body[data-house="gryffindor"] { --accent: #9C2F32; --accent-soft: #FBEFEF; }
+    body[data-house="ravenclaw"]  { --accent: #2D4E8A; --accent-soft: #EEF3FC; }
+    body[data-house="hufflepuff"] { --accent: #B37E18; --accent-soft: #FDF6E4; }
+    body[data-house="slytherin"]  { --accent: #266A4B; --accent-soft: #ECF7F2; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-outer);
+      color: var(--text-main);
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        radial-gradient(circle at 25% 15%, rgba(194, 145, 59, 0.14), transparent 50%),
+        radial-gradient(circle at 75% 85%, rgba(75, 139, 164, 0.12), transparent 50%);
+    }
+
+    /* Mobile App Shell — Strict Viewport Fit, Zero Horizontal Clipping */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: min(860px, 96dvh);
+      background: var(--bg-app);
+      border-radius: 28px;
+      border: 2px solid #D9CBB6;
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+
+    .app-shell.cloak-active {
+      border-color: var(--cloak);
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.65), 0 0 32px rgba(75, 139, 164, 0.4);
+    }
+
+    /* =====================================================================
+       4-STEP ONBOARDING WIZARD OVERLAY (Sorting Hat -> Room -> Routines)
+       ===================================================================== */
+    .onboarding-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg-app);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .onboarding-overlay.open { display: flex; }
+
+    .ob-header {
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 10px;
+      background: #FFF;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .ob-progress-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .ob-prog-seg {
+      height: 4px;
+      border-radius: 999px;
+      background: #E5DCCF;
+      transition: background 0.25s;
+    }
+    .ob-prog-seg.done { background: var(--accent); }
+
+    .ob-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .ob-footer {
+      flex-shrink: 0;
+      padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+      background: #FFF;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    .mbti-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .mbti-btn {
+      padding: 9px 4px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFF;
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mbti-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFF;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .preset-card {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .preset-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .preset-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+      background: #FFF;
+      color: transparent;
+    }
+    .preset-card.selected .preset-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFF;
+    }
+
+    /* TOP HUD */
+    .top-hud {
+      flex-shrink: 0;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 13px 8px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .brand-btn { display: flex; align-items: center; gap: 8px; background: transparent; border: none; cursor: pointer; text-align: left; min-width: 0; flex: 1; }
+    .house-crest {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--accent-soft);
+      border: 1.5px solid var(--accent); display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .hud-title { font-size: 13px; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-sub { font-size: 10px; font-weight: 700; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .hud-chips { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .chip {
+      height: 27px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--bg-soft); color: var(--text-main); font-size: 10px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 3px; cursor: pointer; white-space: nowrap;
+    }
+    .chip.ticket { background: var(--gold-soft); border-color: var(--gold); color: #875F14; }
+    .chip.synced { background: var(--clear-soft); border-color: var(--clear); color: var(--clear); }
+
+    .notice-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 9px; border-radius: 9px; background: var(--gold-soft); border: 1px solid #E5C88B;
+      font-size: 10.5px; font-weight: 700; color: #6B4A0E; cursor: pointer;
+    }
+    .notice-banner.show { display: flex; }
+
+    .xp-strip { display: flex; align-items: center; gap: 8px; }
+    .xp-rail { flex: 1; height: 5px; border-radius: 999px; background: #EAE2D5; overflow: hidden; }
+    .xp-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); border-radius: 999px; transition: width 0.35s ease; }
+    .xp-txt { font-size: 9.5px; font-weight: 700; color: var(--text-soft); white-space: nowrap; }
+
+    /* MAIN 5-SCREEN HORIZONTAL STAGE */
+    .stage-viewport { flex: 1; min-height: 0; overflow: hidden; position: relative; }
+    .screens-track { display: flex; width: 500%; height: 100%; transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+    .game-screen {
+      width: 20%;
+      height: 100%;
+      padding: 9px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* =====================================================================
+       SCREEN 0: FULL-FIT UNCROPPED CASTLE MAP (ZERO HORIZONTAL CLIPPING!)
+       ===================================================================== */
+    .house-filter-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; flex-shrink: 0; }
+    .house-tab {
+      padding: 6px 2px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background: #FFF; color: var(--text-soft); font-size: 10px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .house-tab.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
+
+    .castle-frame {
+      width: 100%;
+      flex-shrink: 0;
+      background: #0F1322;
+      border-radius: 15px;
+      border: 2px solid var(--border-strong);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    /* Full 16:9 fit inside mobile width — NOTHING is clipped on left or right! */
+    .castle-aspect {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0F1322;
+    }
+    .castle-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .room-hotspot {
+      position: absolute;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 240, 195, 0.22);
+      background: rgba(255, 242, 200, 0.03);
+      cursor: pointer;
+      transition: all 0.16s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .room-hotspot:hover {
+      border-color: rgba(255, 224, 130, 0.85);
+      background: rgba(255, 224, 130, 0.16);
+    }
+    /* Distinct visual states: My Room (Gold) vs Currently Inspecting (White Pulse) vs Buddy/Member (Cyan) */
+    .room-hotspot.is-mine {
+      border: 2px solid #FFD866;
+      background: rgba(255, 216, 102, 0.24);
+      box-shadow: 0 0 10px rgba(255, 216, 102, 0.7);
+      z-index: 4;
+    }
+    .room-hotspot.is-preview {
+      border: 2px solid #FFFFFF;
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
+      z-index: 5;
+    }
+    .room-hotspot.is-occupied {
+      border: 1.5px dashed #7CE8FF;
+      background: rgba(124, 232, 255, 0.16);
+      z-index: 3;
+    }
+    .room-dot {
+      font-size: 7.5px;
+      font-weight: 900;
+      padding: 1px 3.5px;
+      border-radius: 999px;
+      background: rgba(14, 12, 22, 0.82);
+      color: #FFF4D4;
+      line-height: 1.2;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .room-hotspot.is-mine .room-dot { background: #FFD866; color: #1E1304; }
+    .room-hotspot.is-occupied .room-dot { background: #1B4B5E; color: #DDF7FF; }
+
+    .castle-legend {
+      padding: 5px 10px;
+      background: #141827;
+      color: #D7CEBD;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(255, 224, 140, 0.18);
+    }
+
+    /* Quick Thumb-Friendly Room Picker Pills below Full Castle Map */
+    .room-pill-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .room-pill-btn {
+      padding: 7px 4px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .room-pill-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .room-pill-btn.mine {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: #7D560E;
+    }
+
+    .room-info-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+
+    /* SCREEN 1: MY ROOM */
+    .my-room-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 0.86;
+      max-height: 48%;
+      flex-shrink: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid var(--border-strong);
+      background: #1B1C29;
+      box-shadow: var(--shadow);
+    }
+    .my-room-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.45s ease; }
+    .my-room-frame.cloak-mode .my-room-img { filter: brightness(0.72) saturate(0.65) hue-rotate(14deg); }
+
+    .room-overlay-top { position: absolute; top: 9px; left: 9px; right: 9px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .room-overlay-bottom { position: absolute; left: 9px; right: 9px; bottom: 9px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .glass-tag { padding: 4px 9px; border-radius: 999px; background: rgba(24,20,18,0.74); backdrop-filter: blur(8px); color: #FFF8EC; font-size: 10px; font-weight: 800; border: 1px solid rgba(255,255,255,0.2); }
+    .remodel-cta { padding: 7px 12px; border-radius: 999px; border: none; background: linear-gradient(135deg, #D9A543, #B37E1E); color: #FFFDF7; font-size: 11px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
+
+    /* Shared Cards & Controls */
+    .card {
+      background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 12px 13px; display: flex; flex-direction: column; justify-content: space-between;
+      gap: 7px; box-shadow: var(--shadow); flex: 1; min-height: 0; overflow: hidden;
+    }
+    .card.cleared { border-color: #79C49B; background: #F7FCF9; }
+
+    .seg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--bg-soft); padding: 3px; border-radius: 11px; border: 1px solid var(--border); flex-shrink: 0; }
+    .seg-tabs.two { grid-template-columns: repeat(2, 1fr); }
+    .seg-tabs.four { grid-template-columns: repeat(4, 1fr); }
+    .seg-btn { padding: 6px 4px; border-radius: 8px; border: none; background: transparent; color: var(--text-soft); font-size: 10.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .seg-btn.active { background: #FFF; color: var(--accent); box-shadow: 0 2px 6px rgba(42,34,29,0.08); }
+
+    .carousel-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; position: relative; }
+    .carousel-stage { flex: 1; min-height: 0; position: relative; display: flex; align-items: stretch; }
+    .carousel-viewport { width: 100%; height: 100%; overflow: hidden; border-radius: 16px; }
+    .carousel-track { display: flex; height: 100%; transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); touch-action: pan-y; }
+    .carousel-slide { width: 100%; flex-shrink: 0; height: 100%; padding: 0 1px; display: flex; flex-direction: column; }
+
+    .nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 50%; background: #FFF; border: 1.5px solid var(--border-strong); color: var(--text-main); font-size: 11px; font-weight: 900; cursor: pointer; z-index: 6; box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+    .nav-arrow.prev { left: -5px; }
+    .nav-arrow.next { right: -5px; }
+    .nav-arrow:disabled { opacity: 0.25; cursor: default; }
+
+    .dots { display: flex; justify-content: center; gap: 5px; flex-shrink: 0; }
+    .dot { width: 6px; height: 6px; border-radius: 999px; background: #D7CCBC; border: none; cursor: pointer; transition: all 0.2s; }
+    .dot.active { width: 20px; background: var(--accent); }
+
+    .btn { padding: 8.5px 10px; border-radius: 10px; border: 1.5px solid var(--border-strong); background: #FFF; color: var(--text-main); font-size: 11.5px; font-weight: 800; cursor: pointer; transition: transform 0.12s; }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #FFF; }
+    .btn.gold { background: linear-gradient(135deg, #D9A543, #B37E1E); border-color: #B37E1E; color: #FFF; }
+    .btn.lumos { background: var(--gold-soft); border-color: var(--gold); color: #7C550E; }
+    .btn.lumos.active { background: #C89635; color: #FFF; }
+    .btn.clear-on { background: var(--clear); border-color: var(--clear); color: #FFF; }
+    .btn.cloak { background: var(--cloak-soft); border-color: var(--cloak); color: #265D73; }
+    .btn.danger { color: #B22222; border-color: #E7BABA; background: #FDF4F4; }
+
+    .btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .input, textarea.input, select.input { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--border); background: #FCF9F4; color: var(--text-main); font-size: 12px; }
+    textarea.input { flex: 1; resize: none; line-height: 1.5; min-height: 66px; }
+
+    .bar-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-shrink: 0; }
+    .stepper { display: inline-flex; align-items: center; gap: 5px; background: #FFF; border: 1px solid var(--border-strong); border-radius: 999px; padding: 2.5px 6px; }
+    .step-btn { width: 22px; height: 22px; border-radius: 50%; border: none; background: var(--bg-soft); color: var(--text-main); font-size: 10px; font-weight: 900; cursor: pointer; }
+    .info-strip { padding: 6px 10px; border-radius: 10px; background: #FFF; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; flex-shrink: 0; }
+    .tag-pill { padding: 2.5px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .tag-pill.gold { background: var(--gold-soft); color: #8A6011; }
+    .tag-pill.clear { background: var(--clear-soft); color: var(--clear); }
+
+    .lumos-box { padding: 7.5px 10px; border-radius: 10px; background: var(--gold-soft); border: 1px dashed #D8B46C; font-size: 11px; color: #6B4D14; }
+    .meter-rail { height: 7px; border-radius: 999px; background: #EAE2D5; overflow: hidden; }
+    .meter-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width 0.3s ease; }
+    .card.cleared .meter-fill { background: linear-gradient(90deg, #2E7D54, #6AC48E); }
+    .counter-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-soft); border-radius: 10px; padding: 5px 10px; font-size: 11.5px; }
+    .rune-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .rune-btn { padding: 6px 4px; border-radius: 8px; border: 1px solid var(--border-strong); background: #FFF; color: var(--text-muted); font-size: 10.5px; font-weight: 800; cursor: pointer; }
+    .rune-btn[data-state="lumos"] { background: var(--gold-soft); border-color: var(--gold); color: #855C10; }
+    .rune-btn[data-state="full"]  { background: var(--clear-soft); border-color: var(--clear); color: var(--clear); }
+
+    .history-strip { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
+    .hist-thumb { width: 52px; height: 52px; border-radius: 10px; border: 2px solid var(--border); overflow: hidden; flex-shrink: 0; cursor: pointer; position: relative; }
+    .hist-thumb.active { border-color: var(--accent); }
+    .hist-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hist-thumb span { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(20,16,14,0.72); color: #FFF; font-size: 8.5px; font-weight: 800; text-align: center; padding: 1px 0; }
+
+    .stamp-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; flex: 1; align-content: center; }
+    .stamp-day { aspect-ratio: 1; border-radius: 9px; border: 1px solid var(--border-strong); background: #FCF9F4; color: var(--text-muted); font-size: 11px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .stamp-day.lit { background: var(--gold-soft); border-color: var(--gold); color: #8C610F; }
+
+    .bottom-dock {
+      flex-shrink: 0;
+      height: calc(62px + env(safe-area-inset-bottom, 0px));
+      padding: 5px 6px calc(7px + env(safe-area-inset-bottom, 0px));
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    .dock-btn { border: none; border-radius: 12px; background: transparent; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+    .dock-ico { font-size: 17px; line-height: 1.1; }
+    .dock-lbl { font-size: 9.5px; font-weight: 800; }
+    .dock-btn.active { background: var(--accent-soft); color: var(--accent); }
+
+    .sheet-bg { position: absolute; inset: 0; background: rgba(20,16,14,0.55); backdrop-filter: blur(4px); z-index: 30; display: none; align-items: flex-end; }
+    .sheet-bg.open { display: flex; }
+    .sheet-box { width: 100%; max-height: 88%; background: #FFFDF9; border-top: 2px solid var(--border-strong); border-radius: 22px 22px 0 0; padding: 14px 15px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 9px; overflow-y: auto; animation: slideUp 0.22s ease; }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: #D7CCBC; margin: 0 auto 2px; }
+
+    .style-chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .style-chip { padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border-strong); background: #FFF; color: var(--text-soft); font-size: 10.5px; font-weight: 800; cursor: pointer; }
+    .style-chip.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
+    .prompt-preview { padding: 8px 10px; border-radius: 10px; background: #26211F; color: #F7ECDA; font-size: 10.5px; line-height: 1.45; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 86px; overflow-y: auto; }
+
+    .celebrate-bg { position: absolute; inset: 0; background: rgba(20,16,14,0.65); backdrop-filter: blur(5px); z-index: 40; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .celebrate-bg.open { display: flex; }
+    .celebrate-box { width: 100%; max-width: 320px; background: #FFFDF9; border: 2px solid var(--gold); border-radius: 22px; padding: 20px 16px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+
+    .toast { position: absolute; bottom: 76px; left: 50%; transform: translateX(-50%) translateY(12px); background: #2B2420; color: #FFF8EC; padding: 8px 14px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 100; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 480px) {
+      .app-shell { max-width: 100%; height: 100dvh; border-radius: 0; border: none; }
+    }
+  </style>
+</head>
+<body data-house="gryffindor">
+
+  <div class="app-shell" id="appShell">
+
+    <!-- ===================================================================
+         4-STEP INITIAL ONBOARDING WIZARD (MBTI -> HOUSE & ROOM -> ROUTINES)
+         =================================================================== -->
+    <div class="onboarding-overlay" id="onboardingOverlay">
+      <div class="ob-header">
+        <div class="bar-row">
+          <strong style="font-size:15px;" id="obTitle">🎩 호그와트 30 입학 절차 (1/4)</strong>
+          <button class="btn" style="padding:3px 9px; font-size:10px;" onclick="skipOnboarding()">건너뛰기</button>
+        </div>
+        <div class="ob-progress-row" id="obProgress">
+          <div class="ob-prog-seg done"></div>
+          <div class="ob-prog-seg"></div>
+          <div class="ob-prog-seg"></div>
+          <div class="ob-prog-seg"></div>
+        </div>
+      </div>
+
+      <div class="ob-body" id="obBody"></div>
+
+      <div class="ob-footer" id="obFooter"></div>
+    </div>
+
+    <!-- TOP HUD -->
+    <header class="top-hud">
+      <div class="hud-row">
+        <button class="brand-btn" onclick="openSheet('profile')">
+          <div class="house-crest" id="hudCrest">🦁</div>
+          <div style="min-width:0;">
+            <div class="hud-title" id="hudName">수습 마법사 · 404호</div>
+            <div class="hud-sub" id="hudHouseSub">그리핀도르 (4F)</div>
+          </div>
+        </button>
+
+        <div class="hud-chips">
+          <button class="chip" id="syncChip" onclick="openSheet('cloud')">💾 로컬</button>
+          <button class="chip ticket" id="ticketChip" onclick="openSheet('remodel')">🎟️ 1</button>
+          <button class="chip" onclick="openSheet('profile')">⚙️</button>
+        </div>
+      </div>
+
+      <div class="notice-banner" id="noticeBanner" onclick="openSheet('admin')">
+        <span id="noticeText" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📢 모임 공지</span>
+        <span style="font-size:9.5px; opacity:0.75; flex-shrink:0;">✏️</span>
+      </div>
+
+      <div class="xp-strip">
+        <div class="xp-rail"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+        <span class="xp-txt" id="xpText">LV.1 · 0/120 XP</span>
+      </div>
+    </header>
+
+    <!-- 5-SCREEN HORIZONTAL STAGE -->
+    <main class="stage-viewport">
+      <div class="screens-track" id="screensTrack">
+
+        <!-- SCREEN 0: 🏰 기숙사 성 (100% UNCROPPED FULL CASTLE MAP + ROOM PILLS) -->
+        <section class="game-screen" id="screen-0">
+          <div class="house-filter-row" id="houseFilterRow">
+            <button class="house-tab active" data-house="gryffindor" onclick="selectHouseFloor('gryffindor')">🦁 4F 그리핀</button>
+            <button class="house-tab" data-house="slytherin" onclick="selectHouseFloor('slytherin')">🐍 3F 슬리데린</button>
+            <button class="house-tab" data-house="ravenclaw" onclick="selectHouseFloor('ravenclaw')">🦅 2F 래번클로</button>
+            <button class="house-tab" data-house="hufflepuff" onclick="selectHouseFloor('hufflepuff')">🦡 1F 후플푸프</button>
+          </div>
+
+          <!-- Full-Width 16:9 Castle Map — ZERO Clipping! -->
+          <div class="castle-frame">
+            <div class="castle-aspect">
+              <img src="./assets/castle-map.jpg" alt="호그와트 4층 기숙사 성 단면도" class="castle-img">
+              <div id="castleHotspots"></div>
+            </div>
+            <div class="castle-legend">
+              <span>★ 노랑: 내 방 · 점선: 버디/멤버</span>
+              <span id="castleMemberCount" style="color:#8DE4FF;">🤝 버디: 102호</span>
+            </div>
+          </div>
+
+          <!-- Thumb-Friendly Quick Room Pills for Active Floor -->
+          <div class="room-pill-grid" id="floorRoomPills"></div>
+
+          <div class="room-info-card">
+            <div class="bar-row">
+              <div style="min-width:0;">
+                <div style="font-size:13.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="selRoomTitle">404호 · 캐노피 1인실</div>
+                <div style="font-size:11px; color:var(--text-soft);" id="selRoomDesc">붉은 커튼 캐노피 침대 · 벽난로 라운지 최단 거리</div>
+              </div>
+              <span class="tag-pill" id="selRoomFloor">4F</span>
+            </div>
+            <div class="btn-pair" id="castleActionBtns">
+              <button class="btn" onclick="claimSelectedRoom()">🗝️ 내 호실로 확정</button>
+              <button class="btn primary" onclick="goScreen(1)">🏠 내 방 들어가기 →</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 1: 🏠 내 방 -->
+        <section class="game-screen" id="screen-1">
+          <div class="my-room-frame" id="myRoomFrame">
+            <img src="./assets/room-gryffindor.jpg" alt="내 1인실 기숙사 방" class="my-room-img" id="myRoomImg">
+            <div class="room-overlay-top">
+              <span class="glass-tag" id="roomBadgeTop">🦁 404호 · 내 1인실</span>
+              <span class="glass-tag" id="roomTicketTop">🎟️ 티켓 1장</span>
+            </div>
+            <div class="room-overlay-bottom">
+              <span class="glass-tag" id="roomMoodLabel" onclick="openSheet('editRoomNote')" style="cursor:pointer;">입주 기본 방 ✏️</span>
+              <button class="remodel-cta" id="remodelBtn" onclick="openSheet('remodel')">🪄 프롬프트로 방 바꾸기</button>
+            </div>
+          </div>
+
+          <div class="card" style="gap:8px; justify-content:space-between;">
+            <div>
+              <div class="bar-row" style="margin-bottom:5px;">
+                <strong style="font-size:12px;">📸 내 방 변천사 (탭해 비교 · 수정)</strong>
+                <button class="btn" style="padding:2px 8px; font-size:10px;" onclick="openSheet('editRoomNote')">✏️ 방 메모 수정</button>
+              </div>
+              <div class="history-strip" id="historyStrip"></div>
+            </div>
+            <div class="lumos-box" id="roomPromptQuote" style="font-size:11px;">
+              💡 전체 루틴 완료 또는 주 1회 지급되는 리모델링 티켓으로 나만의 1인실 방을 꾸며보세요!
+            </div>
+            <div style="display:grid; grid-template-columns:1.1fr 0.9fr 1fr; gap:6px;">
+              <button class="btn cloak" id="cloakToggleBtn" onclick="useCloakOnce()">🧥 투명망토 (2/2)</button>
+              <button class="btn" onclick="copyCloakMessage()">📋 쉼 선언</button>
+              <button class="btn primary" onclick="goScreen(2)">⚔️ 루틴하기</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 2: ⚔️ 퀘스트 -->
+        <section class="game-screen" id="screen-2">
+          <div class="bar-row">
+            <div class="stepper">
+              <button class="step-btn" onclick="shiftMonth(-1)">◀</button>
+              <span style="font-size:12px; font-weight:800; padding:0 4px; cursor:pointer;" id="monthLabel" onclick="openSheet('months')">1월 · Q1</span>
+              <button class="step-btn" onclick="shiftMonth(1)">▶</button>
+            </div>
+            <div style="display:flex; gap:5px;">
+              <button class="btn" style="padding:4px 8px; font-size:10.5px;" id="questCountPill" onclick="openSheet('addQuest')">3 / 5</button>
+              <button class="btn primary" style="padding:4px 10px; font-size:10.5px;" onclick="openSheet('addQuest')">+ 주문</button>
+            </div>
+          </div>
+
+          <div class="info-strip">
+            <span style="font-weight:800; color:var(--accent);" id="allClearStatus">전체 완료 시 🎟️ 티켓 +1</span>
+            <span style="color:var(--text-soft);" id="prevCompareText">나의 기준선 월</span>
+          </div>
+
+          <div class="carousel-wrap">
+            <div class="carousel-stage">
+              <button class="nav-arrow prev" id="questPrevBtn" onclick="moveQuestCard(-1)">◀</button>
+              <div class="carousel-viewport" id="questViewport">
+                <div class="carousel-track" id="questTrack"></div>
+              </div>
+              <button class="nav-arrow next" id="questNextBtn" onclick="moveQuestCard(1)">▶</button>
+            </div>
+            <div class="dots" id="questDots"></div>
+          </div>
+        </section>
+
+        <!-- SCREEN 3: 🦉 O.W.L. & 30일 도장판 -->
+        <section class="game-screen" id="screen-3">
+          <div class="seg-tabs two">
+            <button class="seg-btn active" id="owlMode0" onclick="setOwlMode(0)">🦉 분기 O.W.L.</button>
+            <button class="seg-btn" id="owlMode1" onclick="setOwlMode(1)">✨ 30일 도장판</button>
+          </div>
+
+          <div id="owlModePanel0" style="flex:1; min-height:0; display:flex; flex-direction:column; gap:7px;">
+            <div class="seg-tabs four" id="owlQuarterTabs">
+              <button class="seg-btn active" data-q="Q1" onclick="selectOwlQuarter('Q1')">Q1 (3월)</button>
+              <button class="seg-btn" data-q="Q2" onclick="selectOwlQuarter('Q2')">Q2 (6월)</button>
+              <button class="seg-btn" data-q="Q3" onclick="selectOwlQuarter('Q3')">Q3 (9월)</button>
+              <button class="seg-btn" data-q="Q4" onclick="selectOwlQuarter('Q4')">Q4</button>
+            </div>
+            <div class="info-strip">
+              <span style="font-weight:800;" id="owlRateText">Q1 평균 0%</span>
+              <button class="btn gold" style="padding:4px 9px; font-size:10.5px;" id="owlDoneBtn" onclick="toggleOwlDone()">점검 완료 (+🎟️1)</button>
+            </div>
+            <div class="carousel-wrap">
+              <div class="carousel-stage">
+                <button class="nav-arrow prev" id="owlPrevBtn" onclick="moveOwlCard(-1)">◀</button>
+                <div class="carousel-viewport" id="owlViewport">
+                  <div class="carousel-track" id="owlTrack">
+                    <div class="carousel-slide">
+                      <div class="card">
+                        <div class="bar-row"><span class="tag-pill">1/4 · 보가트 청문회</span><input type="text" class="input" id="owlDate" style="width:105px; padding:4px 7px; font-size:10.5px;" oninput="updateOwlField('date', this.value)"></div>
+                        <strong style="font-size:14.5px;">👾 지난 3개월의 보가트 & 휴식</strong>
+                        <div class="lumos-box" style="font-size:10.5px;">"왜 못했나요?" 대신, 어떤 변수가 에너지를 뺏어갔고 어떻게 쉬었는지 나눕니다.</div>
+                        <textarea class="input" id="owlBoggart" placeholder="지난 분기 보가트(변수)와 휴식 기록" oninput="updateOwlField('boggart', this.value)"></textarea>
+                      </div>
+                    </div>
+                    <div class="carousel-slide">
+                      <div class="card">
+                        <span class="tag-pill clear" style="width:fit-content;">2/4 · KPT 회고</span>
+                        <strong style="font-size:14.5px;">🟢 Keep — 유지할 루모스 루틴</strong>
+                        <textarea class="input" id="owlKeep" placeholder="잘 작동했던 습관과 에너지가 올라간 순간" oninput="updateOwlField('keep', this.value)"></textarea>
+                      </div>
+                    </div>
+                    <div class="carousel-slide">
+                      <div class="card">
+                        <span class="tag-pill gold" style="width:fit-content;">3/4 · KPT 회고</span>
+                        <strong style="font-size:14.5px;">🟡 Problem — 과했던 기준</strong>
+                        <textarea class="input" id="owlProblem" placeholder="현실에 맞게 낮출 기준" oninput="updateOwlField('problem', this.value)"></textarea>
+                      </div>
+                    </div>
+                    <div class="carousel-slide">
+                      <div class="card">
+                        <span class="tag-pill" style="width:fit-content;">4/4 · 난이도 리셋 & 보상</span>
+                        <strong style="font-size:14.5px;">🔵 Try — 다음 분기 리셋</strong>
+                        <textarea class="input" id="owlTry" placeholder="다음 분기 난이도 리셋 계획" oninput="updateOwlField('tryAction', this.value)"></textarea>
+                        <input type="text" class="input" id="owlReward" placeholder="🍺 분기 우승 버터맥주 1픽 / 나만의 보상" oninput="updateOwlField('reward', this.value)">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <button class="nav-arrow next" id="owlNextBtn" onclick="moveOwlCard(1)">▶</button>
+              </div>
+              <div class="dots" id="owlDots"></div>
+            </div>
+          </div>
+
+          <div id="owlModePanel1" style="flex:1; min-height:0; display:none; flex-direction:column;">
+            <div class="card" style="gap:9px;">
+              <div class="bar-row">
+                <strong style="font-size:13.5px;" id="stampTitle">✨ 1월 30일 루모스 도장판</strong>
+                <span class="tag-pill gold" id="stampCountBadge">0 / 30일</span>
+              </div>
+              <p style="font-size:11px; color:var(--text-soft);">루모스를 켠 날에 별 도장을 찍으세요! (7일 누적마다 리모델링 티켓 +1)</p>
+              <div class="stamp-grid" id="stampGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 4: 🏆 전당 -->
+        <section class="game-screen" id="screen-4">
+          <div class="seg-tabs">
+            <button class="seg-btn active" id="hallTab0" onclick="setHallTab(0)">🤝 버디 결속</button>
+            <button class="seg-btn" id="hallTab1" onclick="setHallTab(1)">🏆 연말·목표</button>
+            <button class="seg-btn" id="hallTab2" onclick="setHallTab(2)">📖 안전 룰북</button>
+          </div>
+
+          <div class="carousel-wrap">
+            <div class="carousel-stage">
+              <div class="carousel-viewport" id="hallViewport">
+                <div class="carousel-track" id="hallTrack">
+                  <div class="carousel-slide">
+                    <div class="card" style="gap:8px;">
+                      <div class="bar-row">
+                        <strong style="font-size:13.5px;">🤝 격주 버디 체크인 (지팡이 결속)</strong>
+                        <span class="tag-pill">이종 기숙사</span>
+                      </div>
+                      <div class="btn-pair">
+                        <input type="text" class="input" id="buddyPartnerName" placeholder="버디 이름" oninput="updateBuddyMeta('partnerName', this.value)">
+                        <select class="input" id="buddyRoomSelect" onchange="updateBuddyMeta('partnerRoom', this.value)">
+                          <option value="101">버디: 101호</option><option value="102">버디: 102호</option><option value="103">버디: 103호</option><option value="104">버디: 104호</option>
+                          <option value="202">버디: 202호</option><option value="203">버디: 203호</option><option value="204">버디: 204호</option><option value="205">버디: 205호</option>
+                          <option value="301">버디: 301호</option><option value="401">버디: 401호</option><option value="402">버디: 402호</option><option value="403">버디: 403호</option><option value="404">버디: 404호</option>
+                        </select>
+                      </div>
+                      <div class="btn-pair">
+                        <button class="btn" id="buddy1Btn" onclick="toggleBuddy(0)">☕ 1차 (15일)</button>
+                        <button class="btn" id="buddy2Btn" onclick="toggleBuddy(1)">☕ 2차 (30일)</button>
+                      </div>
+                      <input type="text" class="input" id="buddy1Note" placeholder="버디와 나눈 에너지 안부 한 줄" oninput="updateBuddyNote(0, this.value)">
+                      <button class="btn gold" onclick="copyBuddyCareMessage()">💬 "투명망토 쓸 타이밍 아니야?" 안부 복사</button>
+                    </div>
+                  </div>
+
+                  <div class="carousel-slide">
+                    <div class="card" style="gap:7px;">
+                      <div class="counter-row">
+                        <span><strong>2027 평균:</strong> <span id="bqAnnualRate">0%</span></span>
+                        <button class="btn" style="padding:3px 8px; font-size:10px;" onclick="openSheet('masterGoals')">✏️ 연간 목표 수정</button>
+                      </div>
+                      <input type="text" class="input" id="bqMvp" placeholder="🧙 올해의 마법사 (MVP)" oninput="updateBanquetField('mvp', this.value)">
+                      <input type="text" class="input" id="bqResilience" placeholder="🔥 불사조 회복상 (회복탄력성)" oninput="updateBanquetField('resilience', this.value)">
+                      <select class="input" id="bqHouseCup" onchange="updateBanquetField('houseCup', this.value)">
+                        <option value="">🏆 2027 기숙사 우승컵 선택</option>
+                        <option value="gryffindor">🦁 그리핀도르</option><option value="ravenclaw">🦅 래번클로</option>
+                        <option value="hufflepuff">🦡 후플푸프</option><option value="slytherin">🐍 슬리데린</option>
+                      </select>
+                      <textarea class="input" style="min-height:58px;" id="bqSeed2028" placeholder="🌱 2028년 마법의 씨앗 & 2027 완주 총평" oninput="updateBanquetField('seed2028', this.value)"></textarea>
+                    </div>
+                  </div>
+
+                  <div class="carousel-slide">
+                    <div class="card" style="gap:7px;">
+                      <div class="bar-row">
+                        <strong style="font-size:13.5px;">📖 호그와트 30 안전 수칙</strong>
+                        <div style="display:flex; gap:4px;">
+                          <button class="btn" style="padding:3px 8px; font-size:10px;" onclick="openSheet('admin')">✏️ 수정</button>
+                          <button class="btn gold" style="padding:3px 9px; font-size:10px;" onclick="copyShareableRulebook()">📋 복사</button>
+                        </div>
+                      </div>
+                      <div class="lumos-box" id="ruleText1"></div>
+                      <div class="lumos-box" style="background:var(--cloak-soft); border-color:var(--cloak); color:#245970;" id="ruleText2"></div>
+                      <div class="lumos-box" style="background:var(--clear-soft); border-color:var(--clear); color:#215C3D;" id="ruleText3"></div>
+                      <a class="btn" style="text-align:center; text-decoration:none;" href="https://docs.google.com/spreadsheets/d/1tm0ZbtsoDLSyLrlxj4b1NbPpbuXv2RT3kSpGP8KJpLA/edit" target="_blank" rel="noopener noreferrer">📊 Google 마스터 시트 열기</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="dots">
+              <button class="dot active" id="hallDot0" onclick="setHallTab(0)"></button>
+              <button class="dot" id="hallDot1" onclick="setHallTab(1)"></button>
+              <button class="dot" id="hallDot2" onclick="setHallTab(2)"></button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- BOTTOM DOCK -->
+    <nav class="bottom-dock">
+      <button class="dock-btn active" data-screen="0" onclick="goScreen(0)"><span class="dock-ico">🏰</span><span class="dock-lbl">기숙사 성</span></button>
+      <button class="dock-btn" data-screen="1" onclick="goScreen(1)"><span class="dock-ico">🏠</span><span class="dock-lbl">내 방</span></button>
+      <button class="dock-btn" data-screen="2" onclick="goScreen(2)"><span class="dock-ico">⚔️</span><span class="dock-lbl">퀘스트</span></button>
+      <button class="dock-btn" data-screen="3" onclick="goScreen(3)"><span class="dock-ico">🦉</span><span class="dock-lbl">O.W.L.</span></button>
+      <button class="dock-btn" data-screen="4" onclick="goScreen(4)"><span class="dock-ico">🏆</span><span class="dock-lbl">전당</span></button>
+    </nav>
+
+    <!-- BOTTOM SHEET MODAL -->
+    <div class="sheet-bg" id="sheetBg" onclick="if(event.target===this) closeSheet()">
+      <div class="sheet-box" id="sheetBox"></div>
+    </div>
+
+    <!-- CELEBRATION / VISITOR MODAL -->
+    <div class="celebrate-bg" id="celebrateBg" onclick="if(event.target===this) closeCelebrate()">
+      <div class="celebrate-box" id="celebrateBox"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <input type="file" id="roomUploadInput" accept="image/*" style="display:none" onchange="handleRoomUpload(event)">
+  <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
+
+  <script>
+    const STORAGE_KEY = 'hogwarts_loop_state_2027';
+    const CLOUD_AUTH_KEY = 'hogwarts_cloud_auth_2027';
+
+    const HOUSE_META = {
+      gryffindor: { icon: '🦁', ko: '그리핀도르', floor: '4F', values: '용기 · 행동 · 도전', honor: '골든 스니치 수색꾼', pair: '후플푸프', defaultRoom: '404', starterImg: './assets/room-gryffindor.jpg', mbtis: ['ESTP','ESFP','ENFP','ENFJ'] },
+      slytherin:  { icon: '🐍', ko: '슬리데린',   floor: '3F', values: '야망 · 효율 · 전략', honor: '마법부 최연소 장관', pair: '래번클로', defaultRoom: '301', starterImg: './assets/room-slytherin.jpg',  mbtis: ['ENTJ','ESTJ','ISTP','ISFP'] },
+      ravenclaw:  { icon: '🦅', ko: '래번클로',   floor: '2F', values: '지혜 · 분석 · 호기심', honor: '수석 오러 & 아키비스트', pair: '슬리데린', defaultRoom: '204', starterImg: './assets/room-ravenclaw.jpg',  mbtis: ['INTP','INTJ','ENTP','INFJ'] },
+      hufflepuff: { icon: '🦡', ko: '후플푸프',   floor: '1F', values: '성실 · 루틴 · 조화', honor: '약초학 온실 마스터', pair: '그리핀도르', defaultRoom: '101', starterImg: './assets/room-hufflepuff.jpg', mbtis: ['ISFJ','ESFJ','ISTJ','INFP'] }
+    };
+
+    const ALL_MBTIS = ['ESTP','ESFP','ENFP','ENFJ','INTP','INTJ','ENTP','INFJ','ISFJ','ESFJ','ISTJ','INFP','ENTJ','ESTJ','ISTP','ISFP'];
+    const MBTI_TO_HOUSE = {};
+    Object.entries(HOUSE_META).forEach(([k, v]) => v.mbtis.forEach(m => { MBTI_TO_HOUSE[m] = k; }));
+
+    const ROUTINE_PRESETS = [
+      { id: 'run',   category: '체력 마법', name: '주 3회 러닝 5km / 홈트', lumos: '운동화 신고 10분 걷기', target: 12 },
+      { id: 'read',  category: '지혜 마법', name: '매일 30분 독서 · 어학 몰입', lumos: '책 딱 2페이지만 펼쳐보기', target: 20 },
+      { id: 'wake',  category: '루틴 마법', name: '기상 · 수면 골든타임 지키기', lumos: '일어나서 물 1잔 마시기', target: 24 },
+      { id: 'money', category: '자산 마법', name: '주간 가계부 · 재테크 공부', lumos: '오늘 지출 1줄만 기록하기', target: 8 },
+      { id: 'buddy', category: '관계 마법', name: '격주 버디 체크인 완료', lumos: '단톡방에 안부 1줄 남기기', target: 2 }
+    ];
+
+    const CASTLE_ROOMS = [
+      { id: '401', house: 'gryffindor', floor: '4F', name: '401호 · 다락 책상 1인실', desc: '4층 왼쪽 끝 조용한 아지트 · 사다리 침대와 우드 책상', l: 6.5, t: 12, w: 10.5, h: 19 },
+      { id: '402', house: 'gryffindor', floor: '4F', name: '402호 · 고딕 창가 1인실', desc: '밤하늘이 보이는 아치형 창문과 랜턴 조명', l: 17.5, t: 12, w: 9.2, h: 19 },
+      { id: '403', house: 'gryffindor', floor: '4F', name: '403호 · 지붕 아래 1인실', desc: '포근한 경사 지붕 아래 나만의 독서 침대', l: 27, t: 12, w: 9.8, h: 19 },
+      { id: '404', house: 'gryffindor', floor: '4F', name: '404호 · 캐노피 1인실', desc: '붉은 커튼 캐노피 침대 · 벽난로 라운지 최단 거리', l: 37, t: 12, w: 9.5, h: 19 },
+      { id: 'LOUNGE', house: 'common', floor: '4F', name: '4층 벽난로 공용 라운지', desc: '모임원들이 모여 회고와 수다를 나누는 벽난로 거실', l: 60, t: 12, w: 30, h: 19, isCommon: true },
+      { id: 'GYM', house: 'common', floor: '3F', name: '3층 공용 Gym (체력 마법실)', desc: '러닝·근력 퀘스트를 단련하는 체력 수련장', l: 6.5, t: 34, w: 39.5, h: 19, isCommon: true },
+      { id: 'SPA', house: 'common', floor: '3F', name: '비밀 온천 (투명망토 휴식실)', desc: '투명망토 발동 시 몸과 마음을 녹이는 에메랄드 온천', l: 60, t: 34, w: 21, h: 19, isCommon: true },
+      { id: '301', house: 'slytherin', floor: '3F', name: '301호 · 온천 옆 비밀 1인실', desc: '에메랄드 빛 비밀 온천 바로 옆 고요한 1인실', l: 81.5, t: 34, w: 9.5, h: 19 },
+      { id: '202', house: 'ravenclaw', floor: '2F', name: '202호 · 책장 로프트 1인실', desc: '천장까지 닿는 책장과 복층 침대 · 독서파 추천', l: 6.5, t: 56, w: 9.5, h: 19 },
+      { id: '203', house: 'ravenclaw', floor: '2F', name: '203호 · 천문 망원경 1인실', desc: '별자리를 관찰하는 망원경과 지도 벽면', l: 16.5, t: 56, w: 10, h: 19 },
+      { id: '204', house: 'ravenclaw', floor: '2F', name: '204호 · 별빛 창가 1인실', desc: '푸른 고딕 창문 너머 달빛이 스미는 침실', l: 27, t: 56, w: 9.5, h: 19 },
+      { id: '205', house: 'ravenclaw', floor: '2F', name: '205호 · 아키비스트 1인실', desc: '넓은 작업 책상과 연구 노트가 쌓인 집중 1인실', l: 37, t: 56, w: 9.5, h: 19 },
+      { id: '201', house: 'common', floor: '2F', name: '201호 공용 아틀리에 & 온실', desc: '그림·음악·식물 취미를 나누는 2층 창작 공간', l: 60, t: 56, w: 31, h: 19, isCommon: true },
+      { id: '101', house: 'hufflepuff', floor: '1F', name: '101호 · 햇살 정원 1인실', desc: '초록 덩굴과 따뜻한 창문 햇살이 드는 1층 침실', l: 6.5, t: 77, w: 9.5, h: 19 },
+      { id: '102', house: 'hufflepuff', floor: '1F', name: '102호 · 가든 캐노피 1인실', desc: '꽃과 잎사귀가 드리워진 아늑한 캐노피 침실', l: 16.5, t: 77, w: 9.5, h: 19 },
+      { id: '103', house: 'hufflepuff', floor: '1F', name: '103호 · 티타임 소파 1인실', desc: '버디가 놀러 오기 좋은 식물 가득한 아지트', l: 26.5, t: 77, w: 9.5, h: 19 },
+      { id: '104', house: 'hufflepuff', floor: '1F', name: '104호 · 우드 서재 1인실', desc: '키친 바로 옆이라 버터맥주 접근성 최고', l: 36.5, t: 77, w: 10, h: 19 },
+      { id: 'KIT', house: 'common', floor: '1F', name: '1층 공용 키친 & 버터맥주 바', desc: '모임원들과 따뜻한 차·버터맥주를 나누는 공간', l: 60, t: 77, w: 31, h: 19, isCommon: true }
+    ];
+
+    const REMODEL_STYLES = [
+      { id: 'mini3d', label: '따뜻한 3D 미니어처', prompt: 'Cozy 3D miniature isometric cutaway 1-person bedroom diorama, warm soft lamp lighting, clean wood and pastel fabrics, smooth stylized 3D render like charming indie diorama art, NO heavy dark black shadows' },
+      { id: 'cream',  label: '크림 우드 로파이',   prompt: 'Airy warm cream and light-oak wood 2.5D isometric 1-person studio bedroom, sunlit window blinds, cozy desk lamp, indoor plants, soft matte pastel palette, ultra-clean modern Korean cozy aesthetic' },
+      { id: 'glass',  label: '보태니컬 유리 온실', prompt: 'Ethereal translucent celadon-glass and ivory marble 2.5D isometric 1-person botanical sanctuary bedroom, pale cherry blossoms, soft morning reflections, misty greenery, whisper-light dreamy lighting' },
+      { id: 'rococo', label: '프렌치 파스텔 일러스트', prompt: 'Refined French editorial flat gouache and fine sepia ink 2.5D isometric 1-person room illustration, celadon mint walls, pale blush pink linens, delicate gold accents, flat luminous airy colors, NO muddy shading' },
+      { id: 'starry', label: '별빛 천문대 1인실',   prompt: 'Dreamy twilight indigo and warm golden-lamp 2.5D isometric 1-person wizard study bedroom floating cleanly on soft midnight navy backdrop, framed wall art, starry fairy lights, cozy wooden bed and bookshelf' }
+    ];
+
+    function createEmptyMonth(seed = false) {
+      return {
+        cloakUsedCount: 0, allClearRewarded: false,
+        quests: seed ? ROUTINE_PRESETS.slice(0, 3).map((p, i) => ({ id: i + 1, category: p.category, name: p.name, lumos: p.lumos, target: p.target, actual: 0, status: 'pending', weeks: ['pending','pending','pending','pending'], boggartNote: '' })) : [],
+        buddyPartnerName: '', buddyPartnerRoom: '102',
+        buddy: [{ done: false, note: '' }, { done: false, note: '' }], stamps: []
+      };
+    }
+
+    function getCurrentWeekKey() {
+      const d = new Date(), s = new Date(d.getFullYear(), 0, 1);
+      return `${d.getFullYear()}-W${Math.ceil((((d - s) / 86400000) + s.getDay() + 1) / 7)}`;
+    }
+
+    function createDefaultState() {
+      const months = {};
+      for (let m = 1; m <= 12; m++) months[m] = createEmptyMonth(m === 1);
+      return {
+        version: 9, onboarded: false,
+        house: 'gryffindor', mbti: '', wizardName: '', roomId: '404',
+        remodelTickets: 1, lastWeeklyTicketWeek: getCurrentWeekKey(),
+        customRoomImg: '', customRoomPrompt: '', customRoomTitle: '', remodelHistory: [],
+        activeMonth: 1, activeOwlQuarter: 'Q1',
+        masterGoals: [
+          { id: 101, text: '지치지 않는 체력 루틴 만들기 (매월 30일 스프린트 완주)' },
+          { id: 102, text: '분기 O.W.L. 청문회 참여 & 연말 대연회까지 완주하기' }
+        ],
+        clubSettings: {
+          notice: '',
+          rule1: '에너지 10%일 때 최소 행동만 해도 100% 성공 인정!',
+          rule2: '[투명망토 사용!] 선언 시 감점·추궁 없이 공식 휴식!',
+          rule3: '주 1회 또는 전체 루틴 완료 시 내 1인실 방을 AI 프롬프트로 리모델링!'
+        },
+        months,
+        owl: {
+          Q1: { date: '2027-03-말', done: false, boggart: '', keep: '', problem: '', tryAction: '', reward: '' },
+          Q2: { date: '2027-06-말', done: false, boggart: '', keep: '', problem: '', tryAction: '', reward: '' },
+          Q3: { date: '2027-09-말', done: false, boggart: '', keep: '', problem: '', tryAction: '', reward: '' },
+          Q4: { date: '2027-12-중순', done: false, boggart: '', keep: '', problem: '', tryAction: '', reward: '' }
+        },
+        banquet: { mvp: '', resilience: '', houseCup: '', summary: '', seed2028: '' }
+      };
+    }
+
+    let state = createDefaultState();
+    let cloudAuth = null, cloudAvailable = false, castleDirectory = [], syncTimer = null;
+
+    // UI transient state
+    let activeScreen = 0, activeFloorHouse = 'gryffindor', previewRoomId = '404';
+    let questIdx = 0, owlMode = 0, owlCardIdx = 0, hallIdx = 0;
+    let selectedRemodelStyle = 'mini3d', draftKoreanPrompt = '', activeHistoryIdx = -1, editingQuestId = null;
+
+    // Onboarding wizard draft state
+    let obStep = 1;
+    let obDraft = {
+      name: '',
+      mbti: '',
+      house: 'gryffindor',
+      roomId: '404',
+      selectedPresets: ['run', 'read', 'buddy'],
+      customRoutines: []
+    };
+
+    function escapeHtml(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    let toastTimer = null;
+    function showToast(m) { const el = document.getElementById('toast'); el.innerText = m; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2300); }
+    function copyText(t, m) {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => showToast(m)).catch(() => fallbackCopy(t, m));
+      else fallbackCopy(t, m);
+    }
+    function fallbackCopy(t, m) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast(m); }
+
+    function normalizeQuest(q) {
+      return {
+        id: q.id || Date.now() + Math.random(),
+        category: (q.category || '체력 마법').replace(/^[^\uAC00-\uD7A3a-zA-Z]+/, '').trim() || '체력 마법',
+        name: q.name || '', lumos: q.lumos || '최소 1분 실행',
+        target: Math.max(1, Number(q.target) || 12), actual: Math.max(0, Number(q.actual) || 0),
+        status: q.status || 'pending',
+        weeks: Array.isArray(q.weeks) && q.weeks.length === 4 ? q.weeks : ['pending','pending','pending','pending'],
+        boggartNote: q.boggartNote || ''
+      };
+    }
+
+    function migrateState(saved) {
+      const base = createDefaultState();
+      if (!saved || typeof saved !== 'object') return base;
+      if (!saved.months) {
+        base.house = saved.house || 'gryffindor';
+        if (Array.isArray(saved.quests)) base.months[1].quests = saved.quests.map(normalizeQuest);
+        return base;
+      }
+      const merged = {
+        ...base, ...saved,
+        onboarded: Boolean(saved.onboarded),
+        roomId: saved.roomId || HOUSE_META[saved.house || 'gryffindor'].defaultRoom,
+        remodelTickets: typeof saved.remodelTickets === 'number' ? saved.remodelTickets : 1,
+        remodelHistory: Array.isArray(saved.remodelHistory) ? saved.remodelHistory : [],
+        masterGoals: Array.isArray(saved.masterGoals) ? saved.masterGoals : base.masterGoals,
+        clubSettings: { ...base.clubSettings, ...(saved.clubSettings || {}) },
+        months: { ...base.months }, owl: { ...base.owl }, banquet: { ...base.banquet, ...(saved.banquet || {}) }
+      };
+      for (let m = 1; m <= 12; m++) {
+        if (saved.months[m]) {
+          const sm = saved.months[m];
+          merged.months[m] = {
+            ...createEmptyMonth(false), ...sm,
+            cloakUsedCount: Math.min(2, Math.max(0, typeof sm.cloakUsedCount === 'number' ? sm.cloakUsedCount : (sm.cloakUsed ? 1 : 0))),
+            quests: (sm.quests || []).map(normalizeQuest),
+            buddy: Array.isArray(sm.buddy) && sm.buddy.length === 2 ? sm.buddy : [{ done: false, note: '' }, { done: false, note: '' }],
+            stamps: Array.isArray(sm.stamps) ? sm.stamps : []
+          };
+        }
+      }
+      ['Q1','Q2','Q3','Q4'].forEach(q => { if (saved.owl && saved.owl[q]) merged.owl[q] = { ...base.owl[q], ...saved.owl[q] }; });
+      const wkKey = getCurrentWeekKey();
+      if (merged.lastWeeklyTicketWeek !== wkKey) {
+        merged.lastWeeklyTicketWeek = wkKey;
+        merged.remodelTickets = (merged.remodelTickets || 0) + 1;
+      }
+      return merged;
+    }
+
+    function loadState() {
+      try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) state = migrateState(JSON.parse(raw)); } catch { state = createDefaultState(); }
+      try { const auth = localStorage.getItem(CLOUD_AUTH_KEY); if (auth) cloudAuth = JSON.parse(auth); } catch {}
+      activeFloorHouse = state.house || 'gryffindor';
+      previewRoomId = state.roomId || '404';
+      render();
+      // Launch 4-step Onboarding automatically if user has not completed Sorting Ceremony yet!
+      if (!state.onboarded) {
+        startOnboarding();
+      }
+      initCloud();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+      scheduleCloudPush();
+    }
+    function saveStateSilent() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      scheduleCloudPush();
+    }
+
+    /* =====================================================================
+       4-STEP ONBOARDING WIZARD LOGIC
+       ===================================================================== */
+    function startOnboarding() {
+      obStep = 1;
+      obDraft = {
+        name: state.wizardName || '',
+        mbti: state.mbti || '',
+        house: state.house || 'gryffindor',
+        roomId: state.roomId || HOUSE_META[state.house || 'gryffindor'].defaultRoom,
+        selectedPresets: ['run', 'read', 'buddy'],
+        customRoutines: []
+      };
+      document.getElementById('onboardingOverlay').classList.add('open');
+      renderOnboarding();
+    }
+
+    function skipOnboarding() {
+      state.onboarded = true;
+      document.getElementById('onboardingOverlay').classList.remove('open');
+      saveState();
+      showToast('⚙️ 설정에서 언제든 입학 절차를 다시 진행할 수 있어요!');
+    }
+
+    function obPickMbti(m) {
+      obDraft.mbti = m;
+      const h = MBTI_TO_HOUSE[m];
+      if (h) {
+        obDraft.house = h;
+        obDraft.roomId = HOUSE_META[h].defaultRoom;
+        document.body.dataset.house = h;
+      }
+      renderOnboarding();
+    }
+
+    function obPickHouse(h) {
+      obDraft.house = h;
+      obDraft.roomId = HOUSE_META[h].defaultRoom;
+      document.body.dataset.house = h;
+      renderOnboarding();
+    }
+
+    function obPickRoom(id) {
+      obDraft.roomId = id;
+      renderOnboarding();
+    }
+
+    function obTogglePreset(pid) {
+      if (obDraft.selectedPresets.includes(pid)) {
+        obDraft.selectedPresets = obDraft.selectedPresets.filter(x => x !== pid);
+      } else {
+        obDraft.selectedPresets.push(pid);
+      }
+      renderOnboarding();
+    }
+
+    function obAddCustomRoutine() {
+      const nEl = document.getElementById('obCustomName');
+      const lEl = document.getElementById('obCustomLumos');
+      const name = nEl ? nEl.value.trim() : '';
+      if (!name) { showToast('목표 이름을 입력해주세요.'); return; }
+      const lumos = (lEl && lEl.value.trim()) ? lEl.value.trim() : '최소 5분만 실행하기';
+      obDraft.customRoutines.push({ id: Date.now(), category: '루틴 마법', name, lumos, target: 12 });
+      renderOnboarding();
+    }
+
+    function obRemoveCustom(id) {
+      obDraft.customRoutines = obDraft.customRoutines.filter(x => x.id !== id);
+      renderOnboarding();
+    }
+
+    function finishOnboarding() {
+      state.wizardName = obDraft.name.trim() || '수습 마법사';
+      state.mbti = obDraft.mbti;
+      state.house = obDraft.house;
+      state.roomId = obDraft.roomId;
+      state.onboarded = true;
+
+      // Build initial quests from chosen presets + custom routines
+      const chosen = [
+        ...ROUTINE_PRESETS.filter(p => obDraft.selectedPresets.includes(p.id)),
+        ...obDraft.customRoutines
+      ];
+      if (chosen.length > 0) {
+        state.months[state.activeMonth].quests = chosen.map((p, idx) => ({
+          id: Date.now() + idx,
+          category: p.category,
+          name: p.name,
+          lumos: p.lumos,
+          target: p.target || 12,
+          actual: 0,
+          status: 'pending',
+          weeks: ['pending','pending','pending','pending'],
+          boggartNote: ''
+        }));
+      }
+
+      activeFloorHouse = state.house;
+      previewRoomId = state.roomId;
+      document.getElementById('onboardingOverlay').classList.remove('open');
+      goScreen(0);
+      saveState();
+      showToast(`🏰 ${HOUSE_META[state.house].icon} ${HOUSE_META[state.house].ko} ${state.roomId}호 입학을 환영합니다!`);
+    }
+
+    function renderOnboarding() {
+      document.body.dataset.house = obDraft.house;
+      const titles = [
+        '🎩 1/4 · 마법사 등록 & MBTI 선택',
+        '🏰 2/4 · 기숙사 배정 & 호실 선택',
+        '📜 3/4 · 이번 달 기본 루틴 선택',
+        '✨ 4/4 · 2027 입학증 확인'
+      ];
+      document.getElementById('obTitle').innerText = titles[obStep - 1];
+      document.querySelectorAll('#obProgress .ob-prog-seg').forEach((s, i) => s.classList.toggle('done', i < obStep));
+
+      const body = document.getElementById('obBody');
+      const footer = document.getElementById('obFooter');
+      const h = HOUSE_META[obDraft.house];
+
+      if (obStep === 1) {
+        body.innerHTML = `
+          <div style="font-size:13px; color:var(--text-soft); line-height:1.5;">
+            호그와트 30에 오신 걸 환영합니다! 먼저 <strong>닉네임과 MBTI</strong>를 선택하면 배정 모자가 어울리는 기숙사를 추천해드려요.
+          </div>
+          <div>
+            <div style="font-size:11.5px; font-weight:800; margin-bottom:5px;">마법사 닉네임</div>
+            <input type="text" class="input" id="obNameInp" value="${escapeHtml(obDraft.name)}" placeholder="예: 해리 / 지수" oninput="obDraft.name=this.value">
+          </div>
+          <div>
+            <div style="font-size:11.5px; font-weight:800; margin-bottom:6px;">내 MBTI 선택 (탭하면 기숙사 자동 매칭)</div>
+            <div class="mbti-grid">
+              ${ALL_MBTIS.map(m => `<button class="mbti-btn ${obDraft.mbti===m?'active':''}" onclick="obPickMbti('${m}')">${m}</button>`).join('')}
+            </div>
+          </div>
+          <div class="lumos-box" style="font-size:11.5px;">
+            ${obDraft.mbti
+              ? `🎩 배정 모자 추천: <strong>${obDraft.mbti} → ${h.icon} ${h.ko}</strong> (${h.values})<br>다음 단계에서 다른 기숙사로 자유롭게 바꿀 수도 있어요.`
+              : `💡 MBTI를 선택하지 않아도 다음 단계에서 원하는 기숙사를 직접 고를 수 있어요.`}
+          </div>
+        `;
+        footer.innerHTML = `<button class="btn primary" style="flex:1;" onclick="obStep=2; renderOnboarding();">다음: 기숙사 & 호실 선택 →</button>`;
+      } else if (obStep === 2) {
+        const floorRooms = CASTLE_ROOMS.filter(r => r.house === obDraft.house && !r.isCommon);
+        body.innerHTML = `
+          <div class="card" style="flex:none; padding:12px; background:var(--accent-soft); border-color:var(--accent);">
+            <div class="bar-row">
+              <strong style="font-size:15px; color:var(--accent);">${h.icon} ${h.ko} (${h.floor}) 배정!</strong>
+              <span class="tag-pill">${obDraft.mbti || '직접 선택'}</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-main);">${h.values} · 우등생 칭호: <strong>${h.honor}</strong></div>
+            <div style="font-size:11px; color:var(--text-soft);">추천 이종 버디 기숙사: ${h.pair}</div>
+          </div>
+
+          <div>
+            <div style="font-size:11px; font-weight:800; color:var(--text-soft); margin-bottom:5px;">다른 기숙사로 바꾸고 싶다면:</div>
+            <div class="house-filter-row">
+              ${Object.entries(HOUSE_META).map(([k, v]) => `<button class="house-tab ${obDraft.house===k?'active':''}" onclick="obPickHouse('${k}')">${v.icon} ${v.ko.slice(0,3)}</button>`).join('')}
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:11.5px; font-weight:800; margin-bottom:5px;">🏰 성 단면도에서 내 1인실 호실 선택 (${h.floor})</div>
+            <div class="castle-frame">
+              <div class="castle-aspect">
+                <img src="./assets/castle-map.jpg" alt="성 단면도" class="castle-img">
+                ${floorRooms.map(r => `
+                  <div class="room-hotspot ${obDraft.roomId===r.id?'is-mine':''}" style="left:${r.l}%; top:${r.t}%; width:${r.w}%; height:${r.h}%;" onclick="obPickRoom('${r.id}')">
+                    <span class="room-dot">${r.id}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="room-pill-grid" style="grid-template-columns:repeat(${Math.min(4, floorRooms.length)}, 1fr);">
+            ${floorRooms.map(r => `<button class="room-pill-btn ${obDraft.roomId===r.id?'mine':''}" onclick="obPickRoom('${r.id}')">${r.id}호${obDraft.roomId===r.id?' ★':''}</button>`).join('')}
+          </div>
+          <div style="font-size:11px; color:var(--text-soft); text-align:center;">
+            ${(CASTLE_ROOMS.find(x => x.id === obDraft.roomId) || {}).name || ''} — ${(CASTLE_ROOMS.find(x => x.id === obDraft.roomId) || {}).desc || ''}
+          </div>
+        `;
+        footer.innerHTML = `
+          <button class="btn" onclick="obStep=1; renderOnboarding();">← 이전</button>
+          <button class="btn primary" style="flex:1;" onclick="obStep=3; renderOnboarding();">다음: 기본 루틴 고르기 →</button>
+        `;
+      } else if (obStep === 3) {
+        const totalSelected = obDraft.selectedPresets.length + obDraft.customRoutines.length;
+        body.innerHTML = `
+          <div class="bar-row">
+            <span style="font-size:12px; font-weight:800;">이번 달 실천할 기본 루틴을 골라주세요</span>
+            <span class="tag-pill ${totalSelected>5?'':'gold'}">${totalSelected} / 5개 권장</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            ${ROUTINE_PRESETS.map(p => {
+              const sel = obDraft.selectedPresets.includes(p.id);
+              return `
+                <button class="preset-card ${sel?'selected':''}" onclick="obTogglePreset('${p.id}')">
+                  <div style="min-width:0;">
+                    <div style="font-size:12.5px; font-weight:800;">${p.name}</div>
+                    <div style="font-size:10.5px; color:var(--text-soft);">🕯️ 루모스(최소): ${p.lumos}</div>
+                  </div>
+                  <span class="preset-check">✓</span>
+                </button>
+              `;
+            }).join('')}
+            ${obDraft.customRoutines.map(c => `
+              <div class="preset-card selected" style="cursor:default;">
+                <div style="min-width:0;">
+                  <div style="font-size:12.5px; font-weight:800;">✨ ${escapeHtml(c.name)}</div>
+                  <div style="font-size:10.5px; color:var(--text-soft);">🕯️ 루모스: ${escapeHtml(c.lumos)}</div>
+                </div>
+                <button class="btn danger" style="padding:3px 7px; font-size:10px;" onclick="obRemoveCustom(${c.id})">삭제</button>
+              </div>
+            `).join('')}
+          </div>
+          <div style="background:#FFF; border:1px dashed var(--border-strong); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:6px;">
+            <strong style="font-size:11.5px;">+ 나만의 루틴 직접 추가</strong>
+            <input type="text" id="obCustomName" class="input" placeholder="목표 (예: 주 3회 필라테스 / 그림 1장)">
+            <input type="text" id="obCustomLumos" class="input" placeholder="루모스 최소 기준 (예: 매트 펴고 스트레칭 3분)">
+            <button class="btn" onclick="obAddCustomRoutine()">목록에 추가</button>
+          </div>
+        `;
+        footer.innerHTML = `
+          <button class="btn" onclick="obStep=2; renderOnboarding();">← 이전</button>
+          <button class="btn primary" style="flex:1;" onclick="obStep=4; renderOnboarding();">다음: 입학증 확인 →</button>
+        `;
+      } else {
+        const chosenCount = obDraft.selectedPresets.length + obDraft.customRoutines.length;
+        body.innerHTML = `
+          <div class="card" style="flex:none; padding:16px; gap:10px; text-align:center; border-color:var(--gold); background:#FFFDF8;">
+            <div style="font-size:38px;">${h.icon}</div>
+            <strong style="font-size:17px;">${escapeHtml(obDraft.name.trim() || '수습 마법사')}님의 입학증</strong>
+            <div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap;">
+              <span class="tag-pill">${h.ko} (${h.floor})</span>
+              <span class="tag-pill gold">${obDraft.roomId}호 1인실</span>
+              ${obDraft.mbti ? `<span class="tag-pill clear">${obDraft.mbti}</span>` : ''}
+            </div>
+            <img src="${h.starterImg}" alt="기본 1인실" style="width:100%; max-height:175px; object-fit:cover; border-radius:14px; border:1.5px solid var(--border);">
+            <div class="lumos-box" style="text-align:left; font-size:11px; line-height:1.55;">
+              • 등록된 기본 루틴: <strong>${chosenCount}개</strong> (언제든 수정 가능)<br>
+              • 지급된 안전장치: <strong>🧥 투명망토 월 2회</strong> + <strong>🎟️ 방 리모델링 티켓 1장</strong><br>
+              • 모든 루틴을 완수하거나 주 1회 내 방을 프롬프트로 바꿀 수 있어요!
+            </div>
+          </div>
+        `;
+        footer.innerHTML = `
+          <button class="btn" onclick="obStep=3; renderOnboarding();">← 이전</button>
+          <button class="btn gold" style="flex:1;" onclick="finishOnboarding()">🏰 호그와트 30 입학 완료!</button>
+        `;
+      }
+    }
+
+    /* === CLOUDFLARE WORKERS + D1 SYNC ENGINE === */
+    async function initCloud() {
+      try {
+        const res = await fetch('/api/health');
+        if (!res.ok) return;
+        const info = await res.json();
+        if (!info.ok) return;
+        cloudAvailable = true;
+        await fetchClubAndCastle();
+        if (cloudAuth && cloudAuth.name && cloudAuth.pin) {
+          await cloudPullMember(cloudAuth.name, cloudAuth.pin, true);
+        }
+        render();
+      } catch { cloudAvailable = false; }
+    }
+
+    async function fetchClubAndCastle() {
+      if (!cloudAvailable) return;
+      try {
+        const [clubRes, castleRes] = await Promise.all([fetch('/api/club'), fetch('/api/castle')]);
+        if (clubRes.ok) { const club = await clubRes.json(); if (club?.settings) state.clubSettings = { ...state.clubSettings, ...club.settings }; }
+        if (castleRes.ok) { const d = await castleRes.json(); if (Array.isArray(d.members)) castleDirectory = d.members; }
+        render();
+      } catch {}
+    }
+
+    async function cloudPullMember(name, pin, silent = false) {
+      try {
+        const res = await fetch('/api/member/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, pin }) });
+        const data = await res.json();
+        if (!res.ok) { if (!silent) showToast(data.error || 'PIN 번호가 일치하지 않습니다.'); return false; }
+        cloudAuth = { name, pin };
+        localStorage.setItem(CLOUD_AUTH_KEY, JSON.stringify(cloudAuth));
+        if (data.state) {
+          state = migrateState(data.state); state.wizardName = name; state.onboarded = true;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } else { state.wizardName = name; await cloudPushNow(); }
+        activeFloorHouse = state.house; previewRoomId = state.roomId;
+        await fetchClubAndCastle();
+        if (!silent) { closeSheet(); showToast(`☁️ ${name}님 클라우드 동기화 완료!`); }
+        render();
+        return true;
+      } catch { if (!silent) showToast('클라우드 연결에 실패했습니다.'); return false; }
+    }
+
+    function scheduleCloudPush() { if (!cloudAvailable || !cloudAuth) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => cloudPushNow(), 900); }
+    async function cloudPushNow() {
+      if (!cloudAvailable || !cloudAuth) return;
+      try {
+        const chip = document.getElementById('syncChip'); if (chip) chip.innerText = '☁️ 저장중';
+        const res = await fetch('/api/member/save', {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: cloudAuth.name, pin: cloudAuth.pin, house: state.house, roomId: state.roomId, xp: getTotalXp(), roomImg: state.customRoomImg || HOUSE_META[state.house].starterImg, roomNote: state.customRoomTitle || state.customRoomPrompt || '', state })
+        });
+        if (res.ok) { if (chip) { chip.innerText = '☁️ 동기화'; chip.classList.add('synced'); } fetchClubAndCastle(); }
+      } catch {}
+    }
+    async function cloudSaveClubSettings() {
+      saveState();
+      if (!cloudAvailable) { showToast('로컬에 공지·룰북이 저장되었습니다.'); return; }
+      try { const res = await fetch('/api/club', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ settings: state.clubSettings }) }); if (res.ok) showToast('☁️ 전체 모임원에게 즉시 반영되었습니다!'); } catch { showToast('로컬에 저장되었습니다.'); }
+    }
+    function cloudLogout() { cloudAuth = null; localStorage.removeItem(CLOUD_AUTH_KEY); closeSheet(); render(); showToast('클라우드 로그아웃 완료'); }
+
+    /* Metrics */
+    function getQuestPct(q) {
+      if (q.status === 'full' || q.status === 'lumos') return 100;
+      return Math.min(100, Math.max(q.target > 0 ? Math.round((q.actual / q.target) * 100) : 0, Math.round((q.weeks.filter(x => x !== 'pending').length / 4) * 100)));
+    }
+    function getMonthMetrics(m) {
+      const qs = state.months[m].quests;
+      if (!qs.length) return { total: 0, done: 0, rate: 0 };
+      const done = qs.filter(q => q.status === 'full' || q.status === 'lumos' || q.actual >= q.target).length;
+      return { total: qs.length, done, rate: Math.round(qs.reduce((a, q) => a + getQuestPct(q), 0) / qs.length) };
+    }
+    function getQuarterRate(qNum) {
+      const s = (qNum - 1) * 3 + 1, act = [s, s+1, s+2].filter(m => state.months[m].quests.length > 0);
+      return act.length ? Math.round(act.reduce((a, m) => a + getMonthMetrics(m).rate, 0) / act.length) : 0;
+    }
+    function getAnnualAverage() { return Math.round([1,2,3,4].reduce((a, q) => a + getQuarterRate(q), 0) / 4); }
+    function getTotalXp() {
+      let pts = 0;
+      for (let m = 1; m <= 12; m++) {
+        state.months[m].quests.forEach(q => { pts += (q.actual || 0) * 10 + q.weeks.filter(w => w !== 'pending').length * 10 + (q.status === 'lumos' ? 10 : 0) + (q.status === 'full' ? 25 : 0); });
+        state.months[m].buddy.forEach(b => { if (b.done) pts += 30; });
+        pts += (state.months[m].stamps || []).length * 5;
+      }
+      ['Q1','Q2','Q3','Q4'].forEach(q => { if (state.owl[q].done) pts += 50; });
+      return pts;
+    }
+
+    function checkAllRoutinesClearReward() {
+      const mData = state.months[state.activeMonth], metrics = getMonthMetrics(state.activeMonth);
+      if (metrics.total > 0 && metrics.done === metrics.total && !mData.allClearRewarded) {
+        mData.allClearRewarded = true; state.remodelTickets = (state.remodelTickets || 0) + 1;
+        openCelebrate('🎉 ALL ROUTINES CLEAR!', '🎟️ 방 리모델링 티켓 +1 획득!', `${state.activeMonth}월 루틴을 모두 완수했습니다!\n지금 바로 프롬프트로 ${state.roomId}호를 리모델링해보세요.`, '🪄 내 방 리모델링하러 가기', () => { closeCelebrate(); goScreen(1); openSheet('remodel'); });
+      }
+    }
+
+    function openCelebrate(tag, title, desc, btnLabel, onAction) {
+      const box = document.getElementById('celebrateBox');
+      box.innerHTML = `<span class="tag-pill gold">${tag}</span><div style="font-size:40px;">✨</div><strong style="font-size:16.5px;">${title}</strong><p style="font-size:12px; color:var(--text-soft); white-space:pre-line; line-height:1.5;">${desc}</p><button class="btn gold" style="width:100%;" id="celActionBtn">${btnLabel}</button><button class="btn" style="width:100%;" onclick="closeCelebrate()">닫기</button>`;
+      document.getElementById('celActionBtn').onclick = onAction;
+      document.getElementById('celebrateBg').classList.add('open');
+    }
+    function closeCelebrate() { document.getElementById('celebrateBg').classList.remove('open'); }
+
+    function visitMemberRoom(member) {
+      const h = HOUSE_META[member.house] || HOUSE_META.gryffindor;
+      document.getElementById('celebrateBox').innerHTML = `
+        <span class="tag-pill">${h.icon} ${member.roomId}호 · ${escapeHtml(member.name)}님의 방</span>
+        <img src="${escapeHtml(member.roomImg || h.starterImg)}" alt="친구 방" style="width:100%; aspect-ratio:1/0.85; object-fit:cover; border-radius:14px; border:1.5px solid var(--border);">
+        <p style="font-size:11.5px; color:var(--text-soft);">${escapeHtml(member.roomNote || `${h.ko} 1인실 수련 중 · 누적 ${member.xp || 0} XP`)}</p>
+        <button class="btn gold" style="width:100%;" onclick="closeCelebrate(); showToast('🔥 ${escapeHtml(member.name)}님에게 루모스 응원을 보냈어요!');">🔥 루모스 응원 보내기</button>
+        <button class="btn" style="width:100%;" onclick="closeCelebrate()">닫기</button>
+      `;
+      document.getElementById('celebrateBg').classList.add('open');
+    }
+
+    /* Navigation & Castle Map */
+    function goScreen(idx) {
+      activeScreen = Math.max(0, Math.min(4, idx));
+      document.getElementById('screensTrack').style.transform = `translateX(-${activeScreen * 20}%)`;
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.screen) === activeScreen));
+    }
+    function selectHouseFloor(hKey) {
+      activeFloorHouse = hKey;
+      previewRoomId = HOUSE_META[hKey].defaultRoom;
+      renderCastle();
+    }
+    function tapCastleRoom(roomId) {
+      previewRoomId = roomId;
+      const r = CASTLE_ROOMS.find(x => x.id === roomId);
+      if (r && r.house && HOUSE_META[r.house]) activeFloorHouse = r.house;
+      renderCastle();
+    }
+    function claimSelectedRoom() {
+      const r = CASTLE_ROOMS.find(x => x.id === previewRoomId);
+      if (!r) return;
+      if (r.isCommon) { showToast(`${r.name}은 공용 공간이에요! 숫자 호실(101~404)을 선택해주세요.`); return; }
+      state.roomId = r.id;
+      if (r.house && HOUSE_META[r.house]) { state.house = r.house; activeFloorHouse = r.house; }
+      saveState(); showToast(`🗝️ ${HOUSE_META[state.house].ko} ${r.id}호 입주 완료!`);
+    }
+    function selectMbti(mbti) {
+      state.mbti = mbti;
+      if (mbti && MBTI_TO_HOUSE[mbti]) {
+        state.house = MBTI_TO_HOUSE[mbti];
+        activeFloorHouse = state.house;
+        state.roomId = HOUSE_META[state.house].defaultRoom;
+        previewRoomId = state.roomId;
+      }
+      saveState();
+    }
+
+    /* AI Prompt Remodel Studio */
+    function buildEnglishPrompt(koreanDesc, styleId) {
+      const st = REMODEL_STYLES.find(s => s.id === styleId) || REMODEL_STYLES[0];
+      const h = HOUSE_META[state.house] || HOUSE_META.gryffindor;
+      const userIdea = koreanDesc.trim() ? `Personal custom details: "${koreanDesc.trim()}".` : `Cozy single bed, warm bedside lamp, study desk with open journal, plants, and ${h.ko} accents.`;
+      return `${st.prompt}. 1-person private magical dormitory bedroom (Room ${state.roomId}, ${h.ko} house). ${userIdea} Centered floating 2.5D isometric square room cutaway, airy clean lighting, NO large foreground people, NO text, NO watermarks, 1:1 square composition.`;
+    }
+    function updateRemodelPreview() {
+      const ta = document.getElementById('remodelInput'); if (ta) draftKoreanPrompt = ta.value;
+      const box = document.getElementById('compiledPromptBox'); if (box) box.innerText = buildEnglishPrompt(draftKoreanPrompt, selectedRemodelStyle);
+    }
+    function pickRemodelStyle(id) { selectedRemodelStyle = id; document.querySelectorAll('.style-chip').forEach(c => c.classList.toggle('active', c.dataset.sid === id)); updateRemodelPreview(); }
+    function copyRemodelPrompt() { copyText(buildEnglishPrompt(draftKoreanPrompt, selectedRemodelStyle), '📋 Gemini 프롬프트 복사 완료!'); }
+
+    let freePhotoReplace = false;
+    function triggerRoomUpload(isFree = false) {
+      freePhotoReplace = isFree;
+      if (!isFree && (state.remodelTickets || 0) <= 0) { showToast('🎟️ 티켓이 없어요! 아래 무료 사진 교체를 이용하거나 루틴을 완료해보세요.'); return; }
+      document.getElementById('roomUploadInput').click();
+    }
+    function handleRoomUpload(ev) {
+      const file = ev.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 560, scale = Math.min(1, max / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          applyNewRoomImage(canvas.toDataURL('image/jpeg', 0.78), draftKoreanPrompt || '나만의 커스텀 1인실', !freePhotoReplace);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      ev.target.value = '';
+    }
+    function applyNewRoomImage(dataUrl, note, consumeTicket = true) {
+      if (consumeTicket) state.remodelTickets = Math.max(0, (state.remodelTickets || 0) - 1);
+      state.customRoomImg = dataUrl; state.customRoomPrompt = note;
+      state.remodelHistory.push({ id: Date.now(), label: `${state.remodelHistory.length + 1}차`, prompt: note, date: new Date().toLocaleDateString('ko-KR'), img: dataUrl });
+      if (state.remodelHistory.length > 5) state.remodelHistory.shift();
+      activeHistoryIdx = -1; closeSheet(); saveState(); showToast(`🏠 ${state.roomId}호 방 이미지 업데이트 완료!`);
+    }
+    function viewHistoryRoom(idx) { activeHistoryIdx = idx; renderMyRoom(); }
+    function deleteCurrentHistory() {
+      if (activeHistoryIdx >= 0 && state.remodelHistory[activeHistoryIdx]) {
+        state.remodelHistory.splice(activeHistoryIdx, 1);
+        const last = state.remodelHistory[state.remodelHistory.length - 1];
+        state.customRoomImg = last ? last.img : ''; state.customRoomPrompt = last ? last.prompt : '';
+        activeHistoryIdx = -1; closeSheet(); saveState(); showToast('선택한 방 기록을 삭제했습니다.');
+      } else {
+        state.customRoomImg = ''; state.customRoomPrompt = ''; state.customRoomTitle = '';
+        closeSheet(); saveState(); showToast('입주 기본 방으로 되돌렸습니다.');
+      }
+    }
+
+    /* Quests */
+    function shiftMonth(d) { state.activeMonth = ((state.activeMonth - 1 + d + 12) % 12) + 1; questIdx = 0; saveState(); }
+    function pickMonth(m) { state.activeMonth = m; questIdx = 0; closeSheet(); saveState(); }
+    function moveQuestCard(d) { const len = Math.max(1, state.months[state.activeMonth].quests.length); questIdx = Math.max(0, Math.min(len - 1, questIdx + d)); syncQuestCarousel(); }
+    function goQuestCard(i) { questIdx = i; syncQuestCarousel(); }
+    function syncQuestCarousel() {
+      const len = Math.max(1, state.months[state.activeMonth].quests.length);
+      questIdx = Math.max(0, Math.min(len - 1, questIdx));
+      document.getElementById('questTrack').style.transform = `translateX(-${questIdx * 100}%)`;
+      document.getElementById('questPrevBtn').disabled = questIdx <= 0;
+      document.getElementById('questNextBtn').disabled = questIdx >= len - 1;
+      document.querySelectorAll('#questDots .dot').forEach((d, i) => d.classList.toggle('active', i === questIdx));
+    }
+    function openEditQuest(id) { editingQuestId = id; openSheet('editQuest'); }
+    function toggleStatus(id, st) { const mData = state.months[state.activeMonth]; mData.quests = mData.quests.map(q => q.id === id ? { ...q, status: q.status === st ? 'pending' : st } : q); checkAllRoutinesClearReward(); saveState(); }
+    function adjustActual(id, d) { const mData = state.months[state.activeMonth]; mData.quests = mData.quests.map(q => { if (q.id !== id) return q; const nx = Math.max(0, (q.actual || 0) + d); return { ...q, actual: nx, status: nx >= q.target && q.status === 'pending' ? 'full' : q.status }; }); checkAllRoutinesClearReward(); saveState(); }
+    function cycleWeek(id, w) { const order = ['pending','lumos','full'], mData = state.months[state.activeMonth]; mData.quests = mData.quests.map(q => { if (q.id !== id) return q; const wks = [...q.weeks]; wks[w] = order[(order.indexOf(wks[w] || 'pending') + 1) % 3]; let st = q.status; if (wks.every(x => x === 'full')) st = 'full'; else if (wks.some(x => x !== 'pending') && st === 'pending') st = 'lumos'; return { ...q, weeks: wks, status: st }; }); checkAllRoutinesClearReward(); saveState(); }
+    function updateBoggartNote(id, v) { state.months[state.activeMonth].quests = state.months[state.activeMonth].quests.map(q => q.id === id ? { ...q, boggartNote: v } : q); saveStateSilent(); }
+    function deleteQuest(id) { state.months[state.activeMonth].quests = state.months[state.activeMonth].quests.filter(q => q.id !== id); questIdx = Math.max(0, questIdx - 1); saveState(); showToast('주문을 삭제했습니다.'); }
+    function copyFromPrevMonth() { const c = state.activeMonth, p = c > 1 ? c - 1 : 12, pq = state.months[p].quests; if (!pq.length) { showToast(`${p}월 주문이 없습니다.`); return; } state.months[c].quests = pq.map((q, i) => ({ id: Date.now()+i, category: q.category, name: q.name, lumos: q.lumos, target: q.target, actual: 0, status: 'pending', weeks: ['pending','pending','pending','pending'], boggartNote: '' })); state.months[c].allClearRewarded = false; questIdx = 0; closeSheet(); saveState(); showToast(`${p}월 주문을 불러왔습니다.`); }
+
+    function useCloakOnce() { const m = state.months[state.activeMonth]; if (m.cloakUsedCount >= 2) { m.cloakUsedCount = 0; showToast('투명망토 초기화'); } else { m.cloakUsedCount += 1; showToast('🧥 투명망토 발동! 휴식 모드입니다.'); } saveState(); }
+    function copyCloakMessage() { const who = state.wizardName ? `${state.wizardName} (${state.roomId}호)` : `${state.roomId}호 마법사`; copyText(`[투명망토 사용!] 🧥 ${who} — 이번 주는 공식 휴식 후 리셋해서 돌아오겠습니다!`, '쉼 선언 복사 완료!'); }
+    function copyBuddyCareMessage() { const p = state.months[state.activeMonth].buddyPartnerName || '버디'; copyText(`${p}님, 요즘 바빠 보이는데 투명망토 쓸 타이밍 아니야? 🧥 이번 주는 루모스만 켜고 편하게 쉬어가자!`, '버디 안부 복사 완료!'); }
+    function copyShareableRulebook() { const cs = state.clubSettings; copyText(`🏰 [호그와트 30] 안전 수칙\n1. 루모스: ${cs.rule1}\n2. 투명망토: ${cs.rule2}\n3. 방 리모델링: ${cs.rule3}`, '룰북 복사 완료!'); }
+
+    function setOwlMode(m) { owlMode = m; document.getElementById('owlMode0').classList.toggle('active', m === 0); document.getElementById('owlMode1').classList.toggle('active', m === 1); document.getElementById('owlModePanel0').style.display = m === 0 ? 'flex' : 'none'; document.getElementById('owlModePanel1').style.display = m === 1 ? 'flex' : 'none'; }
+    function selectOwlQuarter(q) { state.activeOwlQuarter = q; saveState(); }
+    function updateOwlField(f, v) { state.owl[state.activeOwlQuarter][f] = v; saveStateSilent(); }
+    function toggleOwlDone() { const o = state.owl[state.activeOwlQuarter]; o.done = !o.done; if (o.done) { state.remodelTickets = (state.remodelTickets || 0) + 1; showToast('🦉 분기 O.W.L. 완료! 리모델링 티켓 +1!'); } saveState(); }
+    function setOwlCard(i) { owlCardIdx = Math.max(0, Math.min(3, i)); document.getElementById('owlTrack').style.transform = `translateX(-${owlCardIdx * 100}%)`; document.getElementById('owlPrevBtn').disabled = owlCardIdx <= 0; document.getElementById('owlNextBtn').disabled = owlCardIdx >= 3; document.querySelectorAll('#owlDots .dot').forEach((d, idx) => d.classList.toggle('active', idx === owlCardIdx)); }
+    function moveOwlCard(d) { setOwlCard(owlCardIdx + d); }
+    function toggleStamp(day) { const m = state.months[state.activeMonth]; if (!Array.isArray(m.stamps)) m.stamps = []; if (m.stamps.includes(day)) m.stamps = m.stamps.filter(x => x !== day); else { m.stamps.push(day); if (m.stamps.length % 7 === 0) { state.remodelTickets = (state.remodelTickets || 0) + 1; showToast(`✨ ${m.stamps.length}일 달성! 주간 티켓 +1!`); } } saveState(); }
+    function setHallTab(i) { hallIdx = Math.max(0, Math.min(2, i)); document.getElementById('hallTrack').style.transform = `translateX(-${hallIdx * 100}%)`; [0,1,2].forEach(k => { document.getElementById(`hallTab${k}`).classList.toggle('active', k === hallIdx); document.getElementById(`hallDot${k}`).classList.toggle('active', k === hallIdx); }); }
+    function updateBuddyMeta(f, v) { if (f === 'partnerName') state.months[state.activeMonth].buddyPartnerName = v; if (f === 'partnerRoom') state.months[state.activeMonth].buddyPartnerRoom = v; saveStateSilent(); renderCastle(); }
+    function toggleBuddy(i) { state.months[state.activeMonth].buddy[i].done = !state.months[state.activeMonth].buddy[i].done; saveState(); }
+    function updateBuddyNote(i, v) { state.months[state.activeMonth].buddy[i].note = v; saveStateSilent(); }
+    function updateBanquetField(f, v) { state.banquet[f] = v; saveStateSilent(); }
+
+    /* Sheets */
+    function openSheet(type) {
+      const box = document.getElementById('sheetBox');
+      if (type === 'cloud') {
+        if (!cloudAvailable) {
+          box.innerHTML = `<div class="sheet-handle"></div><div class="bar-row"><strong style="font-size:14px;">☁️ 폰·PC 클라우드 동기화</strong><button class="btn" style="padding:4px 10px;" onclick="closeSheet()">닫기</button></div><div class="lumos-box">현재 로컬 모드입니다. Cloudflare 온라인 배포 주소로 접속하면 닉네임 + 4자리 PIN으로 폰·PC·모임원 실시간 동기화가 자동 연결됩니다.</div><div class="btn-pair"><button class="btn" onclick="exportData()">💾 JSON 백업</button><button class="btn" onclick="document.getElementById('importFile').click()">📂 JSON 복원</button></div>`;
+        } else if (cloudAuth) {
+          box.innerHTML = `<div class="sheet-handle"></div><div class="bar-row"><strong style="font-size:14px;">☁️ 클라우드 동기화 연결됨</strong><button class="btn" style="padding:4px 10px;" onclick="closeSheet()">닫기</button></div><div class="lumos-box" style="background:var(--clear-soft); border-color:var(--clear); color:var(--clear);"><strong>${escapeHtml(cloudAuth.name)}</strong>님 로그인 중 · 폰/PC 자동 동기화</div><div class="btn-pair"><button class="btn primary" onclick="cloudPushNow(); showToast('☁️ 동기화 완료!');">🔄 지금 동기화</button><button class="btn danger" onclick="cloudLogout()">로그아웃</button></div>`;
+        } else {
+          box.innerHTML = `<div class="sheet-handle"></div><div class="bar-row"><strong style="font-size:14px;">☁️ 폰·PC 동기화 (3초 로그인)</strong><button class="btn" style="padding:4px 10px;" onclick="closeSheet()">닫기</button></div><input type="text" id="clName" class="input" value="${escapeHtml(state.wizardName)}" placeholder="모임 닉네임"><input type="password" id="clPin" class="input" maxlength="8" inputmode="numeric" placeholder="4자리 PIN 번호"><button class="btn primary" onclick="submitCloudLogin()">☁️ 동기화 시작</button>`;
+        }
+      } else if (type === 'remodel') {
+        box.innerHTML = `
+          <div class="sheet-handle"></div>
+          <div class="bar-row"><strong style="font-size:14px;">🪄 ${state.roomId}호 AI 방 리모델링</strong><span class="tag-pill gold">🎟️ 티켓 ${state.remodelTickets || 0}장</span></div>
+          <div class="style-chip-row">${REMODEL_STYLES.map(s => `<button class="style-chip ${selectedRemodelStyle===s.id?'active':''}" data-sid="${s.id}" onclick="pickRemodelStyle('${s.id}')">${s.label}</button>`).join('')}</div>
+          <textarea class="input" id="remodelInput" style="min-height:62px;" placeholder="예: 창가 햇살, 연분홍 침구, 고양이, LP 플레이어, 화분 가득한 내 1인실" oninput="updateRemodelPreview()">${escapeHtml(draftKoreanPrompt)}</textarea>
+          <div class="prompt-preview" id="compiledPromptBox">${escapeHtml(buildEnglishPrompt(draftKoreanPrompt, selectedRemodelStyle))}</div>
+          <div class="btn-pair">
+            <button class="btn lumos" onclick="copyRemodelPrompt()">📋 프롬프트 복사</button>
+            <button class="btn gold" onclick="triggerRoomUpload(false)">🖼️ 티켓으로 방 교체</button>
+          </div>
+          <button class="btn" onclick="triggerRoomUpload(true)">📷 내 사진으로 자유 교체 (무료)</button>
+        `;
+      } else if (type === 'editRoomNote') {
+        box.innerHTML = `<div class="sheet-handle"></div><div class="bar-row"><strong style="font-size:14px;">✏️ 내 방 이름 · 메모 수정</strong><button class="btn" style="padding:4px 10px;" onclick="closeSheet()">닫기</button></div><input type="text" id="erTitle" class="input" value="${escapeHtml(state.customRoomTitle || '')}" placeholder="방 별명 (예: 햇살 가득한 404호)"><textarea id="erPrompt" class="input" style="min-height:66px;" placeholder="방 소개 / 사용한 프롬프트 메모">${escapeHtml(state.customRoomPrompt || '')}</textarea><div class="btn-pair"><button class="btn primary" onclick="state.customRoomTitle=document.getElementById('erTitle').value.trim(); state.customRoomPrompt=document.getElementById('erPrompt').value.trim(); closeSheet(); saveState(); showToast('수정 완료!');">저장</button><button class="btn danger" onclick="deleteCurrentHistory()">방 초기화</button></div>`;
+      } else if (type === 'addQuest' || type === 'editQuest') {
+        const isEdit = type === 'editQuest';
+        const q = isEdit ? state.months[state.activeMonth].quests.find(x => x.id === editingQuestId) : null;
+        const cats = ['체력 마법','지혜 마법','루틴 마법','자산 마법','관계 마법'];
+        box.innerHTML = `<div class="sheet-handle"></div><div class="bar-row"><strong style="font-size:14px;">${isEdit ? '✏️ 주문 수정하기' : `✨ ${state.activeMonth}월 새 주문 추가`}</strong><button class="btn" style="padding:4px 10px;" onclick="closeSheet()">닫기</button></div><select id="shCat" class="input">${cats.map(c => `<option value="${c}" ${q && q.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select><input type="text" id="shName" class="input" value="${escapeHtml(q ? q.name : '')}" placeholder="핵심 주문 / Good 목표"><input type="text" id="shLumos" class="input" value="${escapeHtml(q ? q.lumos : '')}" placeholder="루모스 / Minimum (에너지 10% 기준)"><div style="display:flex; align-items:center; gap:8px;"><span style="font-size:12px; color:var(--text-soft); white-space:nowrap;">월간 목표 횟수:</span><input type="number" id="shTarget" class="input" min="1" max="31" value="${q ? q.target : 12}"></div><button class="btn primary" onclick="${isEdit ? 'submitEditQuest()' : 'submitNewQuest()'}">${isEdit ? '✓ 수정 내용 저장' : '✨ 주문 카드 추가'}</button>${!isEdit ? '<button class="btn" onclick="copyFromPrevMonth()">📋 이전 달 주문 불러오기</button>' : ''}`;
+      } else if (type === 'masterGoals') {
+        box.innerHTML = `<div class="sheet-handle"></div><div class="bar-row"><strong style="font-size:14px;">🌟 2027 연간 마스터 목표 수정</strong><button class="btn" style="padding:4px 10px;" onclick="closeSheet()">닫기</button></div><div style="display:flex; flex-direction:column; gap:6px;">${state.masterGoals.map((g, i) => `<div style="display:flex; gap:5px; align-items:center;"><input type="text" class="input" value="${escapeHtml(g.text)}" oninput="state.masterGoals[${i}].text=this.value; saveStateSilent();"><button class="btn danger" style="padding:6px 8px;" onclick="state.masterGoals.splice(${i},1); saveState(); openSheet('masterGoals');">🗑️</button></div>`).join('')}</div><div style="display:flex; gap:6px;"><input type="text" id="newMgInp" class="input" placeholder="새 연간 마스터 목표"><button class="btn primary" style="white-space:nowrap;" onclick="const v=document.getElementById('newMgInp').value.trim(); if(v){state.masterGoals.push({id:Date.now(),text:v}); saveState(); openSheet('masterGoals');}">추가</button></div>`;
+      } else if (type === 'admin') {
+        const cs = state.clubSettings;
+        box.innerHTML = `<div class="sheet-handle"></div><div class="bar-row"><strong style="font-size:14px;">👑 모임 공지 · 룰북 수정</strong><button class="btn" style="padding:4px 10px;" onclick="closeSheet()">닫기</button></div><input type="text" id="adNotice" class="input" value="${escapeHtml(cs.notice || '')}" placeholder="상단 공지 배너 (예: 3/28 Q1 O.W.L. 성수 모임)"><input type="text" id="adR1" class="input" value="${escapeHtml(cs.rule1)}" placeholder="1. 루모스 수칙"><input type="text" id="adR2" class="input" value="${escapeHtml(cs.rule2)}" placeholder="2. 투명망토 수칙"><input type="text" id="adR3" class="input" value="${escapeHtml(cs.rule3)}" placeholder="3. 방 리모델링 수칙"><button class="btn primary" onclick="state.clubSettings={notice:document.getElementById('adNotice').value.trim(),rule1:document.getElementById('adR1').value.trim(),rule2:document.getElementById('adR2').value.trim(),rule3:document.getElementById('adR3').value.trim()}; closeSheet(); cloudSaveClubSettings();">✓ 공지 · 룰북 즉시 반영</button>`;
+      } else if (type === 'profile') {
+        const mbtiOpts = ALL_MBTIS.map(m => `<option value="${m}" ${state.mbti === m ? 'selected' : ''}>${m} → ${HOUSE_META[MBTI_TO_HOUSE[m]].ko}</option>`).join('');
+        box.innerHTML = `
+          <div class="sheet-handle"></div>
+          <div class="bar-row"><strong style="font-size:14px;">⚙️ 프로필 · 입학 절차 · 관리자</strong><button class="btn" style="padding:4px 10px;" onclick="closeSheet()">닫기</button></div>
+          <input type="text" class="input" value="${escapeHtml(state.wizardName)}" placeholder="마법사 이름 입력" oninput="state.wizardName=this.value; saveStateSilent(); renderHud();">
+          <select class="input" onchange="selectMbti(this.value); openSheet('profile');"><option value="">🎩 배정 모자 — MBTI 선택</option>${mbtiOpts}</select>
+          <button class="btn lumos" onclick="closeSheet(); startOnboarding();">🎩 입학 절차 (MBTI·기숙사·기본루틴) 다시 하기</button>
+          <div class="btn-pair">
+            <button class="btn primary" onclick="openSheet('cloud')">☁️ 클라우드 동기화</button>
+            <button class="btn gold" onclick="openSheet('admin')">👑 공지·룰북 수정</button>
+          </div>
+          <div class="btn-pair">
+            <button class="btn" onclick="exportData()">💾 JSON 백업</button>
+            <button class="btn" onclick="document.getElementById('importFile').click()">📂 JSON 복원</button>
+          </div>
+        `;
+      } else if (type === 'months') {
+        box.innerHTML = `<div class="sheet-handle"></div><div class="bar-row"><strong style="font-size:14px;">📅 2027 월 선택</strong><button class="btn" style="padding:4px 10px;" onclick="closeSheet()">닫기</button></div><div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">${Array.from({length:12},(_,i)=>i+1).map(m => `<button class="btn ${state.activeMonth===m?'primary':''}" onclick="pickMonth(${m})">${m}월${(m===3||m===6||m===9)?' 🦉':(m===12?' 🏆':'')}</button>`).join('')}</div>`;
+      }
+      document.getElementById('sheetBg').classList.add('open');
+    }
+    function closeSheet() { document.getElementById('sheetBg').classList.remove('open'); }
+    function submitCloudLogin() { const n = document.getElementById('clName').value.trim(), p = document.getElementById('clPin').value.trim(); if (!n || p.length < 4) { showToast('닉네임과 4자리 이상 PIN을 입력해주세요.'); return; } cloudPullMember(n, p, false); }
+    function submitNewQuest() { const name = document.getElementById('shName').value.trim(); if (!name) return; const mData = state.months[state.activeMonth]; mData.quests.push({ id: Date.now(), category: document.getElementById('shCat').value, name, lumos: document.getElementById('shLumos').value.trim() || '최소 1분 실행', target: Math.max(1, Number(document.getElementById('shTarget').value) || 12), actual: 0, status: 'pending', weeks: ['pending','pending','pending','pending'], boggartNote: '' }); mData.allClearRewarded = false; questIdx = mData.quests.length - 1; closeSheet(); saveState(); showToast('✨ 새 주문이 추가되었습니다!'); }
+    function submitEditQuest() { const name = document.getElementById('shName').value.trim(); if (!name) return; const mData = state.months[state.activeMonth]; mData.quests = mData.quests.map(q => q.id === editingQuestId ? { ...q, category: document.getElementById('shCat').value, name, lumos: document.getElementById('shLumos').value.trim() || '최소 1분 실행', target: Math.max(1, Number(document.getElementById('shTarget').value) || 12) } : q); closeSheet(); saveState(); showToast('✏️ 주문이 수정되었습니다!'); }
+    function exportData() { const b = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = 'hogwarts30-save.json'; a.click(); URL.revokeObjectURL(u); showToast('💾 백업 저장 완료!'); }
+    function importData(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { state = migrateState(JSON.parse(ev.target.result)); saveState(); closeSheet(); showToast('📂 백업 복원 완료!'); } catch { alert('올바른 JSON 파일이 아닙니다.'); } }; r.readAsText(f); e.target.value = ''; }
+
+    /* Renderers */
+    function renderHud() {
+      const h = HOUSE_META[state.house] || HOUSE_META.gryffindor;
+      const mData = state.months[state.activeMonth];
+      const xp = getTotalXp(), lv = Math.floor(xp / 120) + 1, cur = xp % 120;
+
+      document.body.dataset.house = state.house;
+      document.getElementById('appShell').classList.toggle('cloak-active', mData.cloakUsedCount > 0);
+      document.getElementById('hudCrest').innerText = h.icon;
+      document.getElementById('hudName').innerText = `${state.wizardName || '수습 마법사'} · ${state.roomId}호`;
+      document.getElementById('hudHouseSub').innerText = mData.cloakUsedCount > 0
+        ? '🧥 투명망토 공식 휴식 중'
+        : `${h.ko} (${h.floor})${state.mbti ? ` · ${state.mbti}` : ''}`;
+      document.getElementById('ticketChip').innerText = `🎟️ ${state.remodelTickets || 0}`;
+
+      const sc = document.getElementById('syncChip');
+      if (cloudAuth && cloudAvailable) { sc.innerText = '☁️ 동기화'; sc.classList.add('synced'); }
+      else if (cloudAvailable) { sc.innerText = '☁️ 로그인'; sc.classList.remove('synced'); }
+      else { sc.innerText = '💾 로컬'; sc.classList.remove('synced'); }
+
+      const nb = document.getElementById('noticeBanner'), hasNotice = Boolean(state.clubSettings && state.clubSettings.notice);
+      nb.classList.toggle('show', hasNotice);
+      if (hasNotice) document.getElementById('noticeText').innerText = `📢 ${state.clubSettings.notice}`;
+
+      document.getElementById('xpFill').style.width = `${Math.round((cur / 120) * 100)}%`;
+      document.getElementById('xpText').innerText = `LV.${lv} · ${cur}/120 XP`;
+    }
+
+    function renderCastle() {
+      document.querySelectorAll('#houseFilterRow .house-tab').forEach(b => b.classList.toggle('active', b.dataset.house === activeFloorHouse));
+      const buddyRoom = state.months[state.activeMonth].buddyPartnerRoom || '102';
+      const byRoom = {};
+      castleDirectory.forEach(m => { if (m.name !== (cloudAuth?.name || state.wizardName)) byRoom[m.roomId] = m; });
+
+      document.getElementById('castleMemberCount').innerText = castleDirectory.length
+        ? `👥 입주 ${castleDirectory.length}명`
+        : `🤝 버디: ${buddyRoom}호`;
+
+      // Full-fit 16:9 hotspots — distinct visual classes (is-mine vs is-preview vs is-occupied)
+      document.getElementById('castleHotspots').innerHTML = CASTLE_ROOMS.map(r => {
+        const isMine = r.id === state.roomId;
+        const isPreview = r.id === previewRoomId && !isMine;
+        const occ = byRoom[r.id];
+        const isBuddy = !occ && r.id === buddyRoom && !isMine;
+        const cls = `${isMine ? 'is-mine' : ''} ${isPreview ? 'is-preview' : ''} ${occ || isBuddy ? 'is-occupied' : ''}`;
+        const label = isMine ? `★${r.id}` : (occ ? occ.name.slice(0, 3) : (isBuddy ? `🤝${r.id}` : r.id));
+        return `<div class="room-hotspot ${cls}" style="left:${r.l}%; top:${r.t}%; width:${r.w}%; height:${r.h}%;" onclick="tapCastleRoom('${r.id}')" title="${escapeHtml(r.name)}"><span class="room-dot">${escapeHtml(label)}</span></div>`;
+      }).join('');
+
+      // Render thumb-friendly room pills for currently selected floor
+      const floorCode = HOUSE_META[activeFloorHouse].floor;
+      const floorRooms = CASTLE_ROOMS.filter(r => r.floor === floorCode);
+      const pillBox = document.getElementById('floorRoomPills');
+      pillBox.style.gridTemplateColumns = `repeat(${Math.min(5, floorRooms.length)}, 1fr)`;
+      pillBox.innerHTML = floorRooms.map(r => {
+        const isMine = r.id === state.roomId, isSel = r.id === previewRoomId;
+        const shortTxt = r.isCommon ? (r.id === 'LOUNGE' ? '라운지' : (r.id === 'SPA' ? '온천' : (r.id === 'KIT' ? '키친' : (r.id === '201' ? '공방' : r.id)))) : `${r.id}호`;
+        return `<button class="room-pill-btn ${isMine ? 'mine' : (isSel ? 'active' : '')}" onclick="tapCastleRoom('${r.id}')">${shortTxt}${isMine ? '★' : ''}</button>`;
+      }).join('');
+
+      const sel = CASTLE_ROOMS.find(x => x.id === previewRoomId) || CASTLE_ROOMS[3];
+      const occ = byRoom[sel.id];
+      document.getElementById('selRoomTitle').innerText = occ ? `${sel.id}호 · ${occ.name}님의 기숙사 방` : sel.name;
+      document.getElementById('selRoomDesc').innerText = occ ? (occ.roomNote || `누적 ${occ.xp || 0} XP · 눌러서 방 구경`) : sel.desc;
+      document.getElementById('selRoomFloor').innerText = sel.floor;
+
+      const actEl = document.getElementById('castleActionBtns');
+      if (occ) {
+        actEl.innerHTML = `<button class="btn gold" id="visitOccBtn">👀 ${escapeHtml(occ.name)}님 방 구경</button><button class="btn" onclick="claimSelectedRoom()">🗝️ 이 호실 선택</button>`;
+        document.getElementById('visitOccBtn').onclick = () => visitMemberRoom(occ);
+      } else {
+        actEl.innerHTML = `<button class="btn" onclick="claimSelectedRoom()">🗝️ 내 호실로 확정</button><button class="btn primary" onclick="goScreen(1)">🏠 내 방 들어가기 →</button>`;
+      }
+    }
+
+    function renderMyRoom() {
+      const h = HOUSE_META[state.house] || HOUSE_META.gryffindor;
+      const mData = state.months[state.activeMonth], tickets = state.remodelTickets || 0, hist = state.remodelHistory || [];
+      let shownImg = state.customRoomImg || h.starterImg;
+      let shownLabel = state.customRoomTitle || (state.customRoomImg ? (hist[hist.length - 1]?.label || '커스텀 AI 룸') : `${h.ko} 기본 1인실`);
+      let shownQuote = state.customRoomPrompt ? `🪄 "${state.customRoomPrompt}"` : '💡 전체 루틴 완료 또는 주 1회 티켓으로 나만의 1인실 방을 프롬프트로 바꿔보세요!';
+      if (activeHistoryIdx === -2) { shownImg = h.starterImg; shownLabel = '입주 첫날 기본 방'; }
+      else if (activeHistoryIdx >= 0 && hist[activeHistoryIdx]) { shownImg = hist[activeHistoryIdx].img; shownLabel = `${hist[activeHistoryIdx].label} (${hist[activeHistoryIdx].date})`; shownQuote = `🪄 "${hist[activeHistoryIdx].prompt}"`; }
+
+      document.getElementById('myRoomImg').src = shownImg;
+      document.getElementById('myRoomFrame').classList.toggle('cloak-mode', mData.cloakUsedCount > 0);
+      document.getElementById('roomBadgeTop').innerText = `${h.icon} ${state.roomId}호 · 내 1인실`;
+      document.getElementById('roomTicketTop').innerText = `🎟️ 티켓 ${tickets}장`;
+      document.getElementById('roomMoodLabel').innerText = mData.cloakUsedCount > 0 ? '🧥 투명망토 휴식 중' : `${shownLabel} ✏️`;
+      document.getElementById('roomPromptQuote').innerText = shownQuote;
+      document.getElementById('cloakToggleBtn').innerText = `🧥 투명망토 (${Math.max(0, 2 - mData.cloakUsedCount)}/2)`;
+
+      const strip = document.getElementById('historyStrip');
+      let html = `<div class="hist-thumb ${activeHistoryIdx === -2 || (!hist.length && activeHistoryIdx === -1) ? 'active' : ''}" onclick="viewHistoryRoom(-2)"><img src="${h.starterImg}" alt="기본"><span>입주일</span></div>`;
+      hist.forEach((item, idx) => { html += `<div class="hist-thumb ${activeHistoryIdx === idx || (activeHistoryIdx === -1 && idx === hist.length - 1) ? 'active' : ''}" onclick="viewHistoryRoom(${idx})"><img src="${item.img}" alt="방"><span>${idx + 1}차</span></div>`; });
+      strip.innerHTML = html;
+    }
+
+    function renderQuestDeck() {
+      const m = state.activeMonth, qNum = Math.ceil(m / 3), mData = state.months[m], metrics = getMonthMetrics(m);
+      document.getElementById('monthLabel').innerText = `${m}월 · Q${qNum}`;
+      document.getElementById('questCountPill').innerText = `${metrics.total}/5 권장`;
+      document.getElementById('allClearStatus').innerText = mData.allClearRewarded ? `✓ ${m}월 올클리어! 티켓 획득 완료` : `올클리어까지 ${Math.max(0, metrics.total - metrics.done)}개 남음 → 🎟️+1`;
+      document.getElementById('prevCompareText').innerText = (m === 1 || !state.months[m-1].quests.length) ? '나의 기준선 월' : `${m-1}월 대비 ${metrics.rate - getMonthMetrics(m-1).rate >= 0 ? '+' : ''}${metrics.rate - getMonthMetrics(m-1).rate}%p`;
+
+      const track = document.getElementById('questTrack'), dots = document.getElementById('questDots');
+      track.innerHTML = ''; dots.innerHTML = '';
+      if (!mData.quests.length) {
+        track.innerHTML = `<div class="carousel-slide"><div class="card" style="justify-content:center; align-items:center; text-align:center; gap:12px;"><strong style="font-size:15px;">${m}월 주문이 비어 있어요</strong><div class="btn-pair"><button class="btn primary" onclick="openSheet('addQuest')">+ 주문 추가</button><button class="btn" onclick="copyFromPrevMonth()">지난달 복사</button></div></div></div>`;
+      } else {
+        const roman = ['1주','2주','3주','4주'];
+        mData.quests.forEach((q, idx) => {
+          const pct = getQuestPct(q), cleared = q.status === 'full' || q.status === 'lumos' || pct >= 100;
+          const slide = document.createElement('div'); slide.className = 'carousel-slide';
+          slide.innerHTML = `
+            <div class="card ${cleared ? 'cleared' : ''}">
+              <div class="bar-row">
+                <span class="tag-pill">${escapeHtml(q.category)} · ${idx+1}/${mData.quests.length}</span>
+                <div style="display:flex; gap:4px; align-items:center;">
+                  <span class="tag-pill ${cleared?'clear':'gold'}">${pct}%</span>
+                  <button class="btn" style="padding:2px 7px; font-size:10px;" onclick="openEditQuest(${q.id})">✏️ 수정</button>
+                  <button class="btn danger" style="padding:2px 7px; font-size:10px;" onclick="deleteQuest(${q.id})">삭제</button>
+                </div>
+              </div>
+              <strong style="font-size:16px; line-height:1.35;">${cleared ? '✨ ' : ''}${escapeHtml(q.name)}</strong>
+              <div class="lumos-box"><strong>🕯️ 루모스(최소 기준):</strong> ${escapeHtml(q.lumos)}</div>
+              <div class="meter-rail"><div class="meter-fill" style="width:${pct}%"></div></div>
+              <div class="counter-row">
+                <span style="color:var(--text-soft); font-weight:700;">실제 / 목표 횟수</span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <button class="step-btn" onclick="adjustActual(${q.id}, -1)">-</button>
+                  <strong>${q.actual} / ${q.target}</strong>
+                  <button class="step-btn" onclick="adjustActual(${q.id}, 1)">+</button>
+                </div>
+              </div>
+              <div class="rune-grid">${q.weeks.map((st, w) => `<button class="rune-btn" data-state="${st}" onclick="cycleWeek(${q.id}, ${w})">${roman[w]} ${st==='full'?'✨':(st==='lumos'?'🕯️':'○')}</button>`).join('')}</div>
+              <input type="text" class="input" style="padding:6px 9px; font-size:11px;" value="${escapeHtml(q.boggartNote)}" placeholder="👾 보가트(장애 요인) & 극복 1줄 메모" oninput="updateBoggartNote(${q.id}, this.value)">
+              <div class="btn-pair">
+                <button class="btn lumos ${q.status==='lumos'?'active':''}" onclick="toggleStatus(${q.id}, 'lumos')">${q.status==='lumos'?'✓ 루모스 100%':'🕯️ 루모스 실천'}</button>
+                <button class="btn primary ${q.status==='full'?'clear-on':''}" onclick="toggleStatus(${q.id}, 'full')">${q.status==='full'?'✓ 완수 완료':'⚡ 주문 완수'}</button>
+              </div>
+            </div>
+          `;
+          track.appendChild(slide);
+          const d = document.createElement('button'); d.className = 'dot'; d.onclick = () => goQuestCard(idx); dots.appendChild(d);
+        });
+      }
+      syncQuestCarousel();
+    }
+
+    function renderOwl() {
+      const qKey = state.activeOwlQuarter, qNum = Number(qKey.replace('Q','')), o = state.owl[qKey];
+      document.querySelectorAll('#owlQuarterTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.q === qKey));
+      document.getElementById('owlRateText').innerText = `${qKey} 평균 ${getQuarterRate(qNum)}%`;
+      document.getElementById('owlDoneBtn').innerText = o.done ? '✓ O.W.L. 완료' : '점검 완료 (+🎟️1)';
+      [['owlDate','date'],['owlBoggart','boggart'],['owlKeep','keep'],['owlProblem','problem'],['owlTry','tryAction'],['owlReward','reward']].forEach(([id, k]) => { const el = document.getElementById(id); if (el.value !== (o[k] || '')) el.value = o[k] || ''; });
+      const dots = document.getElementById('owlDots');
+      if (!dots.children.length) [0,1,2,3].forEach(i => { const d = document.createElement('button'); d.className = 'dot'; d.onclick = () => setOwlCard(i); dots.appendChild(d); });
+      setOwlCard(owlCardIdx);
+      const m = state.activeMonth, stamps = state.months[m].stamps || [];
+      document.getElementById('stampTitle').innerText = `✨ ${m}월 30일 루모스 도장판`;
+      document.getElementById('stampCountBadge').innerText = `${stamps.length} / 30일`;
+      document.getElementById('stampGrid').innerHTML = Array.from({length:30}, (_, i) => i + 1).map(day => `<button class="stamp-day ${stamps.includes(day)?'lit':''}" onclick="toggleStamp(${day})">${stamps.includes(day) ? '★' : day}</button>`).join('');
+    }
+
+    function renderHall() {
+      const mData = state.months[state.activeMonth];
+      const pName = document.getElementById('buddyPartnerName'); if (pName.value !== (mData.buddyPartnerName || '')) pName.value = mData.buddyPartnerName || '';
+      const pRoom = document.getElementById('buddyRoomSelect'); if (pRoom.value !== (mData.buddyPartnerRoom || '102')) pRoom.value = mData.buddyPartnerRoom || '102';
+      const b1n = document.getElementById('buddy1Note'); if (b1n.value !== (mData.buddy[0].note || '')) b1n.value = mData.buddy[0].note || '';
+      [0,1].forEach(i => { const btn = document.getElementById(`buddy${i+1}Btn`); btn.innerText = mData.buddy[i].done ? `✓ ${i+1}차 완료` : `☕ ${i+1}차 (${i===0?'15일':'30일'})`; btn.className = `btn ${mData.buddy[i].done ? 'clear-on' : ''}`; });
+      document.getElementById('bqAnnualRate').innerText = `${getAnnualAverage()}%`;
+      const bq = state.banquet;
+      [['bqMvp','mvp'],['bqResilience','resilience'],['bqHouseCup','houseCup'],['bqSeed2028','seed2028']].forEach(([id, k]) => { const el = document.getElementById(id); if (el.value !== (bq[k] || '')) el.value = bq[k] || ''; });
+      const cs = state.clubSettings;
+      document.getElementById('ruleText1').innerHTML = `<strong>🕯️ 1. 루모스 원칙:</strong> ${escapeHtml(cs.rule1)}`;
+      document.getElementById('ruleText2').innerHTML = `<strong>🧥 2. 투명망토 (월 2회):</strong> ${escapeHtml(cs.rule2)}`;
+      document.getElementById('ruleText3').innerHTML = `<strong>🪄 3. 방 리모델링 보상:</strong> ${escapeHtml(cs.rule3)}`;
+    }
+
+    function render() { renderHud(); renderCastle(); renderMyRoom(); renderQuestDeck(); renderOwl(); renderHall(); }
+
+    function bindSwipe(id, onL, onR) {
+      const el = document.getElementById(id); let sx = 0, sy = 0;
+      el.addEventListener('touchstart', e => { if (e.touches.length) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+      el.addEventListener('touchend', e => { if (!e.changedTouches.length) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { if (dx < 0) onL(); else onR(); } }, { passive: true });
+    }
+
+    window.onload = () => {
+      loadState();
+      bindSwipe('questViewport', () => moveQuestCard(1), () => moveQuestCard(-1));
+      bindSwipe('owlViewport', () => moveOwlCard(1), () => moveOwlCard(-1));
+      bindSwipe('hallViewport', () => setHallTab(hallIdx + 1), () => setHallTab(hallIdx - 1));
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    };
+  </script>
+</body>
+</html>

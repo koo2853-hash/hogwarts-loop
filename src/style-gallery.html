@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>호그와트 30 — 4가지 게임 아트 스타일 갤러리</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #09080E; color: #F4EFE6; }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 10px 14px;
+      transition: background 0.45s ease;
+    }
+
+    body[data-style="watercolor"] { background: radial-gradient(circle at 50% 20%, #3A2C22 0%, #1B1410 75%); }
+    body[data-style="webtoon"]    { background: radial-gradient(circle at 50% 20%, #24214A 0%, #0C0D1C 75%); }
+    body[data-style="pixel"]      { background: radial-gradient(circle at 50% 20%, #251B32 0%, #110C18 75%); }
+    body[data-style="tarot"]      { background: radial-gradient(circle at 50% 20%, #221B12 0%, #070609 75%); }
+
+    /* TOP 4-STYLE SELECTOR BAR */
+    .style-bar {
+      width: 100%;
+      max-width: 560px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .style-pill {
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 13, 22, 0.82);
+      color: #A7A0B5;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      backdrop-filter: blur(8px);
+    }
+
+    .style-pill span.num { font-size: 9.5px; opacity: 0.7; letter-spacing: 0.06em; }
+    .style-pill:hover { border-color: rgba(240, 210, 140, 0.5); color: #FFF; }
+    .style-pill.active {
+      background: linear-gradient(135deg, rgba(224, 186, 108, 0.26), rgba(35, 26, 48, 0.95));
+      border-color: #E8C77B;
+      color: #FFF4D4;
+      box-shadow: 0 0 18px rgba(224, 186, 108, 0.28);
+    }
+
+    /* PHONE SHELL */
+    .phone {
+      width: 100%;
+      max-width: 420px;
+      height: min(780px, calc(100dvh - 76px));
+      border-radius: 28px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78);
+      transition: all 0.35s ease;
+    }
+
+    .style-view {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+    .style-view.active { display: flex; }
+
+    /* =====================================================================
+       STYLE 1: HARRY POTTER MAGIC AWAKENED (EUROPEAN WATERCOLOR & INK)
+       ===================================================================== */
+    #view-watercolor {
+      background: #F3EAD7;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(196, 152, 86, 0.22), transparent 46%),
+        radial-gradient(circle at 86% 84%, rgba(132, 68, 48, 0.16), transparent 50%),
+        repeating-linear-gradient(0deg, rgba(90, 62, 36, 0.025) 0 1px, transparent 1px 4px);
+      color: #2B2018;
+      border: 2px solid #C6A264;
+    }
+
+    .wc-hud {
+      padding: 12px 14px 9px;
+      border-bottom: 1.5px solid rgba(139, 98, 52, 0.32);
+      background: linear-gradient(180deg, rgba(239, 226, 198, 0.96), rgba(243, 234, 215, 0.85));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wc-title {
+      font-family: Georgia, "AppleMyungjo", serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: #3D2518;
+    }
+    .wc-sub { font-size: 10px; color: #7C5E44; font-weight: 600; }
+
+    .wc-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(124, 35, 35, 0.1);
+      border: 1px solid #9E7442;
+      color: #5C3220;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .wc-stage {
+      margin: 10px 12px 6px;
+      flex: 0 0 46%;
+      border-radius: 16px;
+      border: 2px solid #B58B52;
+      box-shadow: inset 0 0 28px rgba(45, 24, 12, 0.3), 0 6px 18px rgba(64, 41, 20, 0.18);
+      overflow: hidden;
+      position: relative;
+      background: #231C24;
+    }
+
+    .wc-speech {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      background: rgba(247, 239, 222, 0.94);
+      border: 1.5px solid #A97D45;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-family: Georgia, "AppleMyungjo", serif;
+      font-size: 11px;
+      color: #352318;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .wc-body {
+      flex: 1;
+      padding: 4px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .wc-card {
+      background: rgba(255, 250, 240, 0.82);
+      border: 1.5px solid #C8AA78;
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .wc-decor-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .wc-decor-btn {
+      padding: 6px 4px;
+      border-radius: 9px;
+      border: 1px solid #C3A26F;
+      background: #FBF5E8;
+      color: #4A3321;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .wc-decor-btn.on { background: #7D2626; color: #FDF3DF; border-color: #7D2626; }
+
+    .wc-btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .wc-cast {
+      padding: 9px;
+      border-radius: 10px;
+      font-family: Georgia, "AppleMyungjo", serif;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid #9D723E;
+      background: #F6E7C3;
+      color: #4D3014;
+    }
+    .wc-cast.crimson { background: #7C2323; border-color: #5C1515; color: #FBF0D9; }
+
+    .wc-dock {
+      height: 54px;
+      background: #E8DBC1;
+      border-top: 1.5px solid #B9935A;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 4px 8px;
+      gap: 6px;
+    }
+    .wc-dock button {
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      color: #6B5139;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .wc-dock button.active { background: #7C2323; color: #FBF1DC; }
+
+    /* =====================================================================
+       STYLE 2: WEBTOON / GENSHIN 2D CEL-SHADED CELESTIAL UI
+       ===================================================================== */
+    #view-webtoon {
+      background: linear-gradient(170deg, #131630 0%, #0D0F22 55%, #16122B 100%);
+      color: #F4F2FF;
+      border: 1.5px solid rgba(186, 166, 255, 0.45);
+    }
+
+    .wt-hud {
+      padding: 12px 14px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(186, 166, 255, 0.18);
+      background: rgba(15, 18, 40, 0.85);
+    }
+
+    .wt-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid rgba(196, 181, 253, 0.45);
+      color: #E9D5FF;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .wt-stage {
+      margin: 10px 12px 6px;
+      flex: 0 0 47%;
+      border-radius: 18px;
+      border: 1px solid rgba(243, 213, 141, 0.45);
+      overflow: hidden;
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, #2D2C66 0%, #151734 65%, #0D0E21 100%);
+      box-shadow: 0 12px 30px rgba(8, 9, 24, 0.7), inset 0 0 32px rgba(167, 139, 250, 0.18);
+    }
+
+    .wt-dialogue {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      background: rgba(15, 17, 38, 0.82);
+      border: 1px solid rgba(243, 213, 141, 0.45);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 11px;
+      color: #F8F4FF;
+    }
+
+    .wt-body {
+      flex: 1;
+      padding: 4px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .wt-glass {
+      flex: 1;
+      background: rgba(25, 28, 58, 0.72);
+      border: 1px solid rgba(196, 181, 253, 0.25);
+      border-radius: 16px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .wt-aura-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .wt-aura-btn {
+      padding: 6px 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(196, 181, 253, 0.28);
+      background: rgba(12, 14, 34, 0.7);
+      color: #C4B5FD;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .wt-aura-btn.on {
+      background: linear-gradient(135deg, rgba(243, 213, 141, 0.28), rgba(139, 92, 246, 0.45));
+      border-color: #F3D58D;
+      color: #FFF7E0;
+    }
+
+    .wt-cast {
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid #F3D58D;
+      background: linear-gradient(135deg, rgba(243, 213, 141, 0.22), rgba(243, 213, 141, 0.06));
+      color: #FDECC8;
+    }
+    .wt-cast.primary {
+      background: linear-gradient(135deg, #6366F1, #8B5CF6);
+      border-color: #DDD6FE;
+      color: #FFF;
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.45);
+    }
+
+    .wt-dock {
+      height: 54px;
+      background: rgba(11, 13, 30, 0.96);
+      border-top: 1px solid rgba(196, 181, 253, 0.2);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 4px 8px;
+      gap: 6px;
+    }
+    .wt-dock button {
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 10px;
+      color: #888CB8;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .wt-dock button.active {
+      background: rgba(139, 92, 246, 0.22);
+      border-color: rgba(243, 213, 141, 0.5);
+      color: #FDECC8;
+    }
+
+    /* =====================================================================
+       STYLE 3: STARDEW VALLEY COZY PIXEL-ART RAISING SIM (LIVE CANVAS)
+       ===================================================================== */
+    #view-pixel {
+      background: #23192D;
+      color: #FFF5DC;
+      border: 3px solid #D69B47;
+      box-shadow: inset 0 0 0 3px #5E3A1C;
+    }
+
+    .px-hud {
+      padding: 10px 12px 8px;
+      background: #3B2419;
+      border-bottom: 3px solid #8A582C;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    }
+
+    .px-badge {
+      padding: 3px 8px;
+      background: #22140E;
+      border: 2px solid #E5B25D;
+      color: #FFE08A;
+      font-size: 10.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .px-canvas-wrap {
+      margin: 10px 12px 6px;
+      flex: 0 0 46%;
+      background: #140D1B;
+      border: 3px solid #B87B3B;
+      box-shadow: inset 0 0 0 2px #4A2C16, 0 6px 0 rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #pixelRoomCanvas {
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+      cursor: pointer;
+    }
+
+    .px-dialog {
+      position: absolute;
+      bottom: 6px;
+      left: 8px;
+      right: 8px;
+      background: #FDF1D6;
+      border: 2px solid #593318;
+      box-shadow: inset 0 0 0 2px #D5A359;
+      color: #351E10;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .px-body {
+      flex: 1;
+      padding: 4px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .px-wood-panel {
+      flex: 1;
+      background: #2E2039;
+      border: 3px solid #8C5C32;
+      box-shadow: inset 0 0 0 2px #1B1224;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .px-furniture-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .px-item-btn {
+      padding: 7px 4px;
+      background: #1C1326;
+      border: 2px solid #754E2A;
+      color: #E7D7BE;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .px-item-btn.on {
+      background: #4E341A;
+      border-color: #F4C967;
+      color: #FFF4C7;
+      box-shadow: inset 0 0 0 1px #F4C967;
+    }
+
+    .px-cast-btn {
+      padding: 9px 6px;
+      border: 2px solid #F4C967;
+      background: #6D3B1A;
+      color: #FFF5D1;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #3A1D0B;
+    }
+    .px-cast-btn:active { transform: translateY(2px); box-shadow: none; }
+    .px-cast-btn.green { background: #266041; border-color: #7EE2A8; box-shadow: 0 3px 0 #123321; }
+
+    .px-dock {
+      height: 52px;
+      background: #3B2419;
+      border-top: 3px solid #8A582C;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 4px 6px;
+      gap: 5px;
+    }
+    .px-dock button {
+      border: 2px solid transparent;
+      background: transparent;
+      color: #C4A484;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .px-dock button.active { background: #5E3A1C; border-color: #F4C967; color: #FFF5D1; }
+
+    /* =====================================================================
+       STYLE 4: ART NOUVEAU GOLD-FOIL TAROT & GRIMOIRE (NO CHARACTER PHOTOS)
+       ===================================================================== */
+    #view-tarot {
+      background: radial-gradient(circle at 50% 18%, #1C1722 0%, #09080D 78%);
+      color: #F2E7CF;
+      border: 1.5px solid #C9A45C;
+    }
+
+    .tr-hud {
+      padding: 12px 16px 8px;
+      border-bottom: 1px solid rgba(201, 164, 92, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tr-brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      color: #E5C882;
+    }
+
+    .tr-stage {
+      flex: 1;
+      padding: 12px 16px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    /* 3D Flippable Tarot Card */
+    .tarot-scene {
+      width: 248px;
+      flex: 1;
+      max-height: 390px;
+      perspective: 1100px;
+      cursor: pointer;
+    }
+
+    .tarot-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tarot-card.flipped { transform: rotateY(180deg); }
+
+    .tarot-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 18px;
+      border: 1.5px solid #D9B66B;
+      background: linear-gradient(160deg, #171422 0%, #0D0B14 60%, #18131E 100%);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.8), inset 0 0 0 5px #0C0A11, inset 0 0 0 6px rgba(217, 182, 107, 0.45);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .tarot-face::after {
+      content: '';
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(115deg, transparent 40%, rgba(246, 221, 152, 0.16) 50%, transparent 60%);
+      transform: translateX(-60%);
+      animation: foilSweep 5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes foilSweep { 0%, 100% { transform: translateX(-55%); } 50% { transform: translateX(55%); } }
+
+    .tarot-back {
+      transform: rotateY(180deg);
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .tarot-roman {
+      font-family: Georgia, serif;
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      color: #D9B66B;
+    }
+
+    .tarot-name {
+      font-family: Georgia, "AppleMyungjo", serif;
+      font-size: 15px;
+      letter-spacing: 0.1em;
+      color: #F9EAC5;
+      text-align: center;
+    }
+
+    .tarot-nav {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tr-btn {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 182, 107, 0.5);
+      background: rgba(217, 182, 107, 0.08);
+      color: #F3E0B0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .tr-btn.gold {
+      background: linear-gradient(135deg, #E2BF73, #A37B2F);
+      color: #0E0A04;
+      border-color: #FFF1C9;
+    }
+
+    .tr-dock {
+      height: 52px;
+      background: #0A090F;
+      border-top: 1px solid rgba(201, 164, 92, 0.28);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 4px 10px;
+    }
+    .tr-dock button {
+      border: none;
+      background: transparent;
+      color: #7D7466;
+      font-family: Georgia, serif;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .tr-dock button.active { color: #E8C97E; }
+
+    /* Shared micro toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #171422;
+      border: 1px solid #E5C882;
+      color: #FFF4D2;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 460px) {
+      body { padding: 6px; gap: 6px; }
+      .phone { max-width: 100%; height: calc(100dvh - 68px); border-radius: 20px; }
+    }
+  </style>
+</head>
+<body data-style="watercolor">
+
+  <!-- 4-STYLE INSTANT SWITCHER -->
+  <div class="style-bar">
+    <button class="style-pill active" data-target="watercolor" onclick="switchStyle('watercolor')">
+      <span class="num">STYLE 01</span>
+      <span>깨어난 마법</span>
+    </button>
+    <button class="style-pill" data-target="webtoon" onclick="switchStyle('webtoon')">
+      <span class="num">STYLE 02</span>
+      <span>웹툰·원신</span>
+    </button>
+    <button class="style-pill" data-target="pixel" onclick="switchStyle('pixel')">
+      <span class="num">STYLE 03</span>
+      <span>스타듀 도트</span>
+    </button>
+    <button class="style-pill" data-target="tarot" onclick="switchStyle('tarot')">
+      <span class="num">STYLE 04</span>
+      <span>타로·마법서</span>
+    </button>
+  </div>
+
+  <!-- INTERACTIVE MOBILE PREVIEW SHELL -->
+  <div class="phone">
+
+    <!-- ===================================================================
+         VIEW 1: HARRY POTTER MAGIC AWAKENED (WATERCOLOR & INK STORYBOOK)
+         =================================================================== -->
+    <section class="style-view active" id="view-watercolor">
+      <header class="wc-hud">
+        <div>
+          <div class="wc-title">Hogwarts 30 · 수채화 동화판</div>
+          <div class="wc-sub">LV.3 수습 마법사 · 그리핀도르 · <span id="wcGold">120 G</span></div>
+        </div>
+        <button class="wc-pill" id="wcCloakBtn" onclick="toggleWcCloak()">투명망토 2/2</button>
+      </header>
+
+      <!-- Hand-Crafted European Watercolor & Ink SVG Room -->
+      <div class="wc-stage" id="wcStage">
+        <svg viewBox="0 0 400 280" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="wcSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1E2942"/>
+              <stop offset="100%" stop-color="#4B5F82"/>
+            </linearGradient>
+            <radialGradient id="wcWarm" cx="35%" cy="62%" r="55%">
+              <stop offset="0%" stop-color="#F7C97E" stop-opacity="0.72"/>
+              <stop offset="60%" stop-color="#C67E45" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#22191C" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="wcLumos" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFFCE0"/>
+              <stop offset="45%" stop-color="#F5CA6B" stop-opacity="0.7"/>
+              <stop offset="100%" stop-color="#F5CA6B" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- Watercolor Room Walls -->
+          <rect width="400" height="280" fill="#2A2024"/>
+          <path d="M0,210 L400,210 L400,280 L0,280 Z" fill="#442E25"/>
+          <!-- Tall Gothic Arched Window -->
+          <path d="M168,185 L168,78 Q200,24 232,78 L232,185 Z" fill="url(#wcSky)" stroke="#755D4A" stroke-width="5"/>
+          <line x1="200" y1="48" x2="200" y2="185" stroke="#644D3D" stroke-width="3"/>
+          <line x1="168" y1="126" x2="232" y2="126" stroke="#644D3D" stroke-width="3"/>
+          <circle cx="214" cy="76" r="10" fill="#FAF0C8" opacity="0.9"/>
+          <circle cx="218" cy="74" r="9" fill="#263352"/>
+          <!-- Bookshelf (Left) -->
+          <rect x="24" y="88" width="76" height="122" rx="4" fill="#5A3925" stroke="#2C1B12" stroke-width="2.5"/>
+          <line x1="28" y1="124" x2="96" y2="124" stroke="#362014" stroke-width="3"/>
+          <line x1="28" y1="158" x2="96" y2="158" stroke="#362014" stroke-width="3"/>
+          <rect x="34" y="102" width="10" height="22" fill="#8E322D"/>
+          <rect x="46" y="106" width="9" height="18" fill="#2B5941"/>
+          <rect x="57" y="99" width="11" height="25" fill="#C29142"/>
+          <rect x="36" y="136" width="12" height="22" fill="#32466E"/>
+          <rect x="50" y="139" width="10" height="19" fill="#7D3B32"/>
+          <!-- Fireplace & Warm Watercolor Glow -->
+          <rect x="295" y="122" width="84" height="88" fill="#524646" stroke="#292123" stroke-width="2.5"/>
+          <path d="M312,210 L312,162 Q337,138 362,162 L362,210 Z" fill="#1C1414"/>
+          <path d="M324,205 Q337,166 350,205 Q337,192 324,205 Z" fill="#F29E38"/>
+          <path d="M330,205 Q337,178 344,205 Z" fill="#FCE29A"/>
+          <!-- Rug -->
+          <ellipse cx="200" cy="236" rx="116" ry="26" fill="#7C2629" stroke="#CFA15A" stroke-width="3"/>
+          <rect width="400" height="280" fill="url(#wcWarm)"/>
+
+          <!-- Toggleable Watercolor Decor Items -->
+          <g id="wcProp-candles" opacity="1">
+            <rect x="122" y="42" width="6" height="20" rx="2" fill="#F7EBD2"/><circle cx="125" cy="38" r="5" fill="#F7C96B"/>
+            <rect x="262" y="34" width="6" height="22" rx="2" fill="#F7EBD2"/><circle cx="265" cy="30" r="5.5" fill="#F7C96B"/>
+            <rect x="197" y="18" width="5" height="16" rx="2" fill="#F7EBD2"/><circle cx="199.5" cy="14" r="4.5" fill="#F7C96B"/>
+          </g>
+          <g id="wcProp-owl" opacity="1">
+            <ellipse cx="222" cy="172" rx="10" ry="13" fill="#F2ECE1" stroke="#3B2E2A" stroke-width="1.8"/>
+            <circle cx="219" cy="167" r="1.8" fill="#2A1F1B"/><circle cx="225" cy="167" r="1.8" fill="#2A1F1B"/>
+            <polygon points="222,169 220,173 224,173" fill="#D4953A"/>
+          </g>
+          <g id="wcProp-plant" opacity="0">
+            <polygon points="104,208 112,188 128,188 134,208" fill="#A65E3E" stroke="#2D1A12" stroke-width="1.8"/>
+            <path d="M120,188 Q106,166 116,158 Q123,174 120,188 Z" fill="#4F8A5B"/>
+            <path d="M120,188 Q136,168 128,158 Q119,174 120,188 Z" fill="#6AA873"/>
+          </g>
+          <g id="wcProp-stars" opacity="0">
+            <circle cx="90" cy="48" r="2" fill="#FCEAB8"/><circle cx="150" cy="28" r="2.2" fill="#FFF"/>
+            <circle cx="290" cy="46" r="2" fill="#FCEAB8"/><circle cx="325" cy="28" r="1.8" fill="#FFF"/>
+            <circle cx="240" cy="52" r="1.6" fill="#FCEAB8"/>
+          </g>
+
+          <!-- Graceful Stylized Storybook Wizard (Left, Magic Awakened Proportions) -->
+          <g onclick="wcSpeak('me')" style="cursor:pointer;">
+            <!-- Cloak Silhouette -->
+            <path d="M132,232 L144,148 Q158,142 172,148 L184,232 Z" fill="#26222E" stroke="#141017" stroke-width="2"/>
+            <!-- Burgundy & Gold Scarf -->
+            <path d="M144,149 Q158,158 172,149 L169,160 Q158,167 147,160 Z" fill="#8C282B"/>
+            <path d="M159,158 L166,188 L156,190 L152,158 Z" fill="#8C282B"/>
+            <line x1="154" y1="168" x2="163" y2="167" stroke="#DFB152" stroke-width="2.5"/>
+            <line x1="155" y1="178" x2="164" y2="177" stroke="#DFB152" stroke-width="2.5"/>
+            <!-- Graceful Head & Hair -->
+            <ellipse cx="158" cy="128" rx="13" ry="15" fill="#F2D7C2" stroke="#2D1F1B" stroke-width="1.6"/>
+            <path d="M143,128 Q144,106 160,108 Q175,110 172,130 Q164,118 152,120 Z" fill="#3B2922"/>
+            <!-- Wand + Lumos Orb -->
+            <line x1="172" y1="174" x2="195" y2="152" stroke="#6E472B" stroke-width="2.6" stroke-linecap="round"/>
+            <circle id="wcLumosGlow" cx="197" cy="150" r="15" fill="url(#wcLumos)"/>
+            <circle cx="197" cy="150" r="3.5" fill="#FFFDF0"/>
+          </g>
+
+          <!-- Graceful Stylized Storybook Buddy (Right, Platinum Bob + Emerald Scarf) -->
+          <g onclick="wcSpeak('buddy')" style="cursor:pointer;">
+            <path d="M222,232 L232,150 Q246,144 260,150 L270,232 Z" fill="#1D3A2D" stroke="#102119" stroke-width="2"/>
+            <path d="M233,151 Q246,160 259,151 L256,162 Q246,168 236,162 Z" fill="#2A6146"/>
+            <ellipse cx="246" cy="130" rx="12.5" ry="14.5" fill="#F8E4D8" stroke="#2D1F1B" stroke-width="1.6"/>
+            <!-- Platinum Wavy Bob -->
+            <path d="M230,136 Q230,108 247,110 Q264,111 263,138 Q256,124 246,120 Q237,123 230,136 Z" fill="#E8E1CF" stroke="#9B927F" stroke-width="1.2"/>
+            <!-- Butterbeer Mug -->
+            <rect x="220" y="172" width="12" height="16" rx="2" fill="#D48B32" stroke="#3B2311" stroke-width="1.5"/>
+            <rect x="220" y="170" width="12" height="4" rx="1.5" fill="#FAF2DF"/>
+          </g>
+        </svg>
+        <div class="wc-speech" id="wcSpeech">“수채화 일러스트 감성 — 지친 날엔 루모스 5분만 켜도 충분해.”</div>
+      </div>
+
+      <div class="wc-body">
+        <div class="wc-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-family:Georgia,serif; font-size:13px; color:#4D2A1C;">기숙사 방 꾸미기 (탭해서 배치)</strong>
+            <span style="font-size:10.5px; color:#8A633C; font-weight:700;">깨어난 마법 수채화 톤</span>
+          </div>
+          <div class="wc-decor-row">
+            <button class="wc-decor-btn on" onclick="toggleWcProp('candles', this)">🕯️ 촛불</button>
+            <button class="wc-decor-btn on" onclick="toggleWcProp('owl', this)">🦉 부엉이</button>
+            <button class="wc-decor-btn" onclick="toggleWcProp('plant', this)">🪴 화분</button>
+            <button class="wc-decor-btn" onclick="toggleWcProp('stars', this)">✨ 별빛</button>
+          </div>
+          <div style="padding:8px 10px; border-radius:9px; background:#F5EBD4; border:1px dashed #B88F54; font-size:11.5px; color:#4C3320;">
+            <strong>오늘의 주문:</strong> 주 3회 러닝 5km · <span style="color:#8B4C1E;">루모스: 운동화 신고 10분 걷기</span>
+          </div>
+          <div class="wc-btn-pair">
+            <button class="wc-cast" onclick="wcCast('lumos')">🕯️ LUMOS (+15 G)</button>
+            <button class="wc-cast crimson" onclick="wcCast('full')">✨ 주문 완수 (+40 G)</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="wc-dock">
+        <button class="active">기숙사 방</button>
+        <button onclick="showToast('수채화 스타일: 좌우 카드 퀘스트 보드')">퀘스트</button>
+        <button onclick="showToast('수채화 스타일: 양피지 2027 월드맵')">월드맵</button>
+        <button onclick="showToast('수채화 스타일: 분기 O.W.L. & 연회')">O.W.L.</button>
+      </nav>
+    </section>
+
+
+    <!-- ===================================================================
+         VIEW 2: WEBTOON / GENSHIN 2D CELESTIAL RPG UI
+         =================================================================== -->
+    <section class="style-view" id="view-webtoon">
+      <header class="wt-hud">
+        <div>
+          <div style="font-size:13.5px; font-weight:800; color:#FDECC8;">HOGWARTS 30 · 2D 일러스트판</div>
+          <div style="font-size:10px; color:#A5B4FC;">LV.3 수석 견습생 · <span id="wtGold">120 G</span></div>
+        </div>
+        <button class="wt-chip" onclick="showToast('투명망토 방어막 (월 2회 공식 쉼)')">✦ 망토 2/2</button>
+      </header>
+
+      <div class="wt-stage">
+        <svg viewBox="0 0 400 280" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="wtHalo" cx="50%" cy="46%" r="48%">
+              <stop offset="0%" stop-color="#818CF8" stop-opacity="0.48"/>
+              <stop offset="65%" stop-color="#4C1D95" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#0D0E21" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="wtGoldG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFF2BD"/>
+              <stop offset="100%" stop-color="#C99A3B"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="280" fill="#12142D"/>
+          <rect width="400" height="280" fill="url(#wtHalo)"/>
+          <!-- Celestial Astrolabe Magic Circle Behind Characters -->
+          <g id="wtRing" opacity="0.65">
+            <circle cx="200" cy="132" r="96" fill="none" stroke="url(#wtGoldG)" stroke-width="1.2" stroke-dasharray="6 4"/>
+            <circle cx="200" cy="132" r="74" fill="none" stroke="#A78BFA" stroke-width="1" opacity="0.7"/>
+            <polygon points="200,44 268,170 132,170" fill="none" stroke="#F3D58D" stroke-width="0.9" opacity="0.45"/>
+            <polygon points="200,220 268,94 132,94" fill="none" stroke="#A78BFA" stroke-width="0.9" opacity="0.4"/>
+          </g>
+          <!-- Star Particles -->
+          <g id="wtStars" opacity="0.9">
+            <circle cx="72" cy="48" r="2.2" fill="#FDE68A"/><circle cx="332" cy="56" r="2.5" fill="#C4B5FD"/>
+            <circle cx="110" cy="212" r="1.8" fill="#FFF"/><circle cx="305" cy="198" r="2" fill="#FDE68A"/>
+          </g>
+
+          <!-- Webtoon/Anime Cel-Shaded Left Character (Sharp Silhouette, Flowing Cape) -->
+          <g onclick="wtSpeak('me')" style="cursor:pointer;">
+            <!-- Flowing Cloak -->
+            <path d="M110,255 Q124,162 146,152 L176,152 Q195,180 190,255 Z" fill="#1E213D" stroke="#6366F1" stroke-width="1.4"/>
+            <path d="M142,154 L160,182 L178,154 Z" fill="#991B1B"/>
+            <path d="M148,162 L172,162" stroke="#F3D58D" stroke-width="3"/>
+            <!-- Anime-Proportion Head & Layered Dark Hair -->
+            <path d="M143,120 Q144,146 160,150 Q176,146 177,120 Q175,98 160,98 Q145,98 143,120 Z" fill="#FBE5D6"/>
+            <path d="M137,124 Q138,88 162,90 Q186,92 184,128 Q174,112 167,108 Q158,118 151,110 Q144,116 137,124 Z" fill="#1A1A2E"/>
+            <!-- Sharp Cel-Shaded Eyes -->
+            <ellipse cx="154" cy="126" rx="2.6" ry="3.2" fill="#1E1B4B"/><circle cx="155" cy="125" r="1" fill="#FFF"/>
+            <ellipse cx="167" cy="126" rx="2.6" ry="3.2" fill="#1E1B4B"/><circle cx="168" cy="125" r="1" fill="#FFF"/>
+            <!-- Luminous Wand -->
+            <line x1="180" y1="186" x2="208" y2="146" stroke="#D4A373" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="210" cy="143" r="14" fill="#FDE68A" opacity="0.35"/>
+            <circle cx="210" cy="143" r="4.5" fill="#FFFBEB"/>
+          </g>
+
+          <!-- Webtoon/Anime Cel-Shaded Silver-Blonde Buddy (Right, Chic 로판 Style) -->
+          <g onclick="wtSpeak('buddy')" style="cursor:pointer;">
+            <path d="M214,255 Q220,176 236,154 L268,154 Q286,174 294,255 Z" fill="#133A2E" stroke="#34D399" stroke-width="1.3"/>
+            <path d="M236,154 Q252,166 268,154 L264,168 Q252,175 240,168 Z" fill="#1D5C46"/>
+            <path d="M236,120 Q237,145 252,149 Q267,145 268,120 Q266,99 252,99 Q238,99 236,120 Z" fill="#FFF0E6"/>
+            <!-- Flowing Silver-Platinum Hair -->
+            <path d="M226,144 Q226,92 252,91 Q278,92 280,146 Q270,126 262,110 Q252,120 242,110 Q234,126 226,144 Z" fill="#ECEAE4" stroke="#CBD5E1" stroke-width="1"/>
+            <ellipse cx="245" cy="126" rx="2.5" ry="3.2" fill="#0F766E"/><circle cx="246" cy="125" r="1" fill="#FFF"/>
+            <ellipse cx="258" cy="126" rx="2.5" ry="3.2" fill="#0F766E"/><circle cx="259" cy="125" r="1" fill="#FFF"/>
+          </g>
+        </svg>
+        <div class="wt-dialogue" id="wtDialogue">
+          <strong style="color:#F3D58D;">버디 파트너</strong> · "원신/웹툰풍 반실사 2D 일러스트 — 오늘 루모스 한 번이면 결속 게이지가 차올라."
+        </div>
+      </div>
+
+      <div class="wt-body">
+        <div class="wt-glass">
+          <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:800;">
+            <span style="color:#F3D58D;">✦ 캐릭터 오라 & 마법진 커스텀</span>
+            <span style="color:#A5B4FC;">LV.3 · 결속 68%</span>
+          </div>
+          <div class="wt-aura-row">
+            <button class="wt-aura-btn on" onclick="toggleWtFx('ring', this)">별자리 진</button>
+            <button class="wt-aura-btn on" onclick="toggleWtFx('stars', this)">성운 입자</button>
+            <button class="wt-aura-btn" onclick="showToast('웹툰풍 기숙사 로브 스킨 전환')">기숙사 로브</button>
+            <button class="wt-aura-btn" onclick="showToast('지팡이 발광 이펙트 업그레이드')">루모스 광채</button>
+          </div>
+          <div style="font-size:11.5px; color:#DDD6FE; background:rgba(12,14,34,0.65); padding:8px 10px; border-radius:10px; border-left:3px solid #A78BFA;">
+            주 3회 러닝 5km · 최소 루모스: 10분 걷기 (+15 G)
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+            <button class="wt-cast" onclick="wtCast('lumos')">✦ LUMOS (+15 G)</button>
+            <button class="wt-cast primary" onclick="wtCast('full')">⚡ 주문 완수 (+40 G)</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="wt-dock">
+        <button class="active">캐릭터</button>
+        <button onclick="showToast('웹툰/원신풍 퀘스트 카드 덱')">퀘스트</button>
+        <button onclick="showToast('2027 성좌 월드맵')">월드맵</button>
+        <button onclick="showToast('O.W.L. & 연말 전당')">전당</button>
+      </nav>
+    </section>
+
+
+    <!-- ===================================================================
+         VIEW 3: STARDEW VALLEY COZY PIXEL-ART RAISING SIM (LIVE CANVAS!)
+         =================================================================== -->
+    <section class="style-view" id="view-pixel">
+      <header class="px-hud">
+        <div>
+          <div style="font-size:13px; font-weight:900; color:#FFE08A;">HOGWARTS 30 · PIXEL</div>
+          <div style="font-size:10px; color:#D8B894;">LV.3 · DAY 12 · <span id="pxGold">120 G</span></div>
+        </div>
+        <button class="px-badge" id="pxCloakBtn" onclick="togglePxCloak()">망토 2/2</button>
+      </header>
+
+      <!-- REAL LIVE ANIMATED PIXEL-ART DORMITORY CANVAS -->
+      <div class="px-canvas-wrap">
+        <canvas id="pixelRoomCanvas" width="160" height="112" onclick="pxTapRoom()"></canvas>
+        <div class="px-dialog" id="pxDialog">▶ 도트 룸: 아래 가구 버튼을 누르면 방에 실시간 배치됩니다!</div>
+      </div>
+
+      <div class="px-body">
+        <div class="px-wood-panel">
+          <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:900; color:#FFE08A;">
+            <span>🏠 픽셀 가구 배치 (클릭 ON/OFF)</span>
+            <span style="color:#9BE5B4;">LIVE ANIMATED</span>
+          </div>
+
+          <div class="px-furniture-grid">
+            <button class="px-item-btn on" onclick="togglePxProp('candles', this)">🕯️ 촛불</button>
+            <button class="px-item-btn on" onclick="togglePxProp('owl', this)">🦉 부엉이</button>
+            <button class="px-item-btn on" onclick="togglePxProp('potion', this)">🧪 물약</button>
+            <button class="px-item-btn" onclick="togglePxProp('plant', this)">🪴 화분</button>
+            <button class="px-item-btn" onclick="togglePxProp('cat', this)">🐈 고양이</button>
+            <button class="px-item-btn" onclick="togglePxProp('trophy', this)">🏆 우승컵</button>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+            <button class="px-cast-btn" onclick="pxCast('lumos')">🕯️ LUMOS (+15 G)</button>
+            <button class="px-cast-btn green" onclick="pxCast('full')">⚡ 완수 (+40 G)</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="px-dock">
+        <button class="active">내 방</button>
+        <button onclick="showToast('도트 스타일 30일 퀘스트 덱')">퀘스트</button>
+        <button onclick="showToast('도트 스타일 2027 월드맵')">월드맵</button>
+        <button onclick="showToast('도트 스타일 O.W.L. & 연회')">연회</button>
+      </nav>
+    </section>
+
+
+    <!-- ===================================================================
+         VIEW 4: ART NOUVEAU GOLD-FOIL TAROT & GRIMOIRE (NO CHARACTERS!)
+         =================================================================== -->
+    <section class="style-view" id="view-tarot">
+      <header class="tr-hud">
+        <span class="tr-brand">HOGWARTS XXX · ARCANA</span>
+        <span style="font-size:10.5px; color:#D9B66B; font-weight:700;" id="trGold">✦ 120 G</span>
+      </header>
+
+      <div class="tr-stage">
+        <div style="font-size:10.5px; color:#9C9282; letter-spacing:0.06em;">카드를 탭하면 3D로 뒤집혀 오늘의 주문이 열립니다</div>
+
+        <!-- Interactive 3D Flippable Gold-Foil Tarot Card -->
+        <div class="tarot-scene" onclick="flipTarot()">
+          <div class="tarot-card" id="tarotCard">
+            <!-- Front: Art Nouveau Celestial Gold-Foil Artwork -->
+            <div class="tarot-face">
+              <div class="tarot-roman" id="trRoman">ARCANA I</div>
+              <svg id="trSvg" viewBox="0 0 200 220" width="184" height="202"></svg>
+              <div>
+                <div class="tarot-name" id="trName">THE LUMOS</div>
+                <div style="font-size:10px; color:#A89A7E; text-align:center; margin-top:3px;" id="trSub">주 3회 러닝 · 최소 10분 걷기</div>
+              </div>
+            </div>
+
+            <!-- Back: Spell Action & Progress -->
+            <div class="tarot-face tarot-back">
+              <div class="tarot-roman" id="trBackRoman">ARCANA I · ACTIVE</div>
+              <div class="tarot-name" id="trBackTitle">주 3회 러닝 5km 완주</div>
+              <div style="width:100%; height:1px; background:rgba(217,182,107,0.35);"></div>
+              <p style="font-size:11.5px; color:#DFD2B8; line-height:1.6;" id="trBackLumos">
+                루모스 최소 기준:<br>운동화 끈 묶고 10분 걷기만 해도 오늘 100% 성공
+              </p>
+              <div style="display:flex; flex-direction:column; gap:7px; width:100%; margin-top:6px;">
+                <button class="tr-btn gold" onclick="event.stopPropagation(); trCast('lumos')">✦ LUMOS 시전 (+15 G)</button>
+                <button class="tr-btn" onclick="event.stopPropagation(); trCast('full')">✧ 주문 완수 (+40 G)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tarot-nav">
+          <button class="tr-btn" onclick="shiftTarot(-1)">◀ 이전 아르카나</button>
+          <span style="font-size:11px; color:#D9B66B; font-family:Georgia,serif;" id="trCounter">I / IV</span>
+          <button class="tr-btn" onclick="shiftTarot(1)">다음 아르카나 ▶</button>
+        </div>
+      </div>
+
+      <nav class="tr-dock">
+        <button class="active">ARCANA</button>
+        <button onclick="showToast('타로 스타일: 30일 별자리 도장판')">STARS</button>
+        <button onclick="showToast('타로 스타일: 분기 O.W.L. 청문회')">O.W.L.</button>
+        <button onclick="showToast('타로 스타일: 연말 대연회')">BANQUET</button>
+      </nav>
+    </section>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let gold = 120;
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.innerText = msg; el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function syncGold() {
+      document.getElementById('wcGold').innerText = `${gold} G`;
+      document.getElementById('wtGold').innerText = `${gold} G`;
+      document.getElementById('pxGold').innerText = `${gold} G`;
+      document.getElementById('trGold').innerText = `✦ ${gold} G`;
+    }
+
+    function switchStyle(style) {
+      document.body.dataset.style = style;
+      document.querySelectorAll('.style-pill').forEach(b => b.classList.toggle('active', b.dataset.target === style));
+      document.querySelectorAll('.style-view').forEach(v => v.classList.toggle('active', v.id === `view-${style}`));
+    }
+
+    /* === STYLE 1: WATERCOLOR INTERACTIONS === */
+    let wcCloak = false;
+    function toggleWcProp(id, btn) {
+      const g = document.getElementById(`wcProp-${id}`);
+      const isOn = btn.classList.toggle('on');
+      g.setAttribute('opacity', isOn ? '1' : '0');
+      showToast(isOn ? `수채화 룸에 아이템을 배치했습니다.` : `아이템을 치웠습니다.`);
+    }
+    function toggleWcCloak() {
+      wcCloak = !wcCloak;
+      document.getElementById('wcCloakBtn').innerText = wcCloak ? '투명망토 휴식중' : '투명망토 2/2';
+      document.getElementById('wcStage').style.filter = wcCloak ? 'saturate(0.55) hue-rotate(18deg)' : 'none';
+      document.getElementById('wcSpeech').innerText = wcCloak ? '“투명망토 발동 — 이번 주는 죄책감 없이 온전히 쉬어가요.”' : '“다시 돌아온 걸 환영해. 루모스부터 천천히 켜볼까?”';
+    }
+    function wcSpeak(who) {
+      document.getElementById('wcSpeech').innerText = who === 'me'
+        ? '“내 마법사: 완벽하지 않아도 오늘 지팡이 불빛만 켜면 성공이야.”'
+        : '“버디 파트너: 버터맥주 들고 왔어! 지치면 투명망토 쓰고 쉬어.”';
+    }
+    function wcCast(type) {
+      gold += type === 'full' ? 40 : 15; syncGold();
+      showToast(type === 'full' ? '✨ 수채화 주문 완수! +40 G' : '🕯️ LUMOS 점화! +15 G');
+    }
+
+    /* === STYLE 2: WEBTOON / GENSHIN INTERACTIONS === */
+    function toggleWtFx(id, btn) {
+      const isOn = btn.classList.toggle('on');
+      const el = document.getElementById(id === 'ring' ? 'wtRing' : 'wtStars');
+      el.setAttribute('opacity', isOn ? (id === 'ring' ? '0.65' : '0.9') : '0');
+    }
+    function wtSpeak(who) {
+      document.getElementById('wtDialogue').innerHTML = who === 'me'
+        ? '<strong style="color:#F3D58D;">내 캐릭터</strong> · "오늘의 퀘스트 1개만 깨도 별자리 게이지가 빛나."'
+        : '<strong style="color:#6EE7B7;">버디 파트너</strong> · "야근했지? 무리하지 말고 투명망토 켜고 쉬어가."';
+    }
+    function wtCast(type) {
+      gold += type === 'full' ? 40 : 15; syncGold();
+      showToast(type === 'full' ? '⚡ 2D 스킬 시전 완료! +40 G' : '✦ LUMOS 시전! +15 G');
+    }
+
+    /* === STYLE 3: LIVE ANIMATED STARDEW PIXEL-ART CANVAS ENGINE === */
+    const pxProps = { candles: true, owl: true, potion: true, plant: false, cat: false, trophy: false };
+    let pxCloak = false;
+    let pxTick = 0;
+
+    function togglePxProp(k, btn) {
+      pxProps[k] = !pxProps[k];
+      btn.classList.toggle('on', pxProps[k]);
+      document.getElementById('pxDialog').innerText = pxProps[k]
+        ? `▶ [${btn.innerText}] 기숙사 도트 룸에 배치 완료!`
+        : `▶ [${btn.innerText}] 보관함으로 이동`;
+    }
+    function togglePxCloak() {
+      pxCloak = !pxCloak;
+      document.getElementById('pxCloakBtn').innerText = pxCloak ? '휴식 보호중' : '망토 2/2';
+      document.getElementById('pxDialog').innerText = pxCloak ? '▶ 투명망토 발동! 도트 방에 푸른 보호막이 켜졌어요!' : '▶ 휴식 종료! 오늘도 루모스 한 번 켜볼까요?';
+    }
+    function pxTapRoom() {
+      const lines = [
+        '▶ 버디: "버터맥주 한 잔 마시고 5분만 루모스 켜자!"',
+        '▶ 나: "도트 방이 점점 아늑해지고 있어!"',
+        '▶ 부엉이: "부엉~ 30일 스프린트 편지가 도착했어요!"'
+      ];
+      document.getElementById('pxDialog').innerText = lines[Math.floor(Math.random() * lines.length)];
+    }
+    function pxCast(type) {
+      gold += type === 'full' ? 40 : 15; syncGold();
+      showToast(type === 'full' ? '⚡ PIXEL CLEAR! +40 G' : '🕯️ PIXEL LUMOS! +15 G');
+    }
+
+    function drawPixelRoom() {
+      const c = document.getElementById('pixelRoomCanvas');
+      const g = c.getContext('2d');
+      pxTick++;
+      const f = Math.floor(pxTick / 16) % 2;
+      const f4 = Math.floor(pxTick / 10) % 4;
+      const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+
+      // Walls (Warm Stone Bricks)
+      R(0, 0, 160, 74, '#2C2233');
+      for (let y = 4; y < 70; y += 8) {
+        for (let x = (y % 16 === 4 ? 0 : 6); x < 160; x += 14) R(x, y, 11, 5, '#352A3E');
+      }
+      // Wooden Floorboards
+      R(0, 74, 160, 38, '#5E3A24');
+      for (let y = 78; y < 112; y += 7) R(0, y, 160, 1, '#442817');
+
+      // Gothic Arched Night Window (Center-Right)
+      R(90, 14, 30, 44, '#182442');
+      R(94, 10, 22, 6, '#182442');
+      R(88, 14, 2, 46, '#5A4D5E'); R(120, 14, 2, 46, '#5A4D5E'); R(88, 58, 34, 3, '#726375');
+      R(104, 10, 2, 48, '#5A4D5E'); R(90, 34, 30, 2, '#5A4D5E');
+      // Moon & Twinkling Pixel Stars
+      R(110, 18, 5, 5, '#FFF2B2'); R(112, 18, 4, 4, '#182442');
+      if (f === 0) { R(95, 22, 1, 1, '#FFF'); R(99, 28, 1, 1, '#CBE6FF'); }
+      else { R(96, 18, 1, 1, '#FFF'); R(114, 29, 1, 1, '#FFE28A'); }
+
+      // Bookshelf (Left)
+      R(10, 24, 32, 52, '#4A2B18');
+      R(12, 26, 28, 48, '#2C190E');
+      R(12, 40, 28, 2, '#6A3F24'); R(12, 56, 28, 2, '#6A3F24');
+      // Tiny Pixel Books
+      R(14, 31, 4, 9, '#A63434'); R(19, 32, 4, 8, '#2D6B4A'); R(24, 30, 5, 10, '#C9953B');
+      R(15, 46, 5, 10, '#36508A'); R(21, 48, 4, 8, '#8C3838');
+
+      // Stone Fireplace (Center-Left)
+      R(52, 34, 30, 40, '#504554');
+      R(50, 32, 34, 4, '#6B5E70');
+      R(58, 48, 18, 26, '#1A1116');
+      // Animated Fire
+      R(62, 62 - f, 10, 10 + f, '#E86A28');
+      R(64, 65 - (f4 % 2), 6, 7, '#F7B93E');
+      R(66, 68, 3, 4, '#FFF2B2');
+
+      // Cozy Desk (Right)
+      R(128, 56, 26, 20, '#6B4024');
+      R(126, 54, 30, 3, '#8C5733');
+      R(134, 62, 14, 5, '#4A2B18');
+
+      // Burgundy & Gold Pixel Rug
+      R(46, 82, 68, 20, '#7E2428');
+      R(50, 84, 60, 16, '#962E32');
+      R(48, 83, 64, 1, '#E0B252'); R(48, 100, 64, 1, '#E0B252');
+
+      // --- PLACEABLE PIXEL FURNITURE PROPS ---
+      if (pxProps.candles) {
+        const dy = f === 0 ? 0 : 1;
+        [28, 70, 134].forEach((cx, i) => {
+          const y = 10 + (i % 2) * 4 + (i === 1 ? -dy : dy);
+          R(cx, y, 2, 6, '#F7ECD3'); R(cx, y - 2, 2, 2, '#FFD866');
+        });
+      }
+      if (pxProps.owl) {
+        // Snowy Owl perched on Window Sill
+        R(98, 49, 7, 9, '#F4F1EA'); R(99, 47, 5, 3, '#F4F1EA');
+        R(100, 49, 1, 1, '#1A141A'); R(103, 49, 1, 1, '#1A141A'); R(101, 51, 2, 1, '#E09A38');
+      }
+      if (pxProps.potion) {
+        // Glowing Golden Felix Felicis on Bookshelf
+        R(32, 49, 5, 6, '#F7CE52'); R(33, 47, 3, 2, '#D8E8F8');
+        if (f === 0) R(34, 45, 1, 1, '#FFF7C2');
+      }
+      if (pxProps.plant) {
+        // Mandrake Potted Plant on Desk
+        R(138, 49, 6, 5, '#A85838');
+        R(137, 45, 3, 4, '#4BA862'); R(141, 44, 3, 5, '#68C97E');
+      }
+      if (pxProps.trophy) {
+        // Triwizard Trophy on Fireplace Mantel
+        R(64, 24, 6, 5, '#F5CB5C'); R(66, 29, 2, 3, '#C79224'); R(64, 31, 6, 1, '#C79224');
+        if (f === 0) R(66, 22, 2, 1, '#FFF');
+      }
+      if (pxProps.cat) {
+        // Sleeping Ginger Pixel Cat on Rug Edge
+        R(104, 91, 9, 5, '#D97B38'); R(103, 89, 4, 4, '#D97B38');
+        R(103, 88, 1, 1, '#D97B38'); R(106, 88, 1, 1, '#D97B38');
+        R(113, 92 - f, 3, 2, '#D97B38');
+      }
+
+      // --- PIXEL WIZARD CHARACTER (LEFT ON RUG) ---
+      const wx = 58, wy = 65 + (f === 1 ? 1 : 0);
+      R(wx + 2, 92, 10, 3, 'rgba(0,0,0,0.4)'); // shadow
+      R(wx + 2, wy + 13, 10, 12, '#1D1D2E'); // robe
+      R(wx + 4, wy + 13, 6, 3, '#A62B2B'); R(wx + 6, wy + 16, 2, 4, '#E8B84B'); // gryffindor scarf
+      R(wx + 3, wy + 5, 8, 8, '#F6D3B8'); // face
+      R(wx + 2, wy + 2, 10, 5, '#4A2E1E'); R(wx + 2, wy + 5, 2, 3, '#4A2E1E'); // hair
+      R(wx + 5, wy + 8, 1, 2, '#1A141A'); R(wx + 8, wy + 8, 1, 2, '#1A141A'); // eyes
+      R(wx + 3, wy + 25, 3, 3, '#3D2618'); R(wx + 8, wy + 25, 3, 3, '#3D2618'); // boots
+      // Pixel Wand + Lumos Spark
+      R(wx + 12, wy + 16, 4, 1, '#8C5A32'); R(wx + 15, wy + 14, 2, 2, '#FFF2A6');
+      if (f === 0) { R(wx + 16, wy + 12, 1, 1, '#FFD452'); R(wx + 18, wy + 14, 1, 1, '#FFD452'); }
+
+      // --- PIXEL BUDDY CHARACTER (RIGHT ON RUG) ---
+      const bx = 84, by = 65 + (f === 0 ? 1 : 0);
+      R(bx + 2, 92, 10, 3, 'rgba(0,0,0,0.4)');
+      R(bx + 2, by + 13, 10, 12, '#183C2B'); // slytherin robe
+      R(bx + 4, by + 13, 6, 3, '#2E7D56'); R(bx + 6, by + 16, 2, 3, '#C4D6CE');
+      R(bx + 3, by + 5, 8, 8, '#FCE1D2');
+      R(bx + 2, by + 2, 10, 6, '#EAE3D2'); R(bx + 10, by + 6, 2, 5, '#EAE3D2'); R(bx + 2, by + 6, 2, 5, '#EAE3D2'); // platinum bob
+      R(bx + 5, by + 8, 1, 2, '#1A141A'); R(bx + 8, by + 8, 1, 2, '#1A141A');
+      R(bx + 3, by + 25, 3, 3, '#2A1D18'); R(bx + 8, by + 25, 3, 3, '#2A1D18');
+      // Butterbeer pixel mug
+      R(bx - 1, by + 16, 3, 4, '#E09234'); R(bx - 1, by + 15, 3, 1, '#FFF8E7');
+
+      // Cloak Pixel Shield Overlay
+      if (pxCloak) {
+        g.strokeStyle = '#7CE8FF';
+        g.lineWidth = 1;
+        g.strokeRect(52, 60, 52, 36);
+        g.fillStyle = 'rgba(124, 232, 255, 0.14)';
+        g.fillRect(52, 60, 52, 36);
+      }
+
+      requestAnimationFrame(drawPixelRoom);
+    }
+
+    /* === STYLE 4: ART NOUVEAU GOLD-FOIL TAROT DECK === */
+    const TAROT_CARDS = [
+      {
+        roman: 'ARCANA I', name: 'THE LUMOS', sub: '주 3회 러닝 · 최소 10분 걷기',
+        title: '주 3회 러닝 5km 완주',
+        lumos: '루모스 최소 기준: 운동화 끈 묶고 10분 걷기만 해도 오늘 100% 성공 인정',
+        svg: `
+          <circle cx="100" cy="110" r="68" fill="none" stroke="#D9B66B" stroke-width="1.2"/>
+          <circle cx="100" cy="110" r="56" fill="none" stroke="#D9B66B" stroke-width="0.7" stroke-dasharray="3 4"/>
+          <path d="M100,26 L100,194 M36,110 L164,110 M54,64 L146,156 M146,64 L54,156" stroke="#D9B66B" stroke-width="0.8" opacity="0.55"/>
+          <polygon points="100,48 112,96 156,110 112,124 100,172 88,124 44,110 88,96" fill="rgba(226,191,115,0.22)" stroke="#F3DC9B" stroke-width="1.4"/>
+          <circle cx="100" cy="110" r="14" fill="#F5DF9D"/>
+          <circle cx="100" cy="110" r="6" fill="#FFFDF4"/>
+        `
+      },
+      {
+        roman: 'ARCANA II', name: 'THE CLOAK', sub: '월 2회 공식 휴식권 · 투명망토',
+        title: '투명망토 방어막 (잔여 2/2)',
+        lumos: '현실의 보가트가 몰아칠 때 감점과 죄책감 없이 온전히 쉬고 돌아오는 권리',
+        svg: `
+          <path d="M100,32 L162,174 L38,174 Z" fill="rgba(154,212,232,0.12)" stroke="#D9B66B" stroke-width="1.5"/>
+          <circle cx="100" cy="128" r="36" fill="none" stroke="#9AD4E8" stroke-width="1.3"/>
+          <line x1="100" y1="32" x2="100" y2="174" stroke="#E8C97E" stroke-width="1.3"/>
+          <circle cx="100" cy="128" r="7" fill="#9AD4E8"/>
+        `
+      },
+      {
+        roman: 'ARCANA III', name: 'THE O.W.L.', sub: '분기 오프라인 회고 · 난이도 리셋',
+        title: 'Q1 익스펙토 패트로눔 청문회',
+        lumos: '반성이 아닌 셀프 돌봄 — 지난 3개월의 보가트를 나누고 다음 분기 난이도를 리셋합니다',
+        svg: `
+          <path d="M40,110 Q100,44 160,110 Q100,176 40,110 Z" fill="rgba(217,182,107,0.12)" stroke="#D9B66B" stroke-width="1.4"/>
+          <circle cx="100" cy="110" r="28" fill="none" stroke="#F3DC9B" stroke-width="1.2"/>
+          <path d="M90,94 A18,18 0 1,0 90,126 A14,14 0 1,1 90,94 Z" fill="#F3DC9B"/>
+          <circle cx="114" cy="110" r="3" fill="#FFF"/>
+        `
+      },
+      {
+        roman: 'ARCANA IV', name: 'THE CHALICE', sub: '12월 연말 트리위저드 대연회',
+        title: '2027 완주 우승컵 & 2028 씨앗',
+        lumos: '100%가 아니어도 중도 포기 없이 연말 자리까지 완주한 마법사에게 주어지는 성배',
+        svg: `
+          <path d="M62,56 L138,56 Q134,116 100,126 Q66,116 62,56 Z" fill="rgba(217,182,107,0.18)" stroke="#F3DC9B" stroke-width="1.5"/>
+          <line x1="100" y1="126" x2="100" y2="172" stroke="#D9B66B" stroke-width="3"/>
+          <path d="M72,174 L128,174" stroke="#F3DC9B" stroke-width="2.5"/>
+          <circle cx="100" cy="36" r="5" fill="#F5DF9D"/>
+          <path d="M48,74 Q54,96 70,104 M152,74 Q146,96 130,104" fill="none" stroke="#D9B66B" stroke-width="1.2"/>
+        `
+      }
+    ];
+    let trIdx = 0;
+
+    function renderTarot() {
+      const c = TAROT_CARDS[trIdx];
+      document.getElementById('tarotCard').classList.remove('flipped');
+      document.getElementById('trRoman').innerText = c.roman;
+      document.getElementById('trSvg').innerHTML = c.svg;
+      document.getElementById('trName').innerText = c.name;
+      document.getElementById('trSub').innerText = c.sub;
+      document.getElementById('trBackRoman').innerText = `${c.roman} · SPELL`;
+      document.getElementById('trBackTitle').innerText = c.title;
+      document.getElementById('trBackLumos').innerText = c.lumos;
+      document.getElementById('trCounter').innerText = `${['I','II','III','IV'][trIdx]} / IV`;
+    }
+
+    function flipTarot() {
+      document.getElementById('tarotCard').classList.toggle('flipped');
+    }
+    function shiftTarot(d) {
+      trIdx = (trIdx + d + TAROT_CARDS.length) % TAROT_CARDS.length;
+      renderTarot();
+    }
+    function trCast(type) {
+      gold += type === 'full' ? 40 : 15; syncGold();
+      showToast(type === 'full' ? '✧ ARCANA CLEAR! +40 G' : '✦ LUMOS 시전! +15 G');
+    }
+
+    window.onload = () => {
+      renderTarot();
+      drawPixelRoom();
+    };
+  </script>
+</body>
+</html>

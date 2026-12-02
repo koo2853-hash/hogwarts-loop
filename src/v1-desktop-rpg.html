@@ -1,0 +1,2882 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>호그와트 30 (Hogwarts Loop 2027) — Magic RPG Edition</title>
+  <style>
+    :root {
+      --bg-void: #0B0914;
+      --bg-panel: rgba(21, 18, 33, 0.92);
+      --bg-panel-solid: #161324;
+      --bg-panel-soft: rgba(31, 26, 48, 0.85);
+      --bg-input: rgba(12, 10, 20, 0.85);
+
+      --gold-bright: #F6D365;
+      --gold-main: #D4AF37;
+      --gold-dim: #7C6324;
+      --gold-border: rgba(212, 175, 55, 0.34);
+      --gold-glow: 0 0 18px rgba(246, 211, 101, 0.25);
+
+      --text-main: #F3ECDC;
+      --text-soft: #C7BEA9;
+      --text-muted: #8E859E;
+
+      --house-accent: #C82829;
+      --house-accent-2: #740001;
+      --house-glow: rgba(200, 40, 41, 0.42);
+      --house-soft: rgba(116, 0, 1, 0.28);
+
+      --lumos-glow: #FFCF56;
+      --cloak-cyan: #7CE8FF;
+      --emerald-clear: #4ADE80;
+      --danger-red: #F87171;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    body[data-house="gryffindor"] {
+      --house-accent: #D63434;
+      --house-accent-2: #740001;
+      --house-glow: rgba(214, 52, 52, 0.45);
+      --house-soft: rgba(116, 0, 1, 0.3);
+    }
+    body[data-house="ravenclaw"] {
+      --house-accent: #4E7CFF;
+      --house-accent-2: #162B66;
+      --house-glow: rgba(78, 124, 255, 0.45);
+      --house-soft: rgba(22, 43, 102, 0.34);
+    }
+    body[data-house="hufflepuff"] {
+      --house-accent: #F0B429;
+      --house-accent-2: #8C6108;
+      --house-glow: rgba(240, 180, 41, 0.45);
+      --house-soft: rgba(140, 97, 8, 0.3);
+    }
+    body[data-house="slytherin"] {
+      --house-accent: #2EBE6E;
+      --house-accent-2: #144A2B;
+      --house-glow: rgba(46, 190, 110, 0.45);
+      --house-soft: rgba(20, 74, 43, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(92, 58, 165, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 25%, var(--house-soft), transparent 48%),
+        radial-gradient(circle at 50% 90%, rgba(212, 175, 55, 0.1), transparent 50%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 18px 14px 72px;
+      display: flex;
+      justify-content: center;
+      line-height: 1.5;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated Ambient Magic Particles Canvas */
+    #magicCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1020px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* RPG Hero HUD Header */
+    .hero-hud {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 2px solid var(--gold-main);
+      box-shadow:
+        0 14px 40px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 1px rgba(246, 211, 101, 0.25),
+        0 0 28px var(--house-glow);
+      background: var(--bg-panel-solid);
+      transition: box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .hero-hud.cloak-active {
+      border-color: var(--cloak-cyan);
+      box-shadow:
+        0 14px 40px rgba(0, 0, 0, 0.65),
+        0 0 32px rgba(124, 232, 255, 0.38);
+    }
+
+    .hero-banner-bg {
+      position: relative;
+      min-height: 225px;
+      background-image:
+        linear-gradient(180deg, rgba(11, 9, 20, 0.38) 0%, rgba(14, 11, 24, 0.72) 58%, rgba(16, 13, 28, 0.98) 100%),
+        url('./assets/castle-banner.jpg');
+      background-size: cover;
+      background-position: center 35%;
+      padding: 18px 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    /* Top utility ribbon */
+    .hud-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .game-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .game-logo-crest {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--house-accent), var(--house-accent-2));
+      border: 1.5px solid var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 0 14px var(--house-glow);
+    }
+
+    .game-logo-text h1 {
+      font-family: Georgia, "Times New Roman", "Apple SD Gothic Neo", serif;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      background: linear-gradient(180deg, #FFF5CC 0%, #E6BD4F 65%, #B8871D 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .game-logo-text p {
+      font-size: 11.5px;
+      color: var(--text-soft);
+      letter-spacing: 0.02em;
+    }
+
+    .hud-quick-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .rpg-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(15, 12, 26, 0.78);
+      border: 1px solid var(--gold-border);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s;
+    }
+
+    .rpg-pill-btn:hover {
+      border-color: var(--gold-bright);
+      background: rgba(35, 29, 54, 0.92);
+      transform: translateY(-1px);
+    }
+
+    .rpg-select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 12, 26, 0.85);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-bright);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Character Profile + Stats Row */
+    .character-stage {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .avatar-medallion {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+    }
+
+    .avatar-ring {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      padding: 3px;
+      background: conic-gradient(from 0deg, var(--gold-bright), var(--house-accent), var(--gold-main), var(--gold-bright));
+      box-shadow: 0 0 24px var(--house-glow), 0 0 12px rgba(246, 211, 101, 0.35);
+      animation: subtlePulse 3.6s ease-in-out infinite;
+    }
+
+    @keyframes subtlePulse {
+      0%, 100% { box-shadow: 0 0 18px var(--house-glow), 0 0 10px rgba(246, 211, 101, 0.25); }
+      50% { box-shadow: 0 0 30px var(--house-glow), 0 0 18px rgba(246, 211, 101, 0.5); }
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #161324;
+      display: block;
+    }
+
+    .level-gem {
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #2A2142, #120E1F);
+      border: 1.5px solid var(--gold-bright);
+      color: var(--gold-bright);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
+    }
+
+    .char-identity {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .char-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wizard-name-input {
+      background: rgba(10, 8, 18, 0.55);
+      border: 1px solid rgba(246, 211, 101, 0.32);
+      border-radius: 8px;
+      padding: 4px 10px;
+      color: #FFF8E7;
+      font-size: 16px;
+      font-weight: 800;
+      width: 155px;
+    }
+
+    .wizard-name-input:focus {
+      outline: none;
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 12px rgba(246, 211, 101, 0.3);
+    }
+
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--house-soft), rgba(212, 175, 55, 0.22));
+      border: 1px solid var(--gold-main);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .title-badge.cloak {
+      background: rgba(124, 232, 255, 0.16);
+      border-color: var(--cloak-cyan);
+      color: var(--cloak-cyan);
+    }
+
+    /* RPG Gauges */
+    .rpg-bars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .gauge-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .gauge-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .gauge-track {
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(8, 6, 15, 0.85);
+      border: 1px solid rgba(246, 211, 101, 0.3);
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7);
+    }
+
+    .gauge-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .gauge-fill.xp {
+      background: linear-gradient(90deg, #9B5DE5, #D4AF37, #FFF099);
+      box-shadow: 0 0 10px rgba(246, 211, 101, 0.6);
+    }
+
+    .gauge-fill.quest {
+      background: linear-gradient(90deg, var(--house-accent-2), var(--house-accent), #F6D365);
+      box-shadow: 0 0 10px var(--house-glow);
+    }
+
+    .house-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .house-crest-btn {
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(14, 11, 24, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-soft);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .house-crest-btn:hover {
+      border-color: var(--gold-bright);
+      color: #FFF;
+    }
+
+    .house-crest-btn.active[data-house="gryffindor"] { background: linear-gradient(135deg, #9E1B1B, #5B0001); border-color: #F6D365; color: #FFF; box-shadow: 0 0 12px rgba(214, 52, 52, 0.55); }
+    .house-crest-btn.active[data-house="ravenclaw"] { background: linear-gradient(135deg, #2753C9, #0D1C4A); border-color: #9BC0FF; color: #FFF; box-shadow: 0 0 12px rgba(78, 124, 255, 0.55); }
+    .house-crest-btn.active[data-house="hufflepuff"] { background: linear-gradient(135deg, #E2A91F, #7D5506); border-color: #FFF0A6; color: #1C1404; box-shadow: 0 0 12px rgba(240, 180, 41, 0.55); }
+    .house-crest-btn.active[data-house="slytherin"] { background: linear-gradient(135deg, #228B4E, #0F3820); border-color: #8CF5B6; color: #FFF; box-shadow: 0 0 12px rgba(46, 190, 110, 0.55); }
+
+    /* Bottom Buff Bar inside Hero HUD */
+    .hud-buff-strip {
+      background: rgba(12, 10, 21, 0.94);
+      border-top: 1px solid var(--gold-border);
+      padding: 12px 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      align-items: center;
+    }
+
+    .buff-slot {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .buff-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .buff-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .buff-sub {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .cloak-orbs {
+      display: inline-flex;
+      gap: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .orb {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cloak-cyan);
+      box-shadow: 0 0 8px var(--cloak-cyan);
+    }
+
+    .orb.used {
+      background: #2C283B;
+      box-shadow: none;
+      border: 1px solid #4A4461;
+    }
+
+    .mini-action-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .mini-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mini-btn:hover {
+      background: rgba(212, 175, 55, 0.18);
+      border-color: var(--gold-bright);
+    }
+
+    .mini-btn.cloak-on {
+      background: rgba(124, 232, 255, 0.2);
+      border-color: var(--cloak-cyan);
+      color: var(--cloak-cyan);
+    }
+
+    /* RPG Navigation Dock */
+    .nav-dock {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      background: rgba(16, 13, 28, 0.9);
+      padding: 7px;
+      border-radius: 15px;
+      border: 1.5px solid var(--gold-border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .nav-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 11px 6px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.22) 0%, var(--house-soft) 100%);
+      border-color: var(--gold-main);
+      color: var(--gold-bright);
+      box-shadow: inset 0 0 14px rgba(246, 211, 101, 0.12), 0 0 12px var(--house-glow);
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+      animation: fadeInPanel 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    @keyframes fadeInPanel {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* RPG Panel Card */
+    .rpg-panel {
+      background: var(--bg-panel);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      border: 1.5px solid var(--gold-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      backdrop-filter: blur(10px);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+    }
+
+    .panel-title {
+      font-family: Georgia, "Apple SD Gothic Neo", serif;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rpg-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-bright);
+    }
+
+    .rpg-badge.clear {
+      background: rgba(74, 222, 128, 0.14);
+      border-color: rgba(74, 222, 128, 0.45);
+      color: var(--emerald-clear);
+    }
+
+    .rpg-badge.warn {
+      background: rgba(248, 113, 113, 0.15);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: var(--danger-red);
+    }
+
+    /* Month Selector Strip */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .month-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .month-pill {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(11, 9, 20, 0.7);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .month-pill:hover {
+      border-color: var(--gold-main);
+      color: var(--text-main);
+    }
+
+    .month-pill.active {
+      background: linear-gradient(135deg, var(--house-accent), var(--house-accent-2));
+      color: #FFF;
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 10px var(--house-glow);
+    }
+
+    .month-pill.owl-month {
+      border-style: dashed;
+      border-color: rgba(246, 211, 101, 0.5);
+    }
+
+    /* RPG Quest Scroll Cards */
+    .quest-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .quest-card {
+      background: linear-gradient(145deg, rgba(30, 25, 48, 0.92), rgba(18, 15, 31, 0.96));
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-left: 4px solid var(--house-accent);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quest-card:hover {
+      border-color: rgba(246, 211, 101, 0.55);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+    }
+
+    .quest-card.cleared {
+      border-color: rgba(74, 222, 128, 0.5);
+      border-left-color: var(--emerald-clear);
+      background: linear-gradient(145deg, rgba(20, 42, 34, 0.85), rgba(15, 22, 26, 0.95));
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.14);
+    }
+
+    .quest-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .quest-info {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+      min-width: 230px;
+    }
+
+    .quest-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .element-chip {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(246, 211, 101, 0.14);
+      border: 1px solid rgba(246, 211, 101, 0.35);
+      color: var(--gold-bright);
+    }
+
+    .quest-name {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #FFF9EB;
+    }
+
+    .quest-lumos {
+      font-size: 12px;
+      color: #E7CF8B;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Spell Cast Buttons */
+    .spell-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .btn-cast-lumos {
+      background: linear-gradient(135deg, rgba(255, 207, 86, 0.2), rgba(212, 175, 55, 0.08));
+      border: 1.5px solid var(--lumos-glow);
+      color: #FFE494;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s;
+      box-shadow: 0 0 12px rgba(255, 207, 86, 0.15);
+    }
+
+    .btn-cast-lumos:hover {
+      background: rgba(255, 207, 86, 0.3);
+      box-shadow: 0 0 18px rgba(255, 207, 86, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-cast-lumos.active {
+      background: linear-gradient(135deg, #F6D365, #C79214);
+      color: #1A1204;
+    }
+
+    .btn-cast-clear {
+      background: linear-gradient(135deg, var(--house-accent), var(--house-accent-2));
+      border: 1.5px solid var(--gold-bright);
+      color: #FFF;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s;
+      box-shadow: 0 0 14px var(--house-glow);
+    }
+
+    .btn-cast-clear:hover {
+      filter: brightness(1.14);
+      transform: translateY(-1px);
+    }
+
+    .btn-cast-clear.active {
+      background: linear-gradient(135deg, #22C55E, #15803D);
+      border-color: #BBF7D0;
+      box-shadow: 0 0 16px rgba(74, 222, 128, 0.45);
+    }
+
+    .btn-trash {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-muted);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-trash:hover { color: var(--danger-red); border-color: var(--danger-red); }
+
+    /* Quest Progress Bar & Rune Stones */
+    .quest-meter-bar {
+      height: 7px;
+      background: rgba(8, 6, 15, 0.8);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .quest-meter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--house-accent), var(--gold-bright));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .quest-card.cleared .quest-meter-fill {
+      background: linear-gradient(90deg, #22C55E, #A7F3D0);
+    }
+
+    .quest-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(10, 8, 18, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 9px;
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    .step-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--gold-border);
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-bright);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .step-btn:hover { background: rgba(212, 175, 55, 0.3); }
+
+    .rune-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .rune-stone {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(10, 8, 18, 0.75);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .rune-stone[data-state="lumos"] {
+      background: rgba(255, 207, 86, 0.18);
+      border-color: var(--lumos-glow);
+      color: #FFE494;
+      box-shadow: 0 0 10px rgba(255, 207, 86, 0.3);
+    }
+
+    .rune-stone[data-state="full"] {
+      background: rgba(74, 222, 128, 0.2);
+      border-color: var(--emerald-clear);
+      color: #BBF7D0;
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
+    }
+
+    .boggart-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(212, 175, 55, 0.18);
+    }
+
+    .boggart-strip input {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(10, 8, 18, 0.6);
+      color: var(--text-main);
+      font-size: 12px;
+    }
+
+    /* Form Controls */
+    .add-quest-grid {
+      display: grid;
+      grid-template-columns: 128px 1.6fr 1.4fr 76px auto;
+      gap: 8px;
+      align-items: center;
+      background: rgba(10, 8, 18, 0.55);
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--gold-border);
+    }
+
+    .rpg-input, textarea.rpg-input, select.rpg-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 13px;
+    }
+
+    .rpg-input:focus {
+      outline: none;
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 10px rgba(246, 211, 101, 0.25);
+    }
+
+    textarea.rpg-input { min-height: 86px; resize: vertical; line-height: 1.55; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #F6D365, #C79214);
+      color: #1B1203;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 0 14px rgba(246, 211, 101, 0.3);
+    }
+
+    .btn-gold:hover { filter: brightness(1.08); }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid var(--gold-border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover { border-color: var(--gold-bright); background: rgba(212, 175, 55, 0.14); }
+
+    /* Buddy Box */
+    .buddy-party-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: rgba(12, 10, 22, 0.68);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+    }
+
+    .buddy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .buddy-card {
+      background: rgba(16, 13, 28, 0.78);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .check-orb-btn {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-soft);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .check-orb-btn.done {
+      background: rgba(74, 222, 128, 0.2);
+      border-color: var(--emerald-clear);
+      color: #BBF7D0;
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.28);
+    }
+
+    /* 2027 RPG World Map (Overview) */
+    .world-map {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      position: relative;
+      padding: 10px 4px;
+    }
+
+    .stage-node {
+      background: linear-gradient(160deg, rgba(32, 26, 52, 0.92), rgba(15, 12, 26, 0.96));
+      border: 1.5px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .stage-node:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold-bright);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+    }
+
+    .stage-node.boss {
+      border-color: var(--gold-bright);
+      background: linear-gradient(160deg, rgba(64, 43, 18, 0.72), rgba(18, 13, 28, 0.96));
+      box-shadow: 0 0 22px rgba(246, 211, 101, 0.16);
+    }
+
+    .stage-tag {
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+    }
+
+    .stage-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #FFF;
+    }
+
+    .stage-pct {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      line-height: 1.1;
+    }
+
+    /* Callouts, Tables, Fields */
+    .lore-callout {
+      background: linear-gradient(90deg, var(--house-soft), rgba(212, 175, 55, 0.08));
+      border: 1px solid var(--gold-border);
+      border-left: 4px solid var(--gold-bright);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .lore-callout strong { color: var(--gold-bright); }
+
+    .rpg-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .rpg-table th, .rpg-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+      vertical-align: top;
+    }
+
+    .rpg-table th {
+      background: rgba(11, 9, 20, 0.65);
+      color: var(--gold-bright);
+      font-weight: 800;
+    }
+
+    .rpg-table code {
+      background: rgba(246, 211, 101, 0.12);
+      color: #FFE494;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .master-goal-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(12, 10, 22, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+
+    .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .sub-tab {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-border);
+      background: rgba(10, 8, 18, 0.7);
+      color: var(--text-soft);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sub-tab.active {
+      background: linear-gradient(135deg, var(--house-accent), var(--house-accent-2));
+      border-color: var(--gold-bright);
+      color: #FFF;
+    }
+
+    .kpt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 12.5px; font-weight: 800; color: var(--gold-bright); }
+    .field-hint { font-size: 11px; color: var(--text-muted); }
+
+    .award-grid, .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 12px;
+    }
+
+    .trophy-card {
+      background: linear-gradient(160deg, rgba(56, 42, 18, 0.55), rgba(18, 15, 30, 0.95));
+      border: 1px solid rgba(246, 211, 101, 0.45);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rule-card {
+      background: rgba(14, 11, 26, 0.78);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rule-card h3 { font-size: 14px; font-weight: 800; color: var(--gold-bright); }
+    .rule-card p { font-size: 12.5px; color: var(--text-soft); }
+
+    /* Floating XP Popups */
+    .xp-float {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 15px;
+      color: #FFE484;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 14px rgba(246, 211, 101, 0.9);
+      z-index: 2000;
+      animation: floatUpXp 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes floatUpXp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+      35% { opacity: 1; transform: translate(-50%, -26px) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -64px) scale(0.95); }
+    }
+
+    .sparkle-dot {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1999;
+      animation: burstSparkle 0.75s ease-out forwards;
+    }
+
+    @keyframes burstSparkle {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.1); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: linear-gradient(135deg, #241D3A, #120E1E);
+      border: 1.5px solid var(--gold-bright);
+      color: #FFF4D2;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 2100;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .footer-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .footer-tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+    @media (max-width: 820px) {
+      .character-stage { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+      .char-name-row { justify-content: center; }
+      .house-switcher { grid-template-columns: repeat(4, 1fr); width: 100%; }
+      .world-map { grid-template-columns: repeat(2, 1fr); }
+      .nav-dock { grid-template-columns: repeat(2, 1fr); }
+      .add-quest-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .house-switcher { grid-template-columns: repeat(2, 1fr); }
+      .world-map { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-house="gryffindor">
+  <canvas id="magicCanvas"></canvas>
+
+  <div class="container">
+    <!-- RPG HERO CHARACTER HUD -->
+    <header class="hero-hud" id="heroHud">
+      <div class="hero-banner-bg">
+        <!-- Top Game Ribbon -->
+        <div class="hud-top-bar">
+          <div class="game-logo">
+            <div class="game-logo-crest" id="logoCrest">🦁</div>
+            <div class="game-logo-text">
+              <h1>HOGWARTS 30 · LOOP 2027</h1>
+              <p>30일 스프린트 던전 ➔ 분기 O.W.L. 청문회 ➔ 연말 트리위저드 대연회</p>
+            </div>
+          </div>
+
+          <div class="hud-quick-controls">
+            <select id="mbtiSelect" class="rpg-select" onchange="selectMbti(this.value)" title="MBTI 배정 모자">
+              <option value="">🎩 배정 모자 (MBTI)</option>
+              <optgroup label="🦁 그리핀도르 (용기·행동)">
+                <option value="ESTP">ESTP</option>
+                <option value="ESFP">ESFP</option>
+                <option value="ENFP">ENFP</option>
+                <option value="ENFJ">ENFJ</option>
+              </optgroup>
+              <optgroup label="🦅 래번클로 (지혜·분석)">
+                <option value="INTP">INTP</option>
+                <option value="INTJ">INTJ</option>
+                <option value="ENTP">ENTP</option>
+                <option value="INFJ">INFJ</option>
+              </optgroup>
+              <optgroup label="🦡 후플푸프 (성실·루틴)">
+                <option value="ISFJ">ISFJ</option>
+                <option value="ESFJ">ESFJ</option>
+                <option value="ISTJ">ISTJ</option>
+                <option value="INFP">INFP</option>
+              </optgroup>
+              <optgroup label="🐍 슬리데린 (야망·전략)">
+                <option value="ENTJ">ENTJ</option>
+                <option value="ESTJ">ESTJ</option>
+                <option value="ISTP">ISTP</option>
+                <option value="ISFP">ISFP</option>
+              </optgroup>
+            </select>
+            <button class="rpg-pill-btn" id="sfxBtn" onclick="toggleSfx()">🔊 효과음 ON</button>
+            <a class="rpg-pill-btn" href="./v2-mobile-rpg.html">📱 v2 모바일 앱</a>
+            <a class="rpg-pill-btn" href="https://docs.google.com/spreadsheets/d/1tm0ZbtsoDLSyLrlxj4b1NbPpbuXv2RT3kSpGP8KJpLA/edit" target="_blank" rel="noopener noreferrer">
+              📊 마스터 시트
+            </a>
+          </div>
+        </div>
+
+        <!-- Character Portrait + Live XP / Quest Bars + House Emblem Switcher -->
+        <div class="character-stage">
+          <div class="avatar-medallion">
+            <div class="avatar-ring">
+              <img src="./assets/wizard-avatar.png" alt="마법사 아바타" class="avatar-img">
+            </div>
+            <div class="level-gem" id="levelGem">LV.1</div>
+          </div>
+
+          <div class="char-identity">
+            <div class="char-name-row">
+              <input type="text" id="wizardName" class="wizard-name-input" placeholder="마법사 이름 입력" oninput="updateWizardName(this.value)">
+              <span class="title-badge" id="houseRankChip">🏅 수련 준비 중</span>
+            </div>
+
+            <div style="font-size:12px; color:var(--text-soft);" id="houseBannerSub">
+              🦁 그리핀도르 · 용기·행동·도전 · 추천 이종 버디: 🦡 후플푸프
+            </div>
+
+            <div class="rpg-bars">
+              <div class="gauge-box">
+                <div class="gauge-label">
+                  <span id="xpTitleLabel">⚡ 마법사 XP (수습 마법사)</span>
+                  <span id="xpNumericLabel">0 / 100 XP</span>
+                </div>
+                <div class="gauge-track">
+                  <div class="gauge-fill xp" id="xpFill" style="width:0%"></div>
+                </div>
+              </div>
+
+              <div class="gauge-box">
+                <div class="gauge-label">
+                  <span id="monthGaugeLabel">🕯️ 1월 퀘스트 게이지 (Q1)</span>
+                  <span id="monthGaugeVal">0% CLEAR</span>
+                </div>
+                <div class="gauge-track">
+                  <div class="gauge-fill quest" id="monthGaugeFill" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="house-switcher">
+            <button class="house-crest-btn active" data-house="gryffindor" onclick="selectHouse('gryffindor')">🦁 그리핀도르</button>
+            <button class="house-crest-btn" data-house="ravenclaw" onclick="selectHouse('ravenclaw')">🦅 래번클로</button>
+            <button class="house-crest-btn" data-house="hufflepuff" onclick="selectHouse('hufflepuff')">🦡 후플푸프</button>
+            <button class="house-crest-btn" data-house="slytherin" onclick="selectHouse('slytherin')">🐍 슬리데린</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Status & Active Buff Strip -->
+      <div class="hud-buff-strip">
+        <div class="buff-slot">
+          <span class="buff-label">📈 나의 지난달과 비교</span>
+          <span class="buff-val" id="prevMonthCompare">첫 달 기준선 설정 중</span>
+          <span class="buff-sub">타인 경쟁 금지 · 어제의 나보다 1% 회복</span>
+        </div>
+
+        <div class="buff-slot">
+          <span class="buff-label">🏆 기숙사 컵 누적 점수</span>
+          <span class="buff-val" id="housePointsVal">0 PTS · 연간 평균 0%</span>
+          <span class="buff-sub" id="annualRateSub">실천 +10 · 루모스 +10 · 버디 +30</span>
+        </div>
+
+        <div class="buff-slot">
+          <span class="buff-label">🧥 투명망토 방어막 (월 2회 공식 쉼)</span>
+          <span class="buff-val">
+            <span id="cloakCount">잔여 2 / 2회</span>
+            <span class="cloak-orbs" id="cloakOrbs">
+              <span class="orb"></span><span class="orb"></span>
+            </span>
+          </span>
+          <div class="mini-action-row">
+            <button class="mini-btn" id="cloakUseBtn" onclick="useCloakOnce(event)">🧥 망토 발동</button>
+            <button class="mini-btn" onclick="resetMonthCloak()">취소</button>
+            <button class="mini-btn" onclick="copyCloakMessage()">📋 선언 복사</button>
+          </div>
+        </div>
+
+        <div class="buff-slot">
+          <span class="buff-label">🦉 다음 분기 던전 / 이벤트</span>
+          <span class="buff-val" id="nextMilestoneVal">Q1 O.W.L. 점검 (3월 말)</span>
+          <span class="buff-sub">익스펙토 패트로눔 청문회 & 리셋</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- RPG MENU DOCK -->
+    <nav class="nav-dock" role="tablist">
+      <button class="nav-tab active" data-tab="sprint" onclick="switchTab('sprint')">⚔️ 퀘스트 보드</button>
+      <button class="nav-tab" data-tab="overview" onclick="switchTab('overview')">🗺️ 2027 월드맵</button>
+      <button class="nav-tab" data-tab="owl" onclick="switchTab('owl')">🦉 O.W.L. 청문회</button>
+      <button class="nav-tab" data-tab="banquet" onclick="switchTab('banquet')">🏆 대연회 전당</button>
+      <button class="nav-tab" data-tab="rules" onclick="switchTab('rules')">📖 마법 서적</button>
+    </nav>
+
+    <!-- TAB 1: QUEST BOARD (Monthly 30-Day Sprint) -->
+    <section class="tab-panel active" id="panel-sprint">
+      <div class="rpg-panel">
+        <div class="panel-header">
+          <span class="panel-title" id="sprintMonthTitle">⚔️ 1월 30일 스프린트 퀘스트 보드 (Q1)</span>
+          <span class="rpg-badge" id="questCountBadge">등록 3 / 5 권장</span>
+        </div>
+
+        <div class="month-bar">
+          <div class="month-pills" id="monthPills"></div>
+          <button class="btn-ghost" onclick="copyFromPrevMonth()">📋 이전 달 퀘스트 불러오기</button>
+        </div>
+
+        <div class="quest-list" id="questList"></div>
+
+        <!-- Forge New Quest -->
+        <div class="add-quest-grid">
+          <select id="newQuestCategory" class="rpg-input">
+            <option value="🏃 체력 마법">🏃 체력 마법</option>
+            <option value="📚 지혜 마법">📚 지혜 마법</option>
+            <option value="🧘 루틴 마법">🧘 루틴 마법</option>
+            <option value="💰 자산 마법">💰 자산 마법</option>
+            <option value="💬 관계 마법">💬 관계 마법</option>
+          </select>
+          <input type="text" class="rpg-input" id="newQuestName" placeholder="핵심 주문 / Good 목표 (예: 주 3회 러닝 5km)" onkeydown="if(event.key==='Enter') addQuest()">
+          <input type="text" class="rpg-input" id="newQuestLumos" placeholder="루모스 / Minimum (예: 운동화 신고 10분 걷기)" onkeydown="if(event.key==='Enter') addQuest()">
+          <input type="number" class="rpg-input" id="newQuestTarget" min="1" max="31" value="12" title="월간 목표 횟수">
+          <button class="btn-gold" onclick="addQuest()">✨ 퀘스트 등록</button>
+        </div>
+
+        <p style="font-size:11.5px; color:var(--text-muted);">
+          🕯️ <strong>루모스의 원칙:</strong> 에너지가 10%만 남았을 때도 루모스 버튼만 시전하면 그날의 퀘스트는 <strong>100% 성공 + XP 획득</strong>으로 인정됩니다.
+        </p>
+      </div>
+
+      <!-- Buddy Party Co-op Panel -->
+      <div class="rpg-panel">
+        <div class="panel-header">
+          <span class="panel-title">🤝 버디 파티 결속 (지팡이 코옵 · 격주 +30 XP)</span>
+          <span class="rpg-badge" id="buddySynergyBadge">추천 이종 버디: 후플푸프</span>
+        </div>
+
+        <div class="buddy-party-bar">
+          <input type="text" class="rpg-input" id="buddyPartnerName" style="max-width:175px;" placeholder="이번 달 버디 파트너명" oninput="updateBuddyMeta('partnerName', this.value)">
+          <select id="buddyPartnerHouse" class="rpg-input" style="max-width:165px;" onchange="updateBuddyMeta('partnerHouse', this.value)">
+            <option value="">버디 기숙사 선택</option>
+            <option value="gryffindor">🦁 그리핀도르</option>
+            <option value="ravenclaw">🦅 래번클로</option>
+            <option value="hufflepuff">🦡 후플푸프</option>
+            <option value="slytherin">🐍 슬리데린</option>
+          </select>
+          <button class="btn-ghost" onclick="copyBuddyCareMessage()">💬 "투명망토 쓸 타이밍 아니야?" 안부 복사</button>
+        </div>
+
+        <div class="buddy-grid">
+          <div class="buddy-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong style="font-size:13px; color:var(--gold-bright);">☕ 1차 파티 체크인 (15일 전후)</strong>
+              <button class="check-orb-btn" id="buddy1Btn" onclick="toggleBuddy(0, event)">대기 중</button>
+            </div>
+            <input type="text" class="rpg-input" id="buddy1Note" placeholder="감시가 아닌 에너지 안부 한 줄 (예: 야근 많아 루모스로 버티는 중!)" oninput="updateBuddyNote(0, this.value)">
+          </div>
+          <div class="buddy-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong style="font-size:13px; color:var(--gold-bright);">☕ 2차 파티 체크인 (월말 30일 전후)</strong>
+              <button class="check-orb-btn" id="buddy2Btn" onclick="toggleBuddy(1, event)">대기 중</button>
+            </div>
+            <input type="text" class="rpg-input" id="buddy2Note" placeholder="이번 달 서로를 향한 응원 & 다음 스테이지 다짐" oninput="updateBuddyNote(1, this.value)">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 2027 WORLD MAP (Annual Overview) -->
+    <section class="tab-panel" id="panel-overview">
+      <div class="rpg-panel">
+        <div class="panel-header">
+          <span class="panel-title">🗺️ 2027 연간 퀘스트 월드맵 (Q1 ~ Q4 스테이지)</span>
+          <span class="rpg-badge clear" id="overviewAnnualBadge">연간 평균 0%</span>
+        </div>
+
+        <div class="world-map" id="quarterGrid"></div>
+
+        <p style="font-size:11.5px; color:var(--text-muted);">
+          * 각 스테이지는 해당 분기(3개월) 30일 스프린트 클리어율을 자동 집계하며, 연간 기여도는 Q1~Q4의 평균(<code>AVERAGE</code>)으로 산출됩니다.
+        </p>
+      </div>
+
+      <div class="rpg-panel">
+        <div class="panel-header">
+          <span class="panel-title">🌟 2027 메인 스토리 퀘스트 (연간 마스터 목표)</span>
+          <span class="rpg-badge">1년간 도달할 최상위 장기 지향점</span>
+        </div>
+        <div id="masterGoalList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" class="rpg-input" style="flex:1; min-width:200px;" id="newMasterGoal" placeholder="2027 메인 퀘스트 추가 (예: 하프 마라톤 완주 & 영어 프리토킹)" onkeydown="if(event.key==='Enter') addMasterGoal()">
+          <button class="btn-gold" onclick="addMasterGoal()">+ 메인 퀘스트 추가</button>
+        </div>
+      </div>
+
+      <div class="rpg-panel">
+        <div class="panel-header">
+          <span class="panel-title">🔄 호그와트 30 연간 순환 게임 루프</span>
+          <span class="rpg-badge">30일 엔진 ➔ 분기 정거장 ➔ 연말 연회</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="rpg-table">
+            <thead>
+              <tr>
+                <th>주기</th>
+                <th>스테이지 명칭</th>
+                <th>플레이 방식</th>
+                <th>소요 시간 및 형태</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>매월 (30일)</strong></td>
+                <td>마이크로 스프린트</td>
+                <td>'루모스(최소 행동)' 기반 개인 수련 + 투명망토(월 2회 방어막) 활용</td>
+                <td>개인 일상 기록</td>
+              </tr>
+              <tr>
+                <td><strong>격주 (15일)</strong></td>
+                <td>버디 파티 체크인</td>
+                <td>이종 기숙사 2인 1조 코옵 커피챗/메신저로 에너지 확인 (+30 XP)</td>
+                <td>10분 온라인</td>
+              </tr>
+              <tr>
+                <td><strong>분기말 (3/6/9월)</strong></td>
+                <td>분기 점검 (O.W.L.)</td>
+                <td>익스펙토 패트로눔 청문회(보가트 실토) + KPT 회고 & 난이도 리셋</td>
+                <td>60분 오프라인 모임</td>
+              </tr>
+              <tr>
+                <td><strong>연말 (12월)</strong></td>
+                <td>트리위저드 대연회</td>
+                <td>1년 완주 축하, MVP·불사조 회복상·기숙사 우승컵 수여, 2028 씨앗 설계</td>
+                <td>연말 송년 파티</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: O.W.L. & EXPECTO PATRONUM HEARING -->
+    <section class="tab-panel" id="panel-owl">
+      <div class="rpg-panel">
+        <div class="panel-header">
+          <span class="panel-title">🦉 분기 O.W.L. 점검 & 익스펙토 패트로눔 청문회</span>
+          <div class="sub-tabs" id="owlQuarterTabs">
+            <button class="sub-tab active" data-q="Q1" onclick="selectOwlQuarter('Q1')">Stage 1 · Q1 (3월)</button>
+            <button class="sub-tab" data-q="Q2" onclick="selectOwlQuarter('Q2')">Stage 2 · Q2 (6월)</button>
+            <button class="sub-tab" data-q="Q3" onclick="selectOwlQuarter('Q3')">Stage 3 · Q3 (9월)</button>
+            <button class="sub-tab" data-q="Q4" onclick="selectOwlQuarter('Q4')">Final · Q4 점검</button>
+          </div>
+        </div>
+
+        <div class="lore-callout">
+          <strong>반성이 아닌 '셀프 돌봄' 청문회 룰:</strong><br>
+          ❌ "왜 목표를 다 못 채웠나요?" 대신 ➔
+          ⭕ <strong>"지난 3개월간 어떤 보가트(일·건강·감정 변수)가 가장 에너지를 뺏어갔나요? 그때 어떻게 쉬셨나요?"</strong><br>
+          보가트를 유쾌하게 실토하고 동료들의 응원 박수와 함께 다음 분기 면죄부 & 난이도 리셋을 진행합니다.
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:rgba(10,8,18,0.7); padding:12px 14px; border-radius:10px; border:1px solid var(--gold-border);">
+          <div>
+            <div style="font-size:13px; font-weight:800; color:var(--gold-bright);" id="owlSummaryTitle">Q1 (1~3월) 스테이지 자동 집계</div>
+            <div style="font-size:12px; color:var(--text-soft);" id="owlSummaryDetail">분기 평균 0%</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <input type="text" class="rpg-input" id="owlDate" style="width:155px;" placeholder="회고 일정" oninput="updateOwlField('date', this.value)">
+            <button class="check-orb-btn" id="owlDoneBtn" onclick="toggleOwlDone(event)">점검 대기 중</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="owlBoggart">👾 출몰한 보가트(디멘터·현실 변수) & 휴식 기록</label>
+          <span class="field-hint">야근, 컨디션 저하 등 실행을 흔들었던 보가트와 투명망토/휴식으로 회복한 경험을 적어둡니다.</span>
+          <textarea class="rpg-input" id="owlBoggart" placeholder="예: 2월 말 마감 야근 보가트 출몰 → 투명망토로 1주일 회복 후 루모스 시전으로 복귀!" oninput="updateOwlField('boggart', this.value)"></textarea>
+        </div>
+
+        <div class="kpt-grid">
+          <div class="field-group">
+            <label class="field-label" for="owlKeep">🟢 Keep (유지할 마법 루틴)</label>
+            <textarea class="rpg-input" id="owlKeep" placeholder="예: 루모스 5분 걷기 덕분에 연속 흐름 유지" oninput="updateOwlField('keep', this.value)"></textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="owlProblem">🟡 Problem (과했던 난이도 · 에너지 누수)</label>
+            <textarea class="rpg-input" id="owlProblem" placeholder="예: 주 5회 퀘스트는 평일 야근과 충돌이 잦았음" oninput="updateOwlField('problem', this.value)"></textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="owlTry">🔵 Try (다음 분기 난이도 리셋)</label>
+            <textarea class="rpg-input" id="owlTry" placeholder="예: 주 3회로 난이도 하향 리셋 & 주말 오전 고정" oninput="updateOwlField('tryAction', this.value)"></textarea>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="owlReward">🍺 분기 우승컵 특전 (버터맥주/와인 1픽) & 나만의 전리품</label>
+          <input type="text" class="rpg-input" id="owlReward" placeholder="예: 우승 기숙사 버터맥주 우선 선택권 & 러닝화 새 끈 교체" oninput="updateOwlField('reward', this.value)">
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TRIWIZARD BANQUET HALL -->
+    <section class="tab-panel" id="panel-banquet">
+      <div class="rpg-panel">
+        <div class="panel-header">
+          <span class="panel-title">🏆 Q4 연말 트리위저드 대연회 전당 (12월 송년)</span>
+          <span class="rpg-badge clear">완주 축하 & 2028 씨앗</span>
+        </div>
+
+        <div class="lore-callout">
+          <strong>대연회 원칙:</strong> 100%를 채우지 못했더라도 <strong>"중도 포기하지 않고 연말 대연회까지 완주한 것"</strong> 자체가 클리어입니다!
+          최고 점수 마법사(MVP)와 가장 끈기 있게 다시 돌아온 마법사(불사조 회복상), 우승 기숙사에게 우승컵을 수여합니다.
+        </div>
+
+        <div class="world-map">
+          <div class="stage-node">
+            <span class="stage-tag">ANNUAL CLEAR</span>
+            <div class="stage-pct" id="bqAnnualRate">0%</div>
+            <span style="font-size:11.5px; color:var(--text-soft);">2027 연간 평균 달성률</span>
+          </div>
+          <div class="stage-node">
+            <span class="stage-tag">HOUSE CUP XP</span>
+            <div class="stage-pct" id="bqHousePoints">0 PTS</div>
+            <span style="font-size:11.5px; color:var(--text-soft);" id="bqLevelText">LV.1 수습 마법사</span>
+          </div>
+          <div class="stage-node">
+            <span class="stage-tag">QUESTS CLEARED</span>
+            <div class="stage-pct" id="bqCompletedQuests">0건</div>
+            <span style="font-size:11.5px; color:var(--text-soft);">루모스/완수 누적 퀘스트</span>
+          </div>
+          <div class="stage-node boss">
+            <span class="stage-tag">MILESTONES</span>
+            <div class="stage-pct" id="bqMilestones">0 / 4</div>
+            <span style="font-size:11.5px; color:var(--text-soft);" id="bqBuddySub">O.W.L. & 버디 코옵</span>
+          </div>
+        </div>
+
+        <div class="award-grid">
+          <div class="trophy-card">
+            <span class="field-label">🧙 올해의 마법사 (MVP)</span>
+            <input type="text" class="rpg-input" id="bqMvp" placeholder="누적 최고 점수 멤버 & 헌정 한 줄" oninput="updateBanquetField('mvp', this.value)">
+          </div>
+          <div class="trophy-card">
+            <span class="field-label">🔥 불사조 회복상 (최고의 회복탄력성)</span>
+            <input type="text" class="rpg-input" id="bqResilience" placeholder="가장 끈기 있게 다시 돌아온 멤버" oninput="updateBanquetField('resilience', this.value)">
+          </div>
+          <div class="trophy-card">
+            <span class="field-label">🏆 2027 기숙사 우승컵</span>
+            <select class="rpg-input" id="bqHouseCup" onchange="updateBanquetField('houseCup', this.value)">
+              <option value="">우승 기숙사 선택</option>
+              <option value="gryffindor">🦁 그리핀도르 (버터맥주 1픽)</option>
+              <option value="ravenclaw">🦅 래번클로 (버터맥주 1픽)</option>
+              <option value="hufflepuff">🦡 후플푸프 (버터맥주 1픽)</option>
+              <option value="slytherin">🐍 슬리데린 (버터맥주 1픽)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="bqSummary">📜 2027 연대기 총평 (나의 성장 궤적)</label>
+          <textarea class="rpg-input" id="bqSummary" placeholder="올 한 해 가장 뿌듯했던 퀘스트와 끝까지 완주한 나에게 건네는 축하 메시지" oninput="updateBanquetField('summary', this.value)"></textarea>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="bqSeed2028">🌱 2028년 시즌 2 — 마법의 씨앗 설계</label>
+          <textarea class="rpg-input" id="bqSeed2028" placeholder="2028년 새로운 모험에서 이어가고 싶은 루틴과 장기 목표의 씨앗" oninput="updateBanquetField('seed2028', this.value)"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: MAGIC SPELLBOOK (Rulebook & MBTI House Lore) -->
+    <section class="tab-panel" id="panel-rules">
+      <div class="rpg-panel">
+        <div class="panel-header">
+          <span class="panel-title">📖 호그와트 30 마법 서적 — 3대 안전 수칙</span>
+          <button class="btn-gold" onclick="copyShareableRulebook()">📋 단톡방 공유용 룰북 복사</button>
+        </div>
+
+        <div class="lore-callout">
+          <strong>"우리의 목표는 완벽한 100점이 아니라, 멈췄을 때 부담 없이 다시 돌아오는 것입니다."</strong><br>
+          1. 일상이 바쁘고 지칠 때는 언제든 '투명망토(공식 쉼 쿠폰)'를 쓰고 쉬어가세요.<br>
+          2. 컨디션이 바닥일 땐 5분짜리 '루모스(최소 행동)'만 켜도 100% 성공입니다.<br>
+          3. 우리 모임은 감시소가 아니라 각자의 속도를 존중하는 안전한 베이스캠프입니다.
+        </div>
+
+        <div class="rule-grid">
+          <div class="rule-card">
+            <h3>🕯️ 1. 루모스(Lumos)의 원칙</h3>
+            <p>에너지가 10%만 남았을 때도 지팡이 끝에 불을 켜듯 할 수 있는 최소 행동(운동화 끈 묶기, 책 1페이지 읽기)만 해도 그날의 미션은 <strong>100% 성공</strong>으로 인정합니다.</p>
+          </div>
+          <div class="rule-card">
+            <h3>🧥 2. 투명망토의 권리 (월 2회 공식 쉼)</h3>
+            <p>야근·컨디션 난조 시 단톡방에 <strong>[투명망토 사용!]</strong> 선언 → 어떤 추궁이나 감점 없이 온전히 휴식하고 리셋해서 돌아옵니다.</p>
+          </div>
+          <div class="rule-card">
+            <h3>🤝 3. 버디 파트너십 (지팡이 결속)</h3>
+            <p>감시관이 아니라, 지쳐 보일 때 <strong>"투명망토 쓸 타이밍 아니야?"</strong> 먼저 챙겨주는 이종 기숙사 동료 마법사입니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rpg-panel">
+        <div class="panel-header">
+          <span class="panel-title">🛡️ 건강한 목표 모임을 지키는 4대 안전장치</span>
+          <span class="rpg-badge clear">회복 탄력성 중심 설계</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="rpg-table">
+            <thead>
+              <tr>
+                <th>흔히 겪는 병폐</th>
+                <th>원인 분석</th>
+                <th>호그와트 30 해결 장치</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>죄책감 누적 & 잠적</strong></td>
+                <td>1~2주 빠지면 뒤처졌다는 부끄러움</td>
+                <td><strong>투명망토 방어막 (월 2회 공식 쉼)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>비교와 상대적 박탈감</strong></td>
+                <td>타인의 화려한 달성과 비교</td>
+                <td><strong>타인 경쟁 금지, '나의 지난달'과만 비교</strong></td>
+              </tr>
+              <tr>
+                <td><strong>과도한 목표로 번아웃</strong></td>
+                <td>무리한 목표 설정 후 자폭</td>
+                <td><strong>2단계 목표제 (Good vs 루모스 Minimum)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>형식적인 인증 피로</strong></td>
+                <td>인증 자체가 또 하나의 숙제</td>
+                <td><strong>무인증 상호 신뢰 & 1초 주문 시전</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="rpg-panel">
+        <div class="panel-header">
+          <span class="panel-title">🎩 MBTI × 4대 기숙사 도감 & 칭호 진화 트리</span>
+          <span class="rpg-badge">상단 배정 모자에서 즉시 적용</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="rpg-table">
+            <thead>
+              <tr>
+                <th>기숙사</th>
+                <th>상징 가치 & MBTI</th>
+                <th>대표 퀘스트 스타일</th>
+                <th>우등생 칭호</th>
+                <th>휴식 경고 / 유쾌한 빌런 칭호</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>🦁 그리핀도르</strong></td>
+                <td>용기 · 행동 · 도전<br><code>ESTP, ESFP, ENFP, ENFJ</code></td>
+                <td>즉각 실행, 러닝/인터벌, 챌린지</td>
+                <td><strong>골든 스니치 수색꾼</strong></td>
+                <td><strong>금지된 숲의 트롤</strong></td>
+              </tr>
+              <tr>
+                <td><strong>🦅 래번클로</strong></td>
+                <td>지혜 · 분석 · 호기심<br><code>INTP, INTJ, ENTP, INFJ</code></td>
+                <td>독서, 어학 정독, 데이터·재테크</td>
+                <td><strong>수석 오러 & 아키비스트</strong></td>
+                <td><strong>지하 서고의 유령 (피브스)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>🦡 후플푸프</strong></td>
+                <td>성실 · 루틴 · 조화<br><code>ISFJ, ESFJ, ISTJ, INFP</code></td>
+                <td>기상 루틴, 매일 30분 습관, 버디 케어</td>
+                <td><strong>약초학 온실 마스터</strong></td>
+                <td><strong>만성 무기력 멘드레이크</strong></td>
+              </tr>
+              <tr>
+                <td><strong>🐍 슬리데린</strong></td>
+                <td>야망 · 효율 · 전략<br><code>ENTJ, ESTJ, ISTP, ISFP</code></td>
+                <td>가성비 극대화, 자산 형성, 치밀한 루틴</td>
+                <td><strong>마법부 최연소 장관</strong></td>
+                <td><strong>아즈카반 종신 수감자</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer-bar">
+      <div class="footer-note">
+        "완벽하지 않아도 루모스(불 밝히기)만 켜면 성공입니다." · 호그와트 30 (Hogwarts Loop 2027)<br>
+        모든 퀘스트와 경험치는 브라우저 로컬 저장소에 자동 저장됩니다.
+      </div>
+      <div class="footer-tools">
+        <button class="btn-ghost" onclick="exportData()">💾 세이브 파일(JSON) 내보내기</button>
+        <button class="btn-ghost" onclick="document.getElementById('importFile').click()">📂 세이브 파일 불러오기</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'hogwarts_loop_state_2027';
+
+    const HOUSE_META = {
+      gryffindor: {
+        icon: '🦁',
+        name: '🦁 그리핀도르',
+        values: '용기 · 행동 · 도전',
+        style: '즉각 실행 · 러닝 · 챌린지',
+        honorTitle: '🏅 골든 스니치 수색꾼',
+        villainTitle: '🧌 금지된 숲의 트롤 (잠시 숨 고르기!)',
+        pairHouse: '🦡 후플푸프 (행동파 × 꼼꼼한 루틴)',
+        sparkColor: '#FF6B6B',
+        mbtis: ['ESTP', 'ESFP', 'ENFP', 'ENFJ']
+      },
+      ravenclaw: {
+        icon: '🦅',
+        name: '🦅 래번클로',
+        values: '지혜 · 분석 · 호기심',
+        style: '독서 · 어학 · 데이터/재테크',
+        honorTitle: '🏅 수석 오러 & 아키비스트',
+        villainTitle: '👻 지하 서고의 유령 피브스 (실천 1분!)',
+        pairHouse: '🐍 슬리데린 (분석가 × 전략가)',
+        sparkColor: '#7DA6FF',
+        mbtis: ['INTP', 'INTJ', 'ENTP', 'INFJ']
+      },
+      hufflepuff: {
+        icon: '🦡',
+        name: '🦡 후플푸프',
+        values: '성실 · 루틴 · 조화',
+        style: '기상 루틴 · 매일 30분 · 버디 케어',
+        honorTitle: '🏅 약초학 온실 마스터',
+        villainTitle: '🪴 만성 무기력 멘드레이크 (휴식 추천!)',
+        pairHouse: '🦁 그리핀도르 (꼼꼼함 × 행동력)',
+        sparkColor: '#FFD65A',
+        mbtis: ['ISFJ', 'ESFJ', 'ISTJ', 'INFP']
+      },
+      slytherin: {
+        icon: '🐍',
+        name: '🐍 슬리데린',
+        values: '야망 · 효율 · 전략',
+        style: '가성비 극대화 · 자산 형성 · 전략 루틴',
+        honorTitle: '🏅 마법부 최연소 장관',
+        villainTitle: '⛓️ 아즈카반 수감 위기 (루모스 발동!)',
+        pairHouse: '🦅 래번클로 (전략가 × 분석가)',
+        sparkColor: '#5EE69A',
+        mbtis: ['ENTJ', 'ESTJ', 'ISTP', 'ISFP']
+      }
+    };
+
+    const LEVEL_TITLES = [
+      '수습 마법사',
+      '견습 루모스 술사',
+      '호그와트 우등생',
+      '기숙사 반장',
+      '마법부 오러',
+      '수석 마법사',
+      '불사조 수호자',
+      '트리위저드 챔피언'
+    ];
+
+    const MBTI_TO_HOUSE = {};
+    Object.entries(HOUSE_META).forEach(([houseKey, info]) => {
+      info.mbtis.forEach(m => { MBTI_TO_HOUSE[m] = houseKey; });
+    });
+
+    const DEFAULT_QUESTS = [
+      {
+        id: 1,
+        category: '🏃 체력 마법',
+        name: '주 3회 러닝 5km 완주',
+        lumos: '운동화 끈 묶고 10분 걷기',
+        target: 12,
+        actual: 0,
+        status: 'pending',
+        weeks: ['pending', 'pending', 'pending', 'pending'],
+        boggartNote: ''
+      },
+      {
+        id: 2,
+        category: '📚 지혜 마법',
+        name: '매일 30분 어학/독서 몰입',
+        lumos: '책 딱 2페이지만 펼쳐보기',
+        target: 20,
+        actual: 0,
+        status: 'pending',
+        weeks: ['pending', 'pending', 'pending', 'pending'],
+        boggartNote: ''
+      },
+      {
+        id: 3,
+        category: '💬 관계 마법',
+        name: '격주 버디 체크인 & 에너지 안부',
+        lumos: '단톡방에 안부 1줄 남기기',
+        target: 2,
+        actual: 0,
+        status: 'pending',
+        weeks: ['pending', 'pending', 'pending', 'pending'],
+        boggartNote: ''
+      }
+    ];
+
+    function createEmptyMonth(seedQuests = false) {
+      return {
+        cloakUsedCount: 0,
+        quests: seedQuests ? DEFAULT_QUESTS.map(q => ({ ...q, weeks: [...q.weeks] })) : [],
+        buddyPartnerName: '',
+        buddyPartnerHouse: '',
+        buddy: [
+          { done: false, note: '' },
+          { done: false, note: '' }
+        ]
+      };
+    }
+
+    function createDefaultState() {
+      const months = {};
+      for (let m = 1; m <= 12; m++) {
+        months[m] = createEmptyMonth(m === 1);
+      }
+      return {
+        version: 4,
+        house: 'gryffindor',
+        mbti: '',
+        wizardName: '',
+        sfxEnabled: true,
+        activeTab: 'sprint',
+        activeMonth: 1,
+        activeOwlQuarter: 'Q1',
+        masterGoals: [
+          { id: 101, text: '지치지 않는 체력 루틴 만들기 (매월 30일 스프린트 완주)' },
+          { id: 102, text: '분기 O.W.L. 청문회 참여 & 연말 트리위저드 대연회까지 중도 포기 없이 완주하기' }
+        ],
+        months,
+        owl: {
+          Q1: { date: '2027년 3월 말', done: false, boggart: '', keep: '', problem: '', tryAction: '', reward: '' },
+          Q2: { date: '2027년 6월 말', done: false, boggart: '', keep: '', problem: '', tryAction: '', reward: '' },
+          Q3: { date: '2027년 9월 말', done: false, boggart: '', keep: '', problem: '', tryAction: '', reward: '' },
+          Q4: { date: '2027년 12월 중순', done: false, boggart: '', keep: '', problem: '', tryAction: '', reward: '' }
+        },
+        banquet: {
+          mvp: '',
+          resilience: '',
+          houseCup: '',
+          summary: '',
+          seed2028: ''
+        }
+      };
+    }
+
+    let state = createDefaultState();
+
+    /* Web Audio Synthesized Magic Chime (Zero external files) */
+    let audioCtx = null;
+    function playMagicSound(type = 'lumos') {
+      if (!state.sfxEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const notes = type === 'clear'
+          ? [523.25, 659.25, 783.99, 1046.5]
+          : (type === 'cloak' ? [392.0, 523.25, 659.25] : [587.33, 880.0]);
+
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type === 'cloak' ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.065);
+          gain.gain.setValueAtTime(0.001, now + i * 0.065);
+          gain.gain.exponentialRampToValueAtTime(0.09, now + i * 0.065 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.065 + 0.32);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.065);
+          osc.stop(now + i * 0.065 + 0.35);
+        });
+      } catch (e) {}
+    }
+
+    /* Visual Spell Sparkles & Floating XP Text */
+    function spawnSpellEffect(ev, text, color = '#FFE484') {
+      const x = ev && ev.clientX ? ev.clientX : window.innerWidth / 2;
+      const y = ev && ev.clientY ? ev.clientY : 200;
+
+      if (text) {
+        const pop = document.createElement('div');
+        pop.className = 'xp-float';
+        pop.style.left = `${x}px`;
+        pop.style.top = `${y - 10}px`;
+        pop.style.color = color;
+        pop.innerText = text;
+        document.body.appendChild(pop);
+        setTimeout(() => pop.remove(), 1150);
+      }
+
+      for (let i = 0; i < 14; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'sparkle-dot';
+        const angle = (Math.PI * 2 * i) / 14 + (Math.random() * 0.35);
+        const dist = 26 + Math.random() * 44;
+        dot.style.left = `${x}px`;
+        dot.style.top = `${y}px`;
+        dot.style.background = i % 2 === 0 ? '#FFF3B0' : color;
+        dot.style.boxShadow = `0 0 10px ${color}`;
+        dot.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        dot.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 780);
+      }
+    }
+
+    /* Ambient Background Magic Fireflies Canvas */
+    function initMagicCanvas() {
+      const canvas = document.getElementById('magicCanvas');
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const particles = Array.from({ length: 42 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2 + 0.6,
+        vy: -(Math.random() * 0.28 + 0.08),
+        vx: (Math.random() - 0.5) * 0.18,
+        alpha: Math.random() * 0.55 + 0.15,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        particles.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx + Math.sin(p.phase) * 0.12;
+          p.phase += 0.015;
+          if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+
+          const glowAlpha = p.alpha * (0.65 + 0.35 * Math.sin(p.phase * 2));
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(246, 211, 101, ${glowAlpha})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.innerText = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function copyToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(successMsg);
+    }
+
+    function normalizeQuest(q) {
+      return {
+        id: q.id || Date.now() + Math.random(),
+        category: q.category || '✨ 일반 마법',
+        name: q.name || '',
+        lumos: q.lumos || '최소 1분 실행',
+        target: Math.max(1, Number(q.target) || 12),
+        actual: Math.max(0, Number(q.actual) || 0),
+        status: q.status || 'pending',
+        weeks: Array.isArray(q.weeks) && q.weeks.length === 4 ? q.weeks : ['pending', 'pending', 'pending', 'pending'],
+        boggartNote: q.boggartNote || ''
+      };
+    }
+
+    function migrateState(saved) {
+      const base = createDefaultState();
+      if (!saved || typeof saved !== 'object') return base;
+
+      if (!saved.months) {
+        base.house = saved.house || 'gryffindor';
+        base.months[1].cloakUsedCount = saved.cloakUsed ? 1 : 0;
+        if (Array.isArray(saved.quests)) {
+          base.months[1].quests = saved.quests.map(normalizeQuest);
+        }
+        return base;
+      }
+
+      const merged = {
+        ...base,
+        ...saved,
+        sfxEnabled: saved.sfxEnabled !== undefined ? Boolean(saved.sfxEnabled) : true,
+        months: { ...base.months },
+        owl: { ...base.owl },
+        banquet: { ...base.banquet, ...(saved.banquet || {}) }
+      };
+
+      for (let m = 1; m <= 12; m++) {
+        if (saved.months[m]) {
+          const sm = saved.months[m];
+          const cloakCount = typeof sm.cloakUsedCount === 'number'
+            ? sm.cloakUsedCount
+            : (sm.cloakUsed ? 1 : 0);
+          merged.months[m] = {
+            ...createEmptyMonth(false),
+            ...sm,
+            cloakUsedCount: Math.min(2, Math.max(0, cloakCount)),
+            quests: (sm.quests || []).map(normalizeQuest),
+            buddy: Array.isArray(sm.buddy) && sm.buddy.length === 2
+              ? sm.buddy
+              : [{ done: false, note: '' }, { done: false, note: '' }]
+          };
+        }
+      }
+
+      ['Q1', 'Q2', 'Q3', 'Q4'].forEach(q => {
+        if (saved.owl && saved.owl[q]) {
+          merged.owl[q] = { ...base.owl[q], ...saved.owl[q] };
+        }
+      });
+
+      if (!Array.isArray(merged.masterGoals)) merged.masterGoals = base.masterGoals;
+      return merged;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = migrateState(JSON.parse(raw));
+      } catch (e) {
+        state = createDefaultState();
+      }
+      render();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function saveStateSilent() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getQuarterForMonth(m) {
+      return Math.ceil(m / 3);
+    }
+
+    function getQuestCompletionPercent(q) {
+      if (q.status === 'full' || q.status === 'lumos') return 100;
+      const ratio = q.target > 0 ? Math.round((q.actual / q.target) * 100) : 0;
+      const weekDone = q.weeks.filter(w => w !== 'pending').length;
+      const weekRatio = Math.round((weekDone / 4) * 100);
+      return Math.min(100, Math.max(ratio, weekRatio));
+    }
+
+    function getMonthMetrics(m) {
+      const mData = state.months[m];
+      const total = mData.quests.length;
+      if (total === 0) return { total: 0, done: 0, rate: 0 };
+      const done = mData.quests.filter(q => q.status === 'full' || q.status === 'lumos' || q.actual >= q.target).length;
+      const sumPct = mData.quests.reduce((acc, q) => acc + getQuestCompletionPercent(q), 0);
+      return { total, done, rate: Math.round(sumPct / total) };
+    }
+
+    function getQuarterRate(qNum) {
+      const start = (qNum - 1) * 3 + 1;
+      const monthList = [start, start + 1, start + 2];
+      const activeMonths = monthList.filter(m => state.months[m].quests.length > 0);
+      if (activeMonths.length === 0) return 0;
+      const sum = activeMonths.reduce((acc, m) => acc + getMonthMetrics(m).rate, 0);
+      return Math.round(sum / activeMonths.length);
+    }
+
+    function getAnnualAverage() {
+      const qRates = [1, 2, 3, 4].map(getQuarterRate);
+      return Math.round(qRates.reduce((a, b) => a + b, 0) / 4);
+    }
+
+    function getHouseCupPoints() {
+      let pts = 0;
+      for (let m = 1; m <= 12; m++) {
+        const mData = state.months[m];
+        mData.quests.forEach(q => {
+          pts += (q.actual || 0) * 10;
+          pts += q.weeks.filter(w => w !== 'pending').length * 10;
+          if (q.status === 'lumos') pts += 10;
+          if (q.status === 'full') pts += 25;
+        });
+        mData.buddy.forEach(b => { if (b.done) pts += 30; });
+      }
+      ['Q1', 'Q2', 'Q3', 'Q4'].forEach(q => {
+        if (state.owl[q].done) pts += 50;
+      });
+      return pts;
+    }
+
+    function getLevelInfo(pts) {
+      const xpPerLevel = 120;
+      const level = Math.floor(pts / xpPerLevel) + 1;
+      const currentXp = pts % xpPerLevel;
+      const title = LEVEL_TITLES[Math.min(level - 1, LEVEL_TITLES.length - 1)];
+      return { level, currentXp, nextXp: xpPerLevel, pct: Math.round((currentXp / xpPerLevel) * 100), title };
+    }
+
+    function getNextMilestone(m) {
+      if (m <= 3) return 'Q1 O.W.L. 점검 (3월 말)';
+      if (m <= 6) return 'Q2 O.W.L. 점검 (6월 말)';
+      if (m <= 9) return 'Q3 O.W.L. 점검 (9월 말)';
+      return 'Q4 연말 트리위저드 대연회 (12월)';
+    }
+
+    /* Interactive Actions */
+    function toggleSfx() {
+      state.sfxEnabled = !state.sfxEnabled;
+      saveState();
+      if (state.sfxEnabled) playMagicSound('lumos');
+      showToast(state.sfxEnabled ? '🔊 마법 효과음이 켜졌습니다.' : '🔇 마법 효과음이 꺼졌습니다.');
+    }
+
+    function selectHouse(houseName) {
+      state.house = houseName;
+      playMagicSound('lumos');
+      saveState();
+      showToast(`${HOUSE_META[houseName].name} 기숙사 깃발을 올렸습니다!`);
+    }
+
+    function selectMbti(mbtiVal) {
+      state.mbti = mbtiVal;
+      if (mbtiVal && MBTI_TO_HOUSE[mbtiVal]) {
+        state.house = MBTI_TO_HOUSE[mbtiVal];
+        playMagicSound('clear');
+        showToast(`🎩 배정 모자 선언: ${mbtiVal} → ${HOUSE_META[state.house].name}!`);
+      }
+      saveState();
+    }
+
+    function updateWizardName(val) {
+      state.wizardName = val;
+      saveStateSilent();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      saveState();
+    }
+
+    function selectMonth(m) {
+      state.activeMonth = m;
+      saveState();
+    }
+
+    function useCloakOnce(ev) {
+      const mData = state.months[state.activeMonth];
+      if (mData.cloakUsedCount >= 2) {
+        showToast('이번 달 투명망토 2회를 모두 사용했습니다.');
+        return;
+      }
+      mData.cloakUsedCount += 1;
+      playMagicSound('cloak');
+      spawnSpellEffect(ev, '🧥 CLOAK SHIELD ON!', '#7CE8FF');
+      saveState();
+      showToast(`🧥 ${state.activeMonth}월 투명망토 방어막 발동! 감점 없이 편안히 쉬세요.`);
+    }
+
+    function resetMonthCloak() {
+      const mData = state.months[state.activeMonth];
+      if (mData.cloakUsedCount > 0) {
+        mData.cloakUsedCount -= 1;
+        saveState();
+        showToast('투명망토 사용 1회를 되돌렸습니다.');
+      }
+    }
+
+    function copyCloakMessage() {
+      const who = state.wizardName ? `${state.wizardName} (${HOUSE_META[state.house].name})` : HOUSE_META[state.house].name;
+      const msg = `[투명망토 사용!] 🧥 ${who} — 이번 주는 공식 마법 휴식 후 리셋해서 건강하게 돌아오겠습니다!`;
+      copyToClipboard(msg, '단톡방용 [투명망토 사용!] 선언 문구가 복사되었습니다.');
+    }
+
+    function copyBuddyCareMessage() {
+      const partner = state.months[state.activeMonth].buddyPartnerName || '버디';
+      const msg = `${partner}님, 요즘 바빠 보이는데 혹시 투명망토 쓸 타이밍 아니야? 🧥 무리하지 말고 이번 주는 루모스만 켜거나 편하게 쉬어가자!`;
+      copyToClipboard(msg, '버디 응원 문구가 복사되었습니다.');
+    }
+
+    function copyShareableRulebook() {
+      const text = [
+        '🏰 [호그와트 30 (Hogwarts 30)] 건강한 목표 관리 룰북',
+        '"우리의 목표는 완벽한 100점이 아니라, 멈췄을 때 부담 없이 다시 돌아오는 것입니다."',
+        '',
+        '📜 3대 마법 안전 수칙',
+        '1. 루모스(Lumos)의 원칙: 에너지가 10%일 때 할 수 있는 최소 행동만 해도 100% 성공 인정!',
+        '2. 투명망토의 권리 (월 2회): 단톡방에 [투명망토 사용!] 선언 → 추궁·감점 없이 공식 휴식!',
+        '3. 버디 파트너십 (지팡이 결속): 감시관이 아니라 "투명망토 쓸 타이밍 아니야?" 챙겨주는 이종 기숙사 동료!',
+        '',
+        '🔄 연간 루프: 30일 스프린트 × 3회 ➔ 분기 O.W.L. 점검(익스펙토 패트로눔 청문회) ➔ Q4 트리위저드 대연회'
+      ].join('\n');
+      copyToClipboard(text, '단톡방 공유용 호그와트 30 룰북이 복사되었습니다!');
+    }
+
+    function toggleStatus(id, newStatus, ev) {
+      const mData = state.months[state.activeMonth];
+      let activated = false;
+      mData.quests = mData.quests.map(q => {
+        if (q.id !== id) return q;
+        const next = q.status === newStatus ? 'pending' : newStatus;
+        if (next !== 'pending') activated = true;
+        return { ...q, status: next };
+      });
+      if (activated) {
+        const houseColor = HOUSE_META[state.house].sparkColor;
+        playMagicSound(newStatus === 'full' ? 'clear' : 'lumos');
+        spawnSpellEffect(
+          ev,
+          newStatus === 'full' ? '⚡ QUEST CLEAR! +25 XP' : '🕯️ LUMOS! +10 XP',
+          newStatus === 'full' ? houseColor : '#FFE484'
+        );
+      }
+      saveState();
+    }
+
+    function adjustActual(id, delta, ev) {
+      const mData = state.months[state.activeMonth];
+      mData.quests = mData.quests.map(q => {
+        if (q.id !== id) return q;
+        const nextActual = Math.max(0, (q.actual || 0) + delta);
+        let nextStatus = q.status;
+        if (nextActual >= q.target && nextStatus === 'pending') nextStatus = 'full';
+        return { ...q, actual: nextActual, status: nextStatus };
+      });
+      if (delta > 0) {
+        playMagicSound('lumos');
+        spawnSpellEffect(ev, '+10 XP ✨', '#FFE484');
+      }
+      saveState();
+    }
+
+    function updateBoggartNote(id, val) {
+      const mData = state.months[state.activeMonth];
+      mData.quests = mData.quests.map(q => q.id === id ? { ...q, boggartNote: val } : q);
+      saveStateSilent();
+    }
+
+    function cycleWeek(id, weekIdx, ev) {
+      const order = ['pending', 'lumos', 'full'];
+      const mData = state.months[state.activeMonth];
+      let nextState = 'pending';
+      mData.quests = mData.quests.map(q => {
+        if (q.id !== id) return q;
+        const nextWeeks = [...q.weeks];
+        const curr = nextWeeks[weekIdx] || 'pending';
+        nextState = order[(order.indexOf(curr) + 1) % order.length];
+        nextWeeks[weekIdx] = nextState;
+        let nextStatus = q.status;
+        if (nextWeeks.every(w => w === 'full')) nextStatus = 'full';
+        else if (nextWeeks.some(w => w !== 'pending') && nextStatus === 'pending') nextStatus = 'lumos';
+        return { ...q, weeks: nextWeeks, status: nextStatus };
+      });
+      if (nextState !== 'pending') {
+        playMagicSound(nextState === 'full' ? 'clear' : 'lumos');
+        spawnSpellEffect(ev, nextState === 'full' ? '✨ RUNE CLEAR!' : '🕯️ RUNE LIT!', '#FFE484');
+      }
+      saveState();
+    }
+
+    function addQuest() {
+      const catEl = document.getElementById('newQuestCategory');
+      const nameInput = document.getElementById('newQuestName');
+      const lumosInput = document.getElementById('newQuestLumos');
+      const targetInput = document.getElementById('newQuestTarget');
+      if (!nameInput.value.trim()) return;
+
+      const mData = state.months[state.activeMonth];
+      mData.quests.push({
+        id: Date.now(),
+        category: catEl.value,
+        name: nameInput.value.trim(),
+        lumos: lumosInput.value.trim() || '최소 1분 실행',
+        target: Math.max(1, Number(targetInput.value) || 12),
+        actual: 0,
+        status: 'pending',
+        weeks: ['pending', 'pending', 'pending', 'pending'],
+        boggartNote: ''
+      });
+      nameInput.value = '';
+      lumosInput.value = '';
+      playMagicSound('lumos');
+      saveState();
+      showToast('📜 새로운 마법 퀘스트가 등록되었습니다!');
+    }
+
+    function deleteQuest(id) {
+      const mData = state.months[state.activeMonth];
+      mData.quests = mData.quests.filter(q => q.id !== id);
+      saveState();
+    }
+
+    function copyFromPrevMonth() {
+      const curr = state.activeMonth;
+      const prev = curr > 1 ? curr - 1 : 12;
+      const prevQuests = state.months[prev].quests;
+      if (!prevQuests.length) {
+        showToast(`${prev}월에 등록된 퀘스트가 없습니다.`);
+        return;
+      }
+      state.months[curr].quests = prevQuests.map((q, idx) => ({
+        id: Date.now() + idx,
+        category: q.category,
+        name: q.name,
+        lumos: q.lumos,
+        target: q.target,
+        actual: 0,
+        status: 'pending',
+        weeks: ['pending', 'pending', 'pending', 'pending'],
+        boggartNote: ''
+      }));
+      playMagicSound('lumos');
+      saveState();
+      showToast(`${prev}월 퀘스트를 ${curr}월로 불러왔습니다!`);
+    }
+
+    function updateBuddyMeta(field, val) {
+      const mData = state.months[state.activeMonth];
+      if (field === 'partnerName') mData.buddyPartnerName = val;
+      if (field === 'partnerHouse') mData.buddyPartnerHouse = val;
+      saveStateSilent();
+    }
+
+    function toggleBuddy(idx, ev) {
+      const mData = state.months[state.activeMonth];
+      mData.buddy[idx].done = !mData.buddy[idx].done;
+      if (mData.buddy[idx].done) {
+        playMagicSound('clear');
+        spawnSpellEffect(ev, '🤝 CO-OP +30 XP!', '#4ADE80');
+      }
+      saveState();
+    }
+
+    function updateBuddyNote(idx, val) {
+      state.months[state.activeMonth].buddy[idx].note = val;
+      saveStateSilent();
+    }
+
+    function addMasterGoal() {
+      const input = document.getElementById('newMasterGoal');
+      if (!input.value.trim()) return;
+      state.masterGoals.push({ id: Date.now(), text: input.value.trim() });
+      input.value = '';
+      playMagicSound('lumos');
+      saveState();
+    }
+
+    function deleteMasterGoal(id) {
+      state.masterGoals = state.masterGoals.filter(g => g.id !== id);
+      saveState();
+    }
+
+    function selectOwlQuarter(qKey) {
+      state.activeOwlQuarter = qKey;
+      saveState();
+    }
+
+    function updateOwlField(field, val) {
+      state.owl[state.activeOwlQuarter][field] = val;
+      saveStateSilent();
+    }
+
+    function toggleOwlDone(ev) {
+      const qObj = state.owl[state.activeOwlQuarter];
+      qObj.done = !qObj.done;
+      if (qObj.done) {
+        playMagicSound('clear');
+        spawnSpellEffect(ev, '🦉 O.W.L. CLEAR! +50 XP', '#F6D365');
+      }
+      saveState();
+    }
+
+    function updateBanquetField(field, val) {
+      state.banquet[field] = val;
+      saveStateSilent();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hogwarts30-rpg-save-${state.wizardName || 'wizard'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('💾 세이브 파일(JSON)을 내보냈습니다.');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          state = migrateState(JSON.parse(e.target.result));
+          saveState();
+          playMagicSound('clear');
+          showToast('📂 세이브 데이터를 성공적으로 불러왔습니다!');
+        } catch (err) {
+          alert('올바른 JSON 세이브 파일이 아닙니다.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /* Render All */
+    function render() {
+      const houseInfo = HOUSE_META[state.house] || HOUSE_META.gryffindor;
+      document.body.dataset.house = state.house;
+      document.getElementById('logoCrest').innerText = houseInfo.icon;
+
+      document.querySelectorAll('.house-crest-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.house === state.house);
+      });
+
+      const wizardInput = document.getElementById('wizardName');
+      if (wizardInput.value !== state.wizardName) wizardInput.value = state.wizardName;
+
+      const mbtiSel = document.getElementById('mbtiSelect');
+      if (mbtiSel.value !== (state.mbti || '')) mbtiSel.value = state.mbti || '';
+
+      document.getElementById('sfxBtn').innerText = state.sfxEnabled ? '🔊 효과음 ON' : '🔇 효과음 OFF';
+
+      // Tabs
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === `panel-${state.activeTab}`);
+      });
+
+      // Metrics & RPG Level
+      const m = state.activeMonth;
+      const qNum = getQuarterForMonth(m);
+      const mData = state.months[m];
+      const metrics = getMonthMetrics(m);
+      const annualAvg = getAnnualAverage();
+      const housePts = getHouseCupPoints();
+      const lvl = getLevelInfo(housePts);
+
+      // Cloak visual aura on HUD
+      const heroHud = document.getElementById('heroHud');
+      heroHud.classList.toggle('cloak-active', mData.cloakUsedCount > 0);
+
+      document.getElementById('levelGem').innerText = `LV.${lvl.level}`;
+      document.getElementById('xpTitleLabel').innerText = `⚡ 마법사 XP · ${lvl.title}`;
+      document.getElementById('xpNumericLabel').innerText = `${lvl.currentXp} / ${lvl.nextXp} XP (누적 ${housePts})`;
+      document.getElementById('xpFill').style.width = `${lvl.pct}%`;
+
+      document.getElementById('monthGaugeLabel').innerText = `🕯️ ${m}월 스프린트 게이지 (Q${qNum})`;
+      document.getElementById('monthGaugeVal').innerText = `${metrics.rate}% (${metrics.done}/${metrics.total})`;
+      document.getElementById('monthGaugeFill').style.width = `${metrics.rate}%`;
+
+      document.getElementById('houseBannerSub').innerText =
+        `${houseInfo.name}${state.mbti ? ` (${state.mbti})` : ''} · ${houseInfo.values} · 추천 이종 버디: ${houseInfo.pairHouse}`;
+
+      const rankEl = document.getElementById('houseRankChip');
+      rankEl.classList.toggle('cloak', mData.cloakUsedCount > 0);
+      if (mData.cloakUsedCount > 0) {
+        rankEl.innerText = `🧥 투명망토 방어막 활성 (${mData.cloakUsedCount}/2)`;
+      } else if (metrics.rate >= 60) {
+        rankEl.innerText = houseInfo.honorTitle;
+      } else if (metrics.rate > 0) {
+        rankEl.innerText = `🕯️ 루모스 수련 중 (${metrics.rate}%)`;
+      } else {
+        rankEl.innerText = houseInfo.villainTitle;
+      }
+
+      // Compare with My Previous Month
+      const prevCompareEl = document.getElementById('prevMonthCompare');
+      if (m === 1 || state.months[m - 1].quests.length === 0) {
+        prevCompareEl.innerText = '이번 달이 나의 기준선!';
+      } else {
+        const prevRate = getMonthMetrics(m - 1).rate;
+        const diff = metrics.rate - prevRate;
+        const sign = diff > 0 ? `+${diff}%p 레벨업!` : (diff < 0 ? `${diff}%p (회복 페이스)` : '지난달과 동일');
+        prevCompareEl.innerText = `${m - 1}월(${prevRate}%) 대비 ${sign}`;
+      }
+
+      document.getElementById('housePointsVal').innerText = `${housePts} PTS · 연간 평균 ${annualAvg}%`;
+      document.getElementById('annualRateSub').innerText =
+        `Q1 ${getQuarterRate(1)}% · Q2 ${getQuarterRate(2)}% · Q3 ${getQuarterRate(3)}% · Q4 ${getQuarterRate(4)}%`;
+
+      const remCloak = Math.max(0, 2 - mData.cloakUsedCount);
+      document.getElementById('cloakCount').innerText = `잔여 ${remCloak} / 2회`;
+      const orbsEl = document.getElementById('cloakOrbs');
+      orbsEl.innerHTML = [0, 1].map(i => `<span class="orb ${i < mData.cloakUsedCount ? 'used' : ''}"></span>`).join('');
+      const cloakBtn = document.getElementById('cloakUseBtn');
+      cloakBtn.classList.toggle('cloak-on', mData.cloakUsedCount > 0);
+      cloakBtn.innerText = mData.cloakUsedCount >= 2 ? '🧥 2회 사용 완료' : '🧥 망토 발동';
+
+      document.getElementById('nextMilestoneVal').innerText = getNextMilestone(m);
+      document.getElementById('buddySynergyBadge').innerText = `추천 이종 버디: ${houseInfo.pairHouse}`;
+
+      renderSprintTab(m, qNum, mData, metrics);
+      renderOverviewTab(annualAvg);
+      renderOwlTab();
+      renderBanquetTab(annualAvg, housePts, lvl);
+    }
+
+    function renderSprintTab(m, qNum, mData, metrics) {
+      document.getElementById('sprintMonthTitle').innerText = `⚔️ ${m}월 30일 스프린트 퀘스트 보드 (Q${qNum})`;
+      const badgeEl = document.getElementById('questCountBadge');
+      badgeEl.innerText = `등록 ${metrics.total} / 5 권장`;
+      badgeEl.className = `rpg-badge ${metrics.total > 5 ? 'warn' : ''}`;
+
+      const pillsEl = document.getElementById('monthPills');
+      pillsEl.innerHTML = '';
+      for (let i = 1; i <= 12; i++) {
+        const btn = document.createElement('button');
+        const isOwl = i === 3 || i === 6 || i === 9;
+        btn.className = `month-pill ${i === m ? 'active' : ''} ${isOwl ? 'owl-month' : ''}`;
+        btn.innerText = isOwl ? `${i}월🦉` : (i === 12 ? '12월🏆' : `${i}월`);
+        btn.onclick = () => selectMonth(i);
+        pillsEl.appendChild(btn);
+      }
+
+      const listEl = document.getElementById('questList');
+      listEl.innerHTML = '';
+
+      if (mData.quests.length === 0) {
+        listEl.innerHTML = `
+          <div style="text-align:center; padding:26px 14px; color:var(--text-soft); font-size:13px; background:rgba(10,8,18,0.65); border-radius:12px; border:1px dashed var(--gold-border);">
+            ⚔️ ${m}월 퀘스트 보드가 비어 있습니다. 아래에서 새 마법 주문을 등록하거나 <strong>이전 달 퀘스트 불러오기</strong>를 눌러 모험을 시작하세요!
+          </div>
+        `;
+      } else {
+        mData.quests.forEach(q => {
+          const pct = getQuestCompletionPercent(q);
+          const isDone = q.status === 'full' || q.status === 'lumos' || pct >= 100;
+          const item = document.createElement('div');
+          item.className = `quest-card ${isDone ? 'cleared' : ''}`;
+
+          const runeRoman = ['I주', 'II주', 'III주', 'IV주'];
+          const runeHtml = q.weeks.map((st, idx) => {
+            const icon = st === 'full' ? '✨' : (st === 'lumos' ? '🕯️' : '◇');
+            return `<button class="rune-stone" data-state="${st}" onclick="cycleWeek(${q.id}, ${idx}, event)">${runeRoman[idx]} ${icon}</button>`;
+          }).join('');
+
+          item.innerHTML = `
+            <div class="quest-top">
+              <div class="quest-info">
+                <div class="quest-title-row">
+                  <span class="element-chip">${escapeHtml(q.category)}</span>
+                  <span class="quest-name">${isDone ? '✨ ' : ''}${escapeHtml(q.name)}</span>
+                  <span class="rpg-badge ${pct >= 100 ? 'clear' : ''}">${pct}%</span>
+                </div>
+                <div class="quest-lumos">🕯️ 루모스(최소 기준): ${escapeHtml(q.lumos)}</div>
+              </div>
+              <div class="spell-actions">
+                <button class="btn-cast-lumos ${q.status === 'lumos' ? 'active' : ''}" onclick="toggleStatus(${q.id}, 'lumos', event)">
+                  ${q.status === 'lumos' ? '✓ LUMOS 100%' : '🕯️ LUMOS 시전'}
+                </button>
+                <button class="btn-cast-clear ${q.status === 'full' ? 'active' : ''}" onclick="toggleStatus(${q.id}, 'full', event)">
+                  ${q.status === 'full' ? '✓ CLEAR!' : '⚡ 주문 완수'}
+                </button>
+                <button class="btn-trash" onclick="deleteQuest(${q.id})" title="퀘스트 삭제">🗑️</button>
+              </div>
+            </div>
+
+            <div class="quest-meter-bar">
+              <div class="quest-meter-fill" style="width:${pct}%"></div>
+            </div>
+
+            <div class="quest-sub-row">
+              <div class="counter-pill">
+                <span style="color:var(--text-muted); font-weight:700;">실제 / 목표</span>
+                <button class="step-btn" onclick="adjustActual(${q.id}, -1, event)">-</button>
+                <strong style="color:var(--gold-bright);">${q.actual} / ${q.target}회</strong>
+                <button class="step-btn" onclick="adjustActual(${q.id}, 1, event)">+</button>
+              </div>
+              <div class="rune-row">
+                <span style="font-size:11px; color:var(--text-muted); font-weight:700;">룬스톤 주차:</span>
+                ${runeHtml}
+              </div>
+            </div>
+
+            <div class="boggart-strip">
+              <span style="font-size:11.5px; font-weight:800; color:var(--text-muted); white-space:nowrap;">👾 보가트 로그:</span>
+              <input type="text" value="${escapeHtml(q.boggartNote)}" placeholder="조우한 장애 요인(보가트)과 극복/휴식 1줄 기록" oninput="updateBoggartNote(${q.id}, this.value)">
+            </div>
+          `;
+          listEl.appendChild(item);
+        });
+      }
+
+      // Buddy
+      const pNameEl = document.getElementById('buddyPartnerName');
+      if (pNameEl.value !== (mData.buddyPartnerName || '')) pNameEl.value = mData.buddyPartnerName || '';
+      const pHouseEl = document.getElementById('buddyPartnerHouse');
+      if (pHouseEl.value !== (mData.buddyPartnerHouse || '')) pHouseEl.value = mData.buddyPartnerHouse || '';
+
+      [0, 1].forEach(idx => {
+        const b = mData.buddy[idx];
+        const btn = document.getElementById(`buddy${idx + 1}Btn`);
+        const input = document.getElementById(`buddy${idx + 1}Note`);
+        btn.classList.toggle('done', b.done);
+        btn.innerText = b.done ? '✓ 결속 완료 (+30 XP)' : '체크인 대기';
+        if (input.value !== b.note) input.value = b.note;
+      });
+    }
+
+    function renderOverviewTab(annualAvg) {
+      document.getElementById('overviewAnnualBadge').innerText = `연간 평균 ${annualAvg}%`;
+
+      const qGrid = document.getElementById('quarterGrid');
+      qGrid.innerHTML = '';
+      const stages = [
+        { q: 1, key: 'Q1', tag: 'STAGE 1 · 1~3월', title: 'Q1 O.W.L. 던전', sub: '3월 말 오프라인 청문회', boss: false },
+        { q: 2, key: 'Q2', tag: 'STAGE 2 · 4~6월', title: 'Q2 O.W.L. 던전', sub: '6월 말 중간 리셋 & 보상', boss: false },
+        { q: 3, key: 'Q3', tag: 'STAGE 3 · 7~9월', title: 'Q3 O.W.L. 던전', sub: '9월 말 하반기 정비', boss: false },
+        { q: 4, key: 'Q4', tag: 'FINAL STAGE · 10~12월', title: '트리위저드 대연회', sub: '12월 우승컵 & 2028 씨앗', boss: true }
+      ];
+
+      stages.forEach(st => {
+        const rate = getQuarterRate(st.q);
+        const owlDone = state.owl[st.key].done;
+        const card = document.createElement('div');
+        card.className = `stage-node ${st.boss ? 'boss' : ''}`;
+        card.innerHTML = `
+          <span class="stage-tag">${st.tag}</span>
+          <div class="stage-title">${st.boss ? '🏆 ' : '🦉 '}${st.title}</div>
+          <div class="stage-pct">${rate}%</div>
+          <div class="quest-meter-bar">
+            <div class="quest-meter-fill" style="width:${rate}%"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-soft);">
+            <span>${st.sub}</span>
+            <strong style="color:${owlDone ? 'var(--emerald-clear)' : 'var(--text-muted)'};">${owlDone ? '✓ CLEAR' : 'OPEN'}</strong>
+          </div>
+        `;
+        qGrid.appendChild(card);
+      });
+
+      const mgEl = document.getElementById('masterGoalList');
+      mgEl.innerHTML = '';
+      if (state.masterGoals.length === 0) {
+        mgEl.innerHTML = `<p style="font-size:13px; color:var(--text-muted);">2027 메인 스토리 퀘스트를 추가해보세요.</p>`;
+      } else {
+        state.masterGoals.forEach((g, idx) => {
+          const row = document.createElement('div');
+          row.className = 'master-goal-item';
+          row.innerHTML = `
+            <span class="rpg-badge">MAIN ${idx + 1}</span>
+            <span style="flex:1; font-size:14px; font-weight:800;">${escapeHtml(g.text)}</span>
+            <button class="btn-trash" onclick="deleteMasterGoal(${g.id})" title="삭제">🗑️</button>
+          `;
+          mgEl.appendChild(row);
+        });
+      }
+    }
+
+    function renderOwlTab() {
+      const qKey = state.activeOwlQuarter;
+      const qNum = Number(qKey.replace('Q', ''));
+      const qObj = state.owl[qKey];
+      const qRate = getQuarterRate(qNum);
+      const startM = (qNum - 1) * 3 + 1;
+
+      document.querySelectorAll('#owlQuarterTabs .sub-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.q === qKey);
+      });
+
+      document.getElementById('owlSummaryTitle').innerText = `${qKey} (${startM}~${startM + 2}월) 스테이지 자동 집계`;
+      document.getElementById('owlSummaryDetail').innerText =
+        `${startM}월 ${getMonthMetrics(startM).rate}% · ${startM + 1}월 ${getMonthMetrics(startM + 1).rate}% · ${startM + 2}월 ${getMonthMetrics(startM + 2).rate}% → 분기 평균 ${qRate}%`;
+
+      const doneBtn = document.getElementById('owlDoneBtn');
+      doneBtn.classList.toggle('done', qObj.done);
+      doneBtn.innerText = qObj.done ? '✓ O.W.L. CLEAR (+50 XP)' : '점검 대기 중';
+
+      [
+        ['owlDate', 'date'],
+        ['owlBoggart', 'boggart'],
+        ['owlKeep', 'keep'],
+        ['owlProblem', 'problem'],
+        ['owlTry', 'tryAction'],
+        ['owlReward', 'reward']
+      ].forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (el.value !== (qObj[key] || '')) el.value = qObj[key] || '';
+      });
+    }
+
+    function renderBanquetTab(annualAvg, housePts, lvl) {
+      let totalDoneQuests = 0;
+      let totalBuddyDone = 0;
+      for (let m = 1; m <= 12; m++) {
+        totalDoneQuests += getMonthMetrics(m).done;
+        totalBuddyDone += state.months[m].buddy.filter(b => b.done).length;
+      }
+      const owlDoneCount = ['Q1', 'Q2', 'Q3', 'Q4'].filter(q => state.owl[q].done).length;
+
+      document.getElementById('bqAnnualRate').innerText = `${annualAvg}%`;
+      document.getElementById('bqHousePoints').innerText = `${housePts} PTS`;
+      document.getElementById('bqLevelText').innerText = `LV.${lvl.level} ${lvl.title}`;
+      document.getElementById('bqCompletedQuests').innerText = `${totalDoneQuests}건`;
+      document.getElementById('bqMilestones').innerText = `${owlDoneCount} / 4`;
+      document.getElementById('bqBuddySub').innerText = `O.W.L. ${owlDoneCount}회 · 버디 ${totalBuddyDone}회`;
+
+      const bq = state.banquet;
+      [
+        ['bqMvp', 'mvp'],
+        ['bqResilience', 'resilience'],
+        ['bqHouseCup', 'houseCup'],
+        ['bqSummary', 'summary'],
+        ['bqSeed2028', 'seed2028']
+      ].forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (el.value !== (bq[key] || '')) el.value = bq[key] || '';
+      });
+    }
+
+    window.onload = () => {
+      initMagicCanvas();
+      loadState();
+    };
+  </script>
+</body>
+</html>
