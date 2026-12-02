@@ -680,6 +680,49 @@
   </style>
 </head>
 <body data-house="gryffindor">
+  <!-- Top Global Bar -->
+  <header style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:#161622; border-bottom:1px solid #2a2a3e; position:sticky; top:0; z-index:100;">
+    <div style="font-weight:700; color:#d4af37; font-size:16px; letter-spacing:1px;">⚡ STRIDE 30</div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button onclick="openCloudSheet()" style="background:#2a2a3e; border:1px solid #d4af37; color:#d4af37; padding:6px 12px; border-radius:20px; font-size:13px; font-weight:600; cursor:pointer;">☁️ 동기화</button>
+    </div>
+  </header>
+
+  <!-- Onboarding Intro Screen -->
+  <div id="introModal" style="display:none; position:fixed; inset:0; background:rgba(10,10,16,0.95); z-index:9999; flex-direction:column; justify-content:center; align-items:center; padding:24px; text-align:center;">
+    <div style="max-width:360px; background:#1c1c2b; border:1px solid #d4af37; border-radius:16px; padding:28px 20px; box-shadow:0 10px 30px rgba(0,0,0,0.8);">
+      <div style="font-size:40px; margin-bottom:12px;">🏰</div>
+      <h1 style="color:#d4af37; font-size:22px; margin:0 0 10px 0; font-weight:800;">STRIDE 30</h1>
+      <p style="color:#a0a0b8; font-size:14px; line-height:1.6; margin:0 0 20px 0;">
+        작심삼일을 넘어 30일 동안<br>
+        나만의 루틴을 달성하고 캐릭터와 방을 키우는<br>
+        <strong>습관 챌린지 루프</strong>입니다.
+      </p>
+      <div style="background:#12121c; border-radius:10px; padding:12px; margin-bottom:20px; text-align:left; font-size:13px; color:#cfcfe0; line-height:1.8;">
+        ✨ 매일의 루틴 달성하고 포인트 획득<br>
+        🛡️ 나만의 마법 방 & 하우스 꾸미기<br>
+        ☁️ 상단 [동기화] 버튼으로 데이터 안전 보관
+      </div>
+      <button onclick="closeIntroModal()" style="width:100%; background:#d4af37; color:#12121c; border:none; padding:14px; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer;">
+        루틴 시작하기 →
+      </button>
+    </div>
+  </div>
+
+  <script>
+    function checkIntro() {
+      const visited = localStorage.getItem("stride30_intro_viewed");
+      if (!visited) {
+        document.getElementById("introModal").style.display = "flex";
+      }
+    }
+    function closeIntroModal() {
+      localStorage.setItem("stride30_intro_viewed", "true");
+      document.getElementById("introModal").style.display = "none";
+    }
+    window.addEventListener("DOMContentLoaded", checkIntro);
+  </script>
+
   <div class="app-shell" id="appShell">
 
     <!-- ===================================================================
