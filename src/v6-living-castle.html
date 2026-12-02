@@ -128,8 +128,13 @@
       50% { transform: scale(1.08) translateX(-10px); }
     }
 
+    @keyframes splashFadeUp {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
     /* =====================================================================
-       4-STEP ONBOARDING WIZARD OVERLAY
+       GAME TITLE SPLASH + STORY & QUESTION CHARACTER CREATOR
        ===================================================================== */
     .onboarding-overlay {
       position: absolute;
@@ -141,6 +146,120 @@
       overflow: hidden;
     }
     .onboarding-overlay.open { display: flex; }
+
+    .title-splash-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 48px 24px calc(54px + env(safe-area-inset-bottom, 0px));
+      text-align: center;
+      cursor: pointer;
+      background: #1B1612;
+    }
+    .title-splash-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      animation: bgPan 9s ease-in-out infinite;
+    }
+    .title-splash-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(20, 15, 12, 0.18) 0%, rgba(20, 15, 12, 0.25) 45%, rgba(20, 15, 12, 0.86) 100%);
+    }
+    .title-splash-content {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: splashFadeUp 0.9s ease-out both;
+    }
+
+    .magic-mirror-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 0 2px;
+    }
+    .magic-mirror-frame {
+      position: relative;
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, #F5D98E, #C69330);
+      box-shadow: 0 10px 26px rgba(90, 64, 24, 0.22);
+      animation: charFloat 3.2s ease-in-out infinite;
+    }
+    .magic-mirror-frame img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #FFF;
+      display: block;
+    }
+    .flair-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #FFF;
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+      z-index: 6;
+    }
+
+    .story-choice-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      transition: all 0.16s ease;
+      box-shadow: 0 3px 10px rgba(56, 42, 24, 0.04);
+    }
+    .story-choice-btn:hover { border-color: var(--border-strong); }
+    .story-choice-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(56, 42, 24, 0.1);
+    }
+    .story-choice-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--bg-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .story-choice-btn.active .story-choice-ico { background: #FFF; }
 
     .ob-header {
       padding: calc(13px + env(safe-area-inset-top, 0px)) 16px 10px;
@@ -455,11 +574,12 @@
     .carousel-track { display: flex; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
     .carousel-slide { width: 100%; flex-shrink: 0; padding: 1px; }
 
-    /* Immersive 16:9 Live Cinematic Routine Stage */
+    /* Vertical Stacked Quest List & Compact Live Cinema Header */
+    .quest-list-stack { display: flex; flex-direction: column; gap: 10px; }
     .routine-live-stage {
-      position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+      position: relative; width: 100%; height: 122px; border-radius: 13px; overflow: hidden;
       border: 1.5px solid var(--border-strong); background: #262220;
-      box-shadow: 0 6px 18px rgba(48, 36, 20, 0.14);
+      box-shadow: 0 5px 15px rgba(48, 36, 20, 0.12);
     }
     .routine-bg {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
@@ -541,8 +661,9 @@
     .stamp-day {
       aspect-ratio: 1 / 1; border-radius: 7px; border: 1px solid var(--border);
       background: var(--bg-soft); color: var(--text-soft); font-size: 9.5px; font-weight: 800; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
+      display: flex; align-items: center; justify-content: center; position: relative;
     }
+    .stamp-day.today { border: 2px solid var(--accent); color: var(--accent); background: #FFF; }
     .stamp-day.lit { background: linear-gradient(135deg, #D59B2E, #B77C17); border-color: #B77C17; color: #FFF; }
 
     /* =====================================================================
@@ -686,12 +807,12 @@
          4-STEP ONBOARDING WIZARD (Character + MBTI -> House/Room -> Routines)
          =================================================================== -->
     <div class="onboarding-overlay" id="onboardingOverlay">
-      <div class="ob-header">
+      <div class="ob-header" id="obHeader">
         <div class="bar-row">
-          <strong style="font-size:15px;" id="obTitle">🎩 1/4 · 내 캐릭터 & MBTI 등록</strong>
+          <strong style="font-size:14.5px;" id="obTitle">✉️ 호그와트 입학장</strong>
           <div style="display:flex; gap:5px;">
             <button class="chip" onclick="forceRefreshApp()">🔄 새로고침</button>
-            <button class="chip" onclick="skipOnboarding()">건너뛰기</button>
+            <button class="chip" onclick="skipOnboarding()">바로 입장</button>
           </div>
         </div>
         <div class="ob-progress-row" id="obProgress">
@@ -760,9 +881,12 @@
 
             <!-- Living My Character inside Room -->
             <div class="room-char-stage">
-              <div class="room-char-avatar-box" id="homeCharBox" onclick="patMyCharacter()" title="캐릭터 터치해 인사하기">
-                <div class="room-char-aura"></div>
-                <img id="roomMyCharImg" src="./assets/char-1.jpg" alt="내 캐릭터">
+              <div style="position:relative; flex-shrink:0;">
+                <div class="room-char-avatar-box" id="homeCharBox" onclick="patMyCharacter()" title="캐릭터 터치해 인사하기">
+                  <div class="room-char-aura"></div>
+                  <img id="roomMyCharImg" src="./assets/char-1.jpg" alt="내 캐릭터">
+                </div>
+                <span class="flair-badge" id="homeCharFlairBadge" style="width:26px; height:26px; font-size:13px;">🕯️</span>
               </div>
               <div class="room-speech-bubble" id="roomCharSpeech" onclick="openCharacterSheet()">
                 오늘도 작은 루틴 하나부터! ✨
@@ -776,14 +900,15 @@
           </div>
 
           <!-- Home Quick Routine & Castle Map Shortcuts -->
-          <div class="card" style="padding:10px 12px; gap:8px;">
+          <div class="card" style="padding:11px 12px; gap:8px;">
             <div class="bar-row">
               <strong style="font-size:12.5px;" id="homeQuestSummary">⚔️ 오늘의 루틴 · 0/3 완료</strong>
-              <button class="btn primary" style="padding:6px 11px; font-size:11px;" onclick="goScreen(2)">루틴 하러가기 →</button>
+              <button class="btn primary" style="padding:6px 11px; font-size:11px;" onclick="goScreen(2)">루틴 체크하러 가기 →</button>
             </div>
+            <div class="xp-rail" style="height:6px;"><div class="xp-fill" id="homeQuestBar" style="width:0%"></div></div>
             <div class="btn-pair">
-              <button class="btn" style="padding:7px 8px; font-size:11px;" onclick="goScreen(1)">🏰 기숙사 성 지도</button>
-              <button class="btn" style="padding:7px 8px; font-size:11px;" onclick="goScreen(4)">🎪 공동 광장 가기</button>
+              <button class="btn" style="padding:7px 8px; font-size:11px;" onclick="goScreen(1)">🏰 성 지도 · 이웃 방 방문</button>
+              <button class="btn" style="padding:7px 8px; font-size:11px;" onclick="goScreen(4)">🎪 공동 광장 모이기</button>
             </div>
           </div>
 
@@ -877,17 +1002,12 @@
             </div>
           </div>
 
-          <!-- Living Animated Quest Cards -->
-          <div class="quest-carousel-wrap">
-            <div class="carousel-viewport" id="questViewport">
-              <div class="carousel-track" id="questTrack"></div>
-            </div>
-            <div class="pager-bar">
-              <button class="pager-arrow" onclick="moveQuestCard(-1)">‹</button>
-              <div class="dots" id="questDots"></div>
-              <button class="pager-arrow" onclick="moveQuestCard(1)">›</button>
-            </div>
+          <div class="quest-help-strip">
+            💡 <strong>둘 다 100% 성공!</strong> 바쁜 날엔 <strong>[최소만 실천]</strong>, 다 했으면 <strong>[목표 완료]</strong>를 누르세요 (오늘 도장 자동 반영).
           </div>
+
+          <!-- Vertical Stacked Living Quest List (No awkward side-scrolling!) -->
+          <div class="quest-list-stack" id="questList"></div>
 
           <div class="card" style="padding:9px 11px;">
             <div class="bar-row">
@@ -899,66 +1019,64 @@
         </section>
 
         <!-- ===============================================================
-             SCREEN 3: MONTHLY & QUARTERLY REVIEW (CLEAR EXPLANATION OF O.W.L.)
+             SCREEN 3: AUTO STAMP BOARD & VERTICAL QUARTERLY REVIEW
              =============================================================== -->
         <section class="game-screen" id="tab-review">
-          <div class="guide-box">
-            <strong>🦉 정기 점검(O.W.L.)이 뭔가요?</strong><br>
-            해리포터의 마법사 시험에서 따온 <strong>3개월마다 하는 나의 습관 점검표</strong>예요. 매일 아래 도장판을 찍고, 분기 말에 잘한 점·방해물·다음 시도를 적으면 <strong>🎟️ 방 꾸미기 티켓 +1</strong>을 받아요!
-          </div>
-
-          <!-- 30-day Stamp Board FIRST so daily value is immediate -->
+          <!-- Auto 30-day Stamp Board -->
           <div class="card">
             <div class="bar-row">
-              <strong style="font-size:12.5px;" id="stampTitle">✨ 1월 30일 실천 도장판</strong>
+              <strong style="font-size:13px;" id="stampTitle">⚡ 1월 30일 자동 도장판</strong>
               <span class="tag-pill gold" id="stampCountBadge">0 / 30일</span>
             </div>
-            <div style="font-size:10.5px; color:var(--text-soft);">바쁜 날 최소 기준만 해도 그날 날짜를 눌러 도장을 찍으세요!</div>
+            <div class="guide-box" style="padding:7px 10px; font-size:10.5px;">
+              <strong>퀘스트에서 오늘 루틴을 완료하면 오늘 도장이 자동으로 찍혀요!</strong><br>
+              깜빡하고 놓친 지난 날짜만 직접 눌러 채우거나 취소하면 됩니다 (테두리 칸 = 오늘).
+            </div>
             <div class="stamp-grid" id="stampGrid"></div>
           </div>
 
-          <div class="seg-tabs" id="owlQuarterTabs">
-            <button class="seg-btn active" data-q="Q1" onclick="selectOwlQuarter('Q1')">1분기(3월)</button>
-            <button class="seg-btn" data-q="Q2" onclick="selectOwlQuarter('Q2')">2분기(6월)</button>
-            <button class="seg-btn" data-q="Q3" onclick="selectOwlQuarter('Q3')">3분기(9월)</button>
-            <button class="seg-btn" data-q="Q4" onclick="selectOwlQuarter('Q4')">4분기(12월)</button>
-          </div>
-
-          <div class="card">
+          <div class="card" style="gap:8px;">
             <div class="bar-row">
-              <strong style="font-size:12.5px;" id="owlRateText">1분기 평균 0%</strong>
-              <button class="btn gold" id="owlDoneBtn" style="padding:5px 10px; font-size:10.5px;" onclick="toggleOwlDone()">점검 완료 (+🎟️1)</button>
+              <strong style="font-size:13px;">🧭 3개월 분기 돌아보기</strong>
+              <span class="tag-pill">완료 시 🎟️ 티켓 +1</span>
             </div>
-            <div class="carousel-viewport" id="owlViewport">
-              <div class="carousel-track" id="owlTrack">
-                <div class="carousel-slide" style="display:flex; flex-direction:column; gap:7px;">
-                  <span class="tag-pill">1/4 · 방해물 찾기 (보가트)</span>
-                  <div style="font-size:10.5px; color:var(--text-soft);">이번 분기 루틴을 방해한 가장 큰 이유 1가지는 무엇이었나요?</div>
-                  <input type="text" class="input" id="owlDate" placeholder="점검 날짜 (예: 2027-03-31)" oninput="updateOwl('date', this.value)">
-                  <textarea class="textarea" id="owlBoggart" placeholder="예: 야근 후 피곤해서 운동화를 못 신었다 → 현관에 운동화 꺼내두기" oninput="updateOwl('boggart', this.value)"></textarea>
-                </div>
-                <div class="carousel-slide" style="display:flex; flex-direction:column; gap:7px;">
-                  <span class="tag-pill clear">2/4 · 잘한 점 & 아쉬운 점</span>
-                  <textarea class="textarea" id="owlKeep" placeholder="💚 잘해서 계속 유지할 점 (Keep)" oninput="updateOwl('keep', this.value)"></textarea>
-                  <textarea class="textarea" id="owlProblem" placeholder="🌧️ 버거워서 줄이거나 바꿀 점 (Problem)" oninput="updateOwl('problem', this.value)"></textarea>
-                </div>
-                <div class="carousel-slide" style="display:flex; flex-direction:column; gap:7px;">
-                  <span class="tag-pill gold">3/4 · 다음 분기 실험 1가지</span>
-                  <div style="font-size:10.5px; color:var(--text-soft);">다음 3개월에 딱 하나만 쉽게 바꿔본다면?</div>
-                  <textarea class="textarea" id="owlTry" placeholder="예: 주 5회 러닝 → 주 3회 + 루모스(산책 10분)으로 난이도 조정" oninput="updateOwl('tryAction', this.value)"></textarea>
-                </div>
-                <div class="carousel-slide" style="display:flex; flex-direction:column; gap:7px;">
-                  <span class="tag-pill">4/4 · 나에게 주는 작은 보상</span>
-                  <div style="font-size:10.5px; color:var(--text-soft);">3개월을 버텨낸 나를 위해 어떤 선물을 줄까요?</div>
-                  <textarea class="textarea" id="owlReward" placeholder="예: 맛있는 브런치 먹기, 새 러닝 양말 사기, 내 방 리모델링!" oninput="updateOwl('reward', this.value)"></textarea>
-                </div>
+            <div style="font-size:11px; color:var(--text-soft); line-height:1.45;">
+              3개월마다 한 번씩 잘한 점과 버거웠던 점을 돌아보고 다음 달 루틴 난이도를 편하게 조절해요.
+            </div>
+
+            <div class="seg-tabs" id="owlQuarterTabs">
+              <button class="seg-btn active" data-q="Q1" onclick="selectOwlQuarter('Q1')">1분기(3월)</button>
+              <button class="seg-btn" data-q="Q2" onclick="selectOwlQuarter('Q2')">2분기(6월)</button>
+              <button class="seg-btn" data-q="Q3" onclick="selectOwlQuarter('Q3')">3분기(9월)</button>
+              <button class="seg-btn" data-q="Q4" onclick="selectOwlQuarter('Q4')">4분기(12월)</button>
+            </div>
+
+            <div class="bar-row" style="margin-top:2px;">
+              <strong style="font-size:12px; color:var(--accent);" id="owlRateText">1분기 평균 달성률 0%</strong>
+              <input type="text" class="input" id="owlDate" style="width:138px; padding:5px 8px; font-size:11px;" placeholder="날짜 (예: 3월 31일)" oninput="updateOwl('date', this.value)">
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:7px;">
+              <div>
+                <div style="font-size:11px; font-weight:800; margin-bottom:3px;">💚 잘해서 계속 유지할 점</div>
+                <textarea class="textarea" id="owlKeep" style="min-height:46px;" placeholder="예: 바쁜 날에도 5분 최소 기준 덕분에 흐름이 안 끊겼다" oninput="updateOwl('keep', this.value)"></textarea>
+              </div>
+              <div>
+                <div style="font-size:11px; font-weight:800; margin-bottom:3px;">🌧️ 방해가 됐던 이유 & 줄일 점</div>
+                <textarea class="textarea" id="owlBoggart" style="min-height:46px;" placeholder="예: 퇴근 후 체력 방전 → 저녁 대신 아침 10분으로 옮기기" oninput="updateOwl('boggart', this.value)"></textarea>
+                <input type="hidden" id="owlProblem">
+              </div>
+              <div>
+                <div style="font-size:11px; font-weight:800; margin-bottom:3px;">🎯 다음 분기에 쉽게 바꿔볼 1가지</div>
+                <textarea class="textarea" id="owlTry" style="min-height:46px;" placeholder="예: 주 5회 운동 → 주 3회 + 산책 10분으로 부담 낮추기" oninput="updateOwl('tryAction', this.value)"></textarea>
+              </div>
+              <div>
+                <div style="font-size:11px; font-weight:800; margin-bottom:3px;">🎁 3개월 완주한 나에게 주는 선물</div>
+                <input type="text" class="input" id="owlReward" placeholder="예: 좋아하는 카페 브런치, 새 운동복, 내 방 리모델링!" oninput="updateOwl('reward', this.value)">
               </div>
             </div>
-            <div class="pager-bar">
-              <button class="pager-arrow" onclick="moveOwlCard(-1)">‹</button>
-              <div class="dots" id="owlDots"></div>
-              <button class="pager-arrow" onclick="moveOwlCard(1)">›</button>
-            </div>
+
+            <button class="btn gold" id="owlDoneBtn" onclick="toggleOwlDone()">✓ 이 분기 돌아보기 완료 (+🎟️ 티켓 1장 받기)</button>
           </div>
         </section>
 
@@ -1090,10 +1208,24 @@
     const CLOUD_AUTH_KEY = 'hogwarts_loop_cloud_auth';
 
     const CHARACTER_PRESETS = [
-      { id: 'char-1', label: '티타임 로즈', img: './assets/char-1.jpg', defaultSpeech: '따뜻한 차 한 잔과 함께 오늘 루틴 시작! ☕' },
-      { id: 'char-2', label: '기록 안경', img: './assets/char-2.jpg', defaultSpeech: '작은 기록이 쌓여 마법이 돼요 📖' },
-      { id: 'char-3', label: '허브 보태니컬', img: './assets/char-3.jpg', defaultSpeech: '오늘도 무리하지 말고 천천히 자라나요 🌿' },
-      { id: 'char-4', label: '별빛 깃펜', img: './assets/char-4.jpg', defaultSpeech: '루모스 5분만 켜도 오늘 성공! ✨' }
+      { id: 'char-1', label: '티타임 로즈', img: './assets/char-1.jpg', ico: '☕', quizText: '포근한 크림 니트를 입고 따뜻한 차를 감싸 쥔 다정한 모습', defaultSpeech: '따뜻한 차 한 잔과 함께 오늘 루틴 시작! ☕' },
+      { id: 'char-2', label: '기록 안경', img: './assets/char-2.jpg', ico: '📖', quizText: '단정한 네이비 가디건 차림으로 노트를 정리하는 차분한 모습', defaultSpeech: '작은 기록이 쌓여 마법이 돼요 📖' },
+      { id: 'char-3', label: '허브 보태니컬', img: './assets/char-3.jpg', ico: '🌿', quizText: '산뜻한 초록 가디건을 입고 작은 화분을 돌보는 해사한 모습', defaultSpeech: '오늘도 무리하지 말고 천천히 자라나요 🌿' },
+      { id: 'char-4', label: '별빛 깃펜', img: './assets/char-4.jpg', ico: '✨', quizText: '깔끔한 에메랄드 조끼 차림에 은빛 펜을 쥔 집중력 있는 모습', defaultSpeech: '바쁜 날엔 최소 기준만 해도 성공! ✨' }
+    ];
+
+    const CHARACTER_FLAIRS = [
+      { id: 'candle', ico: '🕯️', label: '황금 촛불과 따뜻한 홍차', ring: 'linear-gradient(135deg, #F6DC92, #C9912B)', border: '#E0A838', desc: '포근한 온기로 하루를 밝혀주는 황금빛 오라' },
+      { id: 'cat',    ico: '🐱', label: '새근새근 잠든 하얀 고양이', ring: 'linear-gradient(135deg, #FAD0DC, #DE86A1)', border: '#E38DA8', desc: '방구석에서 늘 내 편이 되어주는 다정한 단짝' },
+      { id: 'herb',   ico: '🌿', label: '햇살 머금은 행운의 네잎 허브', ring: 'linear-gradient(135deg, #BEEFD4, #55AD82)', border: '#5CB388', desc: '조급한 마음을 가라앉혀 주는 싱그러운 자연 오라' },
+      { id: 'moon',   ico: '🌙', label: '밤하늘 별빛 깃펜과 달빛', ring: 'linear-gradient(135deg, #C7D7FA, #698BE0)', border: '#6E90E6', desc: '밤에도 고요하게 몰입을 도와주는 푸른 별빛 오라' }
+    ];
+
+    const HOUSE_QUIZ_CHOICES = [
+      { house: 'gryffindor', ico: '🦁', title: '고민보다 일단 부딪혀보는 용기와 실행력!', sub: '작은 행동 하나로 오늘의 흐름을 깨우는 타입' },
+      { house: 'ravenclaw',  ico: '🦅', title: '매일 배우고 기록하며 차곡차곡 쌓아가는 지혜!', sub: '나만의 노트와 호기심으로 성장하는 타입' },
+      { house: 'hufflepuff', ico: '🦡', title: '무리하지 않고 내 속도로 이어가는 다정한 꾸준함!', sub: '따뜻한 안부와 성실함으로 끝까지 가는 타입' },
+      { house: 'slytherin',  ico: '🐍', title: '분명한 목표를 세우고 영리하게 이뤄내는 집중력!', sub: '선택과 집중으로 확실한 변화를 만드는 타입' }
     ];
 
     const HOUSE_META = {
@@ -1226,11 +1358,14 @@
       for (let m = 1; m <= 12; m++) months[m] = createEmptyMonth(m === 1);
       return {
         onboarded: false,
+        introCompletedV2: false,
+        introCompletedV3: false,
         wizardName: '',
         mbti: '',
         house: 'gryffindor',
         roomId: '404',
         avatarId: 'char-1',
+        flairId: 'candle',
         customAvatarImg: '',
         charSpeech: '오늘도 작은 루틴 하나부터! ✨',
         myZoneId: 'hall',
@@ -1325,7 +1460,10 @@
       const merged = {
         ...base, ...saved,
         onboarded: Boolean(saved.onboarded),
+        introCompletedV2: Boolean(saved.introCompletedV2),
+        introCompletedV3: Boolean(saved.introCompletedV3),
         avatarId: saved.avatarId || 'char-1',
+        flairId: saved.flairId || 'candle',
         customAvatarImg: saved.customAvatarImg || '',
         charSpeech: saved.charSpeech || base.charSpeech,
         myZoneId: saved.myZoneId || 'hall',
@@ -1365,31 +1503,54 @@
       previewRoomId = state.roomId || '404';
       activePlazaZone = state.myZoneId || 'hall';
       render();
-      if (!state.onboarded) startOnboarding();
+      if (!state.onboarded || !state.introCompletedV3) startOnboarding(-1);
       initCloud();
     }
 
+    function safePersistLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // QuotaExceededError guard: trim oldest remodelHistory images first so routine saves never fail
+        while (Array.isArray(state.remodelHistory) && state.remodelHistory.length > 1) {
+          state.remodelHistory.shift();
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            return;
+          } catch {}
+        }
+        state.remodelHistory = [];
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+    }
+
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      safePersistLocal();
       render();
       scheduleCloudPush();
     }
     function saveStateSilent() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      safePersistLocal();
       scheduleCloudPush();
     }
 
     /* =====================================================================
-       4-STEP ONBOARDING WIZARD (With Character Selection!)
+       GAME TITLE SPLASH (-1) -> STORY PROLOGUE (0) -> QUESTION CREATOR (1..4)
        ===================================================================== */
-    function startOnboarding() {
-      obStep = 1;
+    let splashAutoTimer = null;
+
+    function startOnboarding(initialStep = -1) {
+      clearTimeout(splashAutoTimer);
+      obStep = initialStep;
+      const existingQuests = state.months[state.activeMonth].quests || [];
       obDraft = {
         name: state.wizardName || '',
         mbti: state.mbti || '',
         house: state.house || 'gryffindor',
         roomId: state.roomId || HOUSE_META[state.house || 'gryffindor'].defaultRoom,
         avatarId: state.avatarId || 'char-1',
+        flairId: state.flairId || 'candle',
+        keepExistingQuests: state.onboarded && existingQuests.length > 0,
         selectedPresets: ['run', 'read', 'calm'],
         customRoutines: []
       };
@@ -1397,22 +1558,45 @@
       renderOnboarding();
     }
 
+    function advanceFromSplash() {
+      clearTimeout(splashAutoTimer);
+      if (obStep === -1) {
+        obStep = 0;
+        renderOnboarding();
+      }
+    }
+
     function skipOnboarding() {
+      clearTimeout(splashAutoTimer);
       state.onboarded = true;
+      state.introCompletedV2 = true;
+      state.introCompletedV3 = true;
       if (!state.wizardName) state.wizardName = '수습 마법사';
       document.getElementById('onboardingOverlay').classList.remove('open');
       saveState();
-      showToast('⚙️ 설정에서 언제든 입학 절차를 다시 할 수 있어요!');
+      showToast('⚙️ 우측 상단 설정에서 언제든 캐릭터·기숙사를 다시 고를 수 있어요!');
     }
 
-    function obPickAvatar(id) { obDraft.avatarId = id; renderOnboarding(); }
+    function obPickAvatar(id) {
+      obDraft.avatarId = id;
+      renderOnboarding();
+    }
+    function obPickFlair(fid) {
+      obDraft.flairId = fid;
+      renderOnboarding();
+    }
     function obPickMbti(m) {
       obDraft.mbti = m;
       const h = MBTI_TO_HOUSE[m];
       if (h) { obDraft.house = h; obDraft.roomId = HOUSE_META[h].defaultRoom; document.body.dataset.house = h; }
       renderOnboarding();
     }
-    function obPickHouse(h) { obDraft.house = h; obDraft.roomId = HOUSE_META[h].defaultRoom; document.body.dataset.house = h; renderOnboarding(); }
+    function obPickHouse(h) {
+      obDraft.house = h;
+      obDraft.roomId = HOUSE_META[h].defaultRoom;
+      document.body.dataset.house = h;
+      renderOnboarding();
+    }
     function obPickRoom(id) { obDraft.roomId = id; renderOnboarding(); }
     function obTogglePreset(pid) {
       obDraft.selectedPresets = obDraft.selectedPresets.includes(pid)
@@ -1431,172 +1615,292 @@
     function obRemoveCustom(id) { obDraft.customRoutines = obDraft.customRoutines.filter(x => x.id !== id); renderOnboarding(); }
 
     function finishOnboarding() {
+      clearTimeout(splashAutoTimer);
       state.wizardName = obDraft.name.trim() || '수습 마법사';
       state.mbti = obDraft.mbti;
       state.house = obDraft.house;
       state.roomId = obDraft.roomId;
       state.avatarId = obDraft.avatarId;
+      state.flairId = obDraft.flairId || 'candle';
       const charPreset = CHARACTER_PRESETS.find(c => c.id === state.avatarId);
       if (charPreset) state.charSpeech = charPreset.defaultSpeech;
       state.onboarded = true;
+      state.introCompletedV2 = true;
+      state.introCompletedV3 = true;
 
-      const chosen = [
-        ...ROUTINE_PRESETS.filter(p => obDraft.selectedPresets.includes(p.id)),
-        ...obDraft.customRoutines
-      ];
-      if (chosen.length > 0) {
-        state.months[state.activeMonth].quests = chosen.map((p, idx) => ({
-          id: Date.now() + idx, category: p.category, name: p.name, lumos: p.lumos,
-          target: p.target || 12, actual: 0, status: 'pending',
-          weeks: ['pending','pending','pending','pending'], boggartNote: ''
-        }));
+      if (!obDraft.keepExistingQuests) {
+        const chosen = [
+          ...ROUTINE_PRESETS.filter(p => obDraft.selectedPresets.includes(p.id)),
+          ...obDraft.customRoutines
+        ];
+        if (chosen.length > 0) {
+          state.months[state.activeMonth].quests = chosen.map((p, idx) => ({
+            id: Date.now() + idx, category: p.category, name: p.name, lumos: p.lumos,
+            target: p.target || 12, actual: 0, status: 'pending',
+            weeks: ['pending','pending','pending','pending'], boggartNote: ''
+          }));
+        }
       }
       activeFloorHouse = state.house;
       previewRoomId = state.roomId;
       document.getElementById('onboardingOverlay').classList.remove('open');
       goScreen(0);
       saveState();
-      showToast(`🏰 ${HOUSE_META[state.house].icon} ${HOUSE_META[state.house].ko} ${state.roomId}호 입학을 환영합니다!`);
+      showToast(`🏰 ${HOUSE_META[state.house].icon} ${HOUSE_META[state.house].ko} ${state.roomId}호에 도착했어요!`);
     }
 
     function renderOnboarding() {
+      clearTimeout(splashAutoTimer);
       document.body.dataset.house = obDraft.house;
-      const titles = [
-        '🎩 1/4 · 내 캐릭터 & MBTI 등록',
-        '🏰 2/4 · 기숙사 배정 & 호실 선택',
-        '📜 3/4 · 이번 달 기본 루틴 선택',
-        '✨ 4/4 · 2027 입학증 확인'
-      ];
-      document.getElementById('obTitle').innerText = titles[obStep - 1];
-      document.querySelectorAll('#obProgress .ob-prog-seg').forEach((s, i) => s.classList.toggle('done', i < obStep));
+      const header = document.getElementById('obHeader');
+      const progRow = document.getElementById('obProgress');
+      const body = document.getElementById('obBody');
+      const footer = document.getElementById('obFooter');
 
-      const body = document.getElementById('obBody'), footer = document.getElementById('obFooter');
-      const h = HOUSE_META[obDraft.house];
-      const chosenChar = CHARACTER_PRESETS.find(c => c.id === obDraft.avatarId) || CHARACTER_PRESETS[0];
-
-      if (obStep === 1) {
+      // Scene -1: Pure Game Main Title Cover (auto advances after 2.4s or on tap!)
+      if (obStep === -1) {
+        header.style.display = 'none';
+        footer.style.display = 'none';
+        body.style.padding = '0';
         body.innerHTML = `
-          <div>
-            <div style="font-size:11.5px; font-weight:800; margin-bottom:6px;">① 내 마법사 캐릭터 선택 (성·방·퀘스트·광장에 등장!)</div>
-            <div class="char-picker-grid">
-              ${CHARACTER_PRESETS.map(c => `
-                <button class="char-opt ${obDraft.avatarId===c.id?'active':''}" onclick="obPickAvatar('${c.id}')">
-                  <img src="${c.img}" alt="${c.label}">
-                  <span>${c.label}</span>
-                </button>
-              `).join('')}
+          <div class="title-splash-stage" onclick="advanceFromSplash()">
+            <img src="./assets/castle-banner.jpg" alt="호그와트 30 메인 타이틀" class="title-splash-bg">
+            <div class="title-splash-scrim"></div>
+            <div class="title-splash-content">
+              <span style="padding:4px 12px; border-radius:999px; background:rgba(255,244,214,0.2); border:1px solid rgba(255,224,148,0.65); color:#FFE9B5; font-size:10.5px; font-weight:800; letter-spacing:1.2px;">HOGWARTS LOOP · 30 DAYS</span>
+              <div style="font-family:'Noto Serif KR', serif; font-size:31px; font-weight:700; color:#FFF9EC; letter-spacing:0.5px; text-shadow:0 6px 24px rgba(0,0,0,0.55);">🏰 호그와트 30</div>
+              <p style="color:#EDE2CE; font-size:13px; line-height:1.55; max-width:280px;">
+                완벽하지 않아도 괜찮은 마법 기숙사에서<br>나만의 캐릭터와 방을 가꾸는 30일 여정
+              </p>
+              <span style="margin-top:14px; font-size:11px; color:rgba(255,240,205,0.78); font-weight:700;">✨ 잠시 후 입학장이 열립니다 (터치해 바로 시작)</span>
             </div>
-          </div>
-          <div>
-            <div style="font-size:11.5px; font-weight:800; margin-bottom:5px;">② 마법사 닉네임</div>
-            <input type="text" class="input" id="obNameInp" value="${escapeHtml(obDraft.name)}" placeholder="예: 사자 / 지수 / 해리" oninput="obDraft.name=this.value">
-          </div>
-          <div>
-            <div style="font-size:11.5px; font-weight:800; margin-bottom:5px;">③ 내 MBTI 선택 (기숙사 자동 추천)</div>
-            <div class="mbti-grid">
-              ${ALL_MBTIS.map(m => `<button class="mbti-btn ${obDraft.mbti===m?'active':''}" onclick="obPickMbti('${m}')">${m}</button>`).join('')}
-            </div>
-          </div>
-          <div class="lumos-box" style="font-size:11px;">
-            ${obDraft.mbti
-              ? `🎩 배정 모자 추천: <strong>${obDraft.mbti} → ${h.icon} ${h.ko}</strong> (${h.values})`
-              : `💡 MBTI를 고르면 어울리는 기숙사가 자동 선택돼요. 다음 단계에서 변경도 가능해요!`}
           </div>
         `;
-        footer.innerHTML = `<button class="btn primary" style="flex:1;" onclick="obStep=2; renderOnboarding();">다음: 기숙사 & 호실 선택 →</button>`;
-      } else if (obStep === 2) {
-        const floorRooms = CASTLE_ROOMS.filter(r => r.house === obDraft.house && !r.isCommon);
+        splashAutoTimer = setTimeout(advanceFromSplash, 2400);
+        return;
+      }
+
+      header.style.display = 'flex';
+      footer.style.display = 'flex';
+      body.style.padding = '14px 16px';
+
+      const titles = {
+        0: '✉️ 도착한 입학 편지',
+        1: '🪞 마법 거울의 첫 번째 질문',
+        2: '🪄 마법 거울의 두 번째 질문',
+        3: '🎩 배정 모자의 속삭임',
+        4: '🗝️ 내 기숙사 방 열쇠 받기'
+      };
+      document.getElementById('obTitle').innerText = titles[obStep] || titles[0];
+      progRow.style.display = obStep === 0 ? 'none' : 'grid';
+      document.querySelectorAll('#obProgress .ob-prog-seg').forEach((s, i) => s.classList.toggle('done', i < obStep));
+
+      const h = HOUSE_META[obDraft.house];
+      const chosenChar = CHARACTER_PRESETS.find(c => c.id === obDraft.avatarId) || CHARACTER_PRESETS[0];
+      const chosenFlair = CHARACTER_FLAIRS.find(f => f.id === obDraft.flairId) || CHARACTER_FLAIRS[0];
+
+      // Scene 0: Natural Game World Story Letter (No numbered manual!)
+      if (obStep === 0) {
         body.innerHTML = `
-          <div class="card" style="padding:11px; background:var(--accent-soft); border-color:var(--accent);">
-            <div class="bar-row">
-              <strong style="font-size:14.5px; color:var(--accent);">${h.icon} ${h.ko} (${h.floor}) 배정!</strong>
-              <span class="tag-pill">${obDraft.mbti || '직접 선택'}</span>
+          <div style="position:relative; width:100%; height:175px; border-radius:18px; overflow:hidden; border:1.5px solid var(--border-strong); box-shadow:var(--shadow);">
+            <img src="./assets/zone-hall.jpg" alt="대강당" style="width:100%; height:100%; object-fit:cover; display:block;">
+            <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(22,18,14,0.08) 0%, rgba(22,18,14,0.68) 100%); display:flex; align-items:flex-end; padding:14px;">
+              <div style="color:#FFF9EC; font-size:14.5px; font-weight:800; line-height:1.4;">🦉 부엉이가 창가에 내려놓고 간<br>따뜻한 기숙사 초대장</div>
             </div>
-            <div style="font-size:11px; color:var(--text-main);">${h.values} · 우등생 칭호: <strong>${h.honor}</strong></div>
           </div>
-          <div class="house-filter-row">
-            ${Object.entries(HOUSE_META).map(([k, v]) => `<button class="house-tab ${obDraft.house===k?'active':''}" onclick="obPickHouse('${k}')">${v.icon} ${v.ko.slice(0,3)}</button>`).join('')}
+
+          <div class="card" style="padding:16px; gap:11px; background:#FFFDF8; border-color:#E4D4B5; line-height:1.68; font-size:12.5px; color:var(--text-main);">
+            <p>반가워요, 새로운 마법사님! 이곳은 거창한 다짐 대신 <strong>매일의 작은 불빛</strong>을 모아가는 호그와트 기숙사예요.</p>
+            <p>유난히 바쁘고 지치는 날엔 <strong>5분짜리 최소 실천</strong>만 해도 오늘의 마법은 100% 성공으로 기록돼요. 컨디션이 힘든 날엔 <strong>투명망토</strong>를 덮고 마음 편히 쉬어가도 괜찮답니다.</p>
+            <p>하루하루 루틴을 지킬 때마다 모이는 티켓으로 <strong>나만의 1인실 방</strong>을 원하는 풍경으로 바꿀 수 있고, 대강당과 운동장에서 친구들과 인사도 나눌 수 있어요.</p>
+            <p style="color:var(--accent); font-weight:800;">자, 먼저 마법 거울 앞에 서서 이곳에서 살아갈 당신의 모습을 비춰볼까요?</p>
           </div>
+        `;
+        footer.innerHTML = state.onboarded
+          ? `
+            <button class="btn" onclick="skipOnboarding()">🏠 기존 방으로</button>
+            <button class="btn gold" style="flex:1;" onclick="obStep=1; renderOnboarding();">🪞 마법 거울 앞에 서기 →</button>
+          `
+          : `<button class="btn gold" style="flex:1; padding:12px; font-size:13px;" onclick="obStep=1; renderOnboarding();">🪞 마법 거울 앞에 서기 →</button>`;
+      }
+      // Scene 1: Question 1 -> Shapes Character Appearance in Live Magic Mirror
+      else if (obStep === 1) {
+        body.innerHTML = `
+          <div class="magic-mirror-wrap">
+            <div class="magic-mirror-frame" style="background:${chosenFlair.ring};">
+              <img src="${chosenChar.img}" alt="마법 거울 속 모습">
+            </div>
+            <span style="font-size:11px; color:var(--text-soft); font-weight:700;">선택에 따라 거울 속 내 모습이 깨어납니다</span>
+          </div>
+
+          <div style="text-align:center; font-size:14px; font-weight:800; line-height:1.45; padding:0 4px;">
+            "기숙사 창가에 앉아 쉬고 있는 당신은<br>어떤 분위기를 닮았나요?"
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            ${CHARACTER_PRESETS.map(c => `
+              <button class="story-choice-btn ${obDraft.avatarId===c.id?'active':''}" onclick="obPickAvatar('${c.id}')">
+                <span class="story-choice-ico">${c.ico}</span>
+                <div style="min-width:0;">
+                  <div style="font-size:12px; font-weight:800; line-height:1.35;">${c.quizText}</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+        footer.innerHTML = `
+          <button class="btn" onclick="obStep=0; renderOnboarding();">← 편지</button>
+          <button class="btn primary" style="flex:1;" onclick="obStep=2; renderOnboarding();">이 모습으로 다음 질문 →</button>
+        `;
+      }
+      // Scene 2: Question 2 -> Equips Magical Aura & Companion Flair onto Character
+      else if (obStep === 2) {
+        body.innerHTML = `
+          <div class="magic-mirror-wrap">
+            <div class="magic-mirror-frame" style="background:${chosenFlair.ring};">
+              <img src="${chosenChar.img}" alt="내 캐릭터">
+              <span class="flair-badge" style="border-color:${chosenFlair.border};">${chosenFlair.ico}</span>
+            </div>
+            <span style="font-size:11px; color:var(--accent); font-weight:800;">✨ ${chosenFlair.desc}</span>
+          </div>
+
+          <div style="text-align:center; font-size:14px; font-weight:800; line-height:1.45;">
+            "30일 동안 내 방에서 함께 지낼<br>마법 단짝과 오라를 골라볼까요?"
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            ${CHARACTER_FLAIRS.map(f => `
+              <button class="story-choice-btn ${obDraft.flairId===f.id?'active':''}" onclick="obPickFlair('${f.id}')">
+                <span class="story-choice-ico">${f.ico}</span>
+                <div style="min-width:0;">
+                  <div style="font-size:12.5px; font-weight:800;">${f.label}</div>
+                  <div style="font-size:10.5px; color:var(--text-soft);">${f.desc}</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+        footer.innerHTML = `
+          <button class="btn" onclick="obStep=1; renderOnboarding();">← 이전</button>
+          <button class="btn primary" style="flex:1;" onclick="obStep=3; renderOnboarding();">배정 모자 쓰러 가기 →</button>
+        `;
+      }
+      // Scene 3: Question 3 -> Sorting Hat Story Question (with optional MBTI match)
+      else if (obStep === 3) {
+        body.innerHTML = `
+          <div class="magic-mirror-wrap">
+            <div class="magic-mirror-frame" style="width:88px; height:88px; background:${chosenFlair.ring};">
+              <img src="${chosenChar.img}" alt="내 캐릭터">
+              <span class="flair-badge" style="border-color:${chosenFlair.border};">${h.icon}</span>
+            </div>
+            <span class="tag-pill">${h.icon} 현재 배정 모자의 느낌: ${h.ko} (${h.floor})</span>
+          </div>
+
+          <div style="text-align:center; font-size:13.5px; font-weight:800; line-height:1.45;">
+            "나만의 습관을 이어갈 때,<br>당신의 마음을 가장 움직이는 힘은 무엇인가요?"
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            ${HOUSE_QUIZ_CHOICES.map(ch => `
+              <button class="story-choice-btn ${obDraft.house===ch.house?'active':''}" onclick="obPickHouse('${ch.house}')">
+                <span class="story-choice-ico">${ch.ico}</span>
+                <div style="min-width:0;">
+                  <div style="font-size:12px; font-weight:800;">${ch.title}</div>
+                  <div style="font-size:10.5px; color:var(--text-soft);">${ch.sub}</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+
+          <details style="background:#FFF; border:1px solid var(--border); border-radius:12px; padding:8px 11px; font-size:11px;">
+            <summary style="cursor:pointer; font-weight:800; color:var(--text-soft);">💡 내 MBTI로 자동 추천받고 싶다면? ${obDraft.mbti ? `(선택됨: ${obDraft.mbti})` : ''}</summary>
+            <div class="mbti-grid" style="margin-top:8px;">
+              ${ALL_MBTIS.map(m => `<button class="mbti-btn ${obDraft.mbti===m?'active':''}" onclick="obPickMbti('${m}')">${m}</button>`).join('')}
+            </div>
+          </details>
+        `;
+        footer.innerHTML = `
+          <button class="btn" onclick="obStep=2; renderOnboarding();">← 이전</button>
+          <button class="btn gold" style="flex:1;" onclick="obStep=4; renderOnboarding();">${h.icon} ${h.ko} 배정 확정 →</button>
+        `;
+      }
+      // Scene 4: Final Dorm Key + Name + Gentle First Routines
+      else {
+        const floorRooms = CASTLE_ROOMS.filter(r => r.house === obDraft.house && !r.isCommon);
+        const existingQuests = state.months[state.activeMonth].quests || [];
+        body.innerHTML = `
+          <div class="card" style="padding:13px; background:#FFFDF8; border-color:var(--gold); gap:9px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div class="magic-mirror-frame" style="width:68px; height:68px; flex-shrink:0; background:${chosenFlair.ring}; animation:none;">
+                <img src="${chosenChar.img}" alt="완성된 내 캐릭터">
+                <span class="flair-badge" style="width:24px; height:24px; font-size:12px; border-color:${chosenFlair.border};">${chosenFlair.ico}</span>
+              </div>
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:14px; font-weight:800; color:var(--accent);">${h.icon} ${h.ko} (${h.floor}) 배정 완료!</div>
+                <div style="font-size:11px; color:var(--text-soft); margin-top:2px;">단짝: ${chosenFlair.label}</div>
+                <input type="text" class="input" style="margin-top:6px; padding:6px 9px; font-size:12px;" value="${escapeHtml(obDraft.name)}" placeholder="불리고 싶은 마법사 이름을 적어주세요" oninput="obDraft.name=this.value">
+              </div>
+            </div>
+          </div>
+
           <div>
-            <div style="font-size:11.5px; font-weight:800; margin-bottom:5px;">🏰 성 단면도에서 내 1인실 호실 선택</div>
+            <div style="font-size:11.5px; font-weight:800; margin-bottom:5px;">🗝️ 성에서 머물 내 1인실 호실을 골라주세요</div>
             <div class="castle-frame">
               <div class="castle-aspect">
                 <img src="./assets/castle-map.jpg" alt="성 단면도" class="castle-img">
                 ${floorRooms.map(r => `<div class="room-hotspot ${obDraft.roomId===r.id?'is-mine':''}" style="left:${r.l}%; top:${r.t}%; width:${r.w}%; height:${r.h}%;" onclick="obPickRoom('${r.id}')"><span class="room-dot">${r.id}</span></div>`).join('')}
               </div>
             </div>
-          </div>
-          <div class="room-pill-grid" style="grid-template-columns:repeat(${Math.min(4, floorRooms.length)}, 1fr);">
-            ${floorRooms.map(r => `<button class="room-pill-btn ${obDraft.roomId===r.id?'mine':''}" onclick="obPickRoom('${r.id}')">${r.id}호${obDraft.roomId===r.id?' ★':''}</button>`).join('')}
-          </div>
-        `;
-        footer.innerHTML = `
-          <button class="btn" onclick="obStep=1; renderOnboarding();">← 이전</button>
-          <button class="btn primary" style="flex:1;" onclick="obStep=3; renderOnboarding();">다음: 기본 루틴 고르기 →</button>
-        `;
-      } else if (obStep === 3) {
-        const total = obDraft.selectedPresets.length + obDraft.customRoutines.length;
-        body.innerHTML = `
-          <div class="bar-row">
-            <span style="font-size:12px; font-weight:800;">이번 달 함께할 기본 루틴 선택</span>
-            <span class="tag-pill gold">${total}개 선택</span>
-          </div>
-          <div style="display:flex; flex-direction:column; gap:6px;">
-            ${ROUTINE_PRESETS.map(p => {
-              const sel = obDraft.selectedPresets.includes(p.id);
-              return `
-                <button class="preset-card ${sel?'selected':''}" onclick="obTogglePreset('${p.id}')">
-                  <div style="min-width:0;">
-                    <div style="font-size:12px; font-weight:800;">${p.name}</div>
-                    <div style="font-size:10.5px; color:var(--text-soft);">🕯️ 바쁜 날 최소 기준: ${p.lumos}</div>
-                  </div>
-                  <span class="preset-check">✓</span>
-                </button>
-              `;
-            }).join('')}
-            ${obDraft.customRoutines.map(c => `
-              <div class="preset-card selected" style="cursor:default;">
-                <div style="min-width:0;">
-                  <div style="font-size:12px; font-weight:800;">✨ ${escapeHtml(c.name)}</div>
-                  <div style="font-size:10.5px; color:var(--text-soft);">🕯️ 바쁜 날 최소 기준: ${escapeHtml(c.lumos)}</div>
-                </div>
-                <button class="btn danger" style="padding:3px 7px; font-size:10px;" onclick="obRemoveCustom(${c.id})">삭제</button>
-              </div>
-            `).join('')}
-          </div>
-          <div style="background:#FFF; border:1px dashed var(--border-strong); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:6px;">
-            <strong style="font-size:11.5px;">+ 나만의 루틴 직접 추가</strong>
-            <input type="text" id="obCustomName" class="input" placeholder="예: 주 3회 필라테스 / 그림 1장">
-            <input type="text" id="obCustomLumos" class="input" placeholder="바쁜 날 최소 기준 (예: 매트 펴고 스트레칭 3분)">
-            <button class="btn" onclick="obAddCustomRoutine()">목록에 추가</button>
-          </div>
-        `;
-        footer.innerHTML = `
-          <button class="btn" onclick="obStep=2; renderOnboarding();">← 이전</button>
-          <button class="btn primary" style="flex:1;" onclick="obStep=4; renderOnboarding();">다음: 입학증 확인 →</button>
-        `;
-      } else {
-        body.innerHTML = `
-          <div class="card" style="padding:15px; gap:10px; text-align:center; border-color:var(--gold); background:#FFFDF8;">
-            <div style="display:flex; justify-content:center; align-items:center; gap:12px;">
-              <img src="${chosenChar.img}" alt="내 캐릭터" style="width:74px; height:74px; border-radius:50%; object-fit:cover; border:3px solid var(--accent); box-shadow:0 6px 16px rgba(0,0,0,0.14);">
-              <div style="text-align:left;">
-                <strong style="font-size:16px;">${escapeHtml(obDraft.name.trim() || '수습 마법사')}</strong>
-                <div style="font-size:11.5px; color:var(--accent); font-weight:800;">${h.icon} ${h.ko} · ${obDraft.roomId}호</div>
-                <div style="font-size:10.5px; color:var(--text-soft);">${obDraft.mbti || '자유 배정'} · ${chosenChar.label}</div>
-              </div>
+            <div class="room-pill-grid" style="margin-top:6px; grid-template-columns:repeat(${Math.min(4, floorRooms.length)}, 1fr);">
+              ${floorRooms.map(r => `<button class="room-pill-btn ${obDraft.roomId===r.id?'mine':''}" onclick="obPickRoom('${r.id}')">${r.id}호${obDraft.roomId===r.id?' ★':''}</button>`).join('')}
             </div>
-            <img src="${h.starterImg}" alt="기본 방" style="width:100%; max-height:165px; object-fit:cover; border-radius:14px; border:1.5px solid var(--border);">
-            <div class="lumos-box" style="text-align:left; font-size:11px; line-height:1.55;">
-              • 등록 루틴: <strong>${obDraft.selectedPresets.length + obDraft.customRoutines.length}개</strong> (라이브 캐릭터 모션 지원)<br>
-              • 안전장치: <strong>🧥 투명망토(월 2회 공식 휴식권)</strong> + <strong>🎟️ 방 리모델링 티켓 1장</strong><br>
-              • 성 이웃들에게 <strong>방문 요청</strong>을 보내고 <strong>공동 광장</strong>에서 함께 모여보세요!
+          </div>
+
+          <div class="card" style="padding:11px; gap:7px;">
+            <div class="bar-row">
+              <strong style="font-size:12px;">🌱 첫 달 함께할 루틴</strong>
+              ${existingQuests.length ? `
+                <button class="chip ${obDraft.keepExistingQuests?'synced':''}" onclick="obDraft.keepExistingQuests=!obDraft.keepExistingQuests; renderOnboarding();">
+                  ${obDraft.keepExistingQuests ? `✓ 기존 루틴(${existingQuests.length}개) 유지` : '새로 고르기'}
+                </button>
+              ` : ''}
+            </div>
+            <div style="display:flex; flex-direction:column; gap:5px; ${obDraft.keepExistingQuests?'opacity:0.45; pointer-events:none;':''}">
+              ${ROUTINE_PRESETS.slice(0, 4).map(p => {
+                const sel = obDraft.selectedPresets.includes(p.id);
+                return `
+                  <button class="preset-card ${sel?'selected':''}" style="padding:8px 10px;" onclick="obTogglePreset('${p.id}')">
+                    <div style="min-width:0;">
+                      <div style="font-size:11.5px; font-weight:800;">${p.name}</div>
+                      <div style="font-size:10px; color:var(--text-soft);">🕯️ 최소 기준: ${p.lumos}</div>
+                    </div>
+                    <span class="preset-check">✓</span>
+                  </button>
+                `;
+              }).join('')}
+              ${obDraft.customRoutines.map(c => `
+                <div class="preset-card selected" style="padding:8px 10px; cursor:default;">
+                  <div style="min-width:0;">
+                    <div style="font-size:11.5px; font-weight:800;">✨ ${escapeHtml(c.name)}</div>
+                    <div style="font-size:10px; color:var(--text-soft);">🕯️ 최소 기준: ${escapeHtml(c.lumos)}</div>
+                  </div>
+                  <button class="btn danger" style="padding:3px 7px; font-size:10px;" onclick="obRemoveCustom(${c.id})">삭제</button>
+                </div>
+              `).join('')}
+              <details style="margin-top:3px;">
+                <summary style="cursor:pointer; font-size:11px; font-weight:800; color:var(--text-soft);">+ 나만의 루틴 직접 적어 넣기</summary>
+                <div style="display:flex; flex-direction:column; gap:5px; margin-top:6px;">
+                  <input type="text" id="obCustomName" class="input" placeholder="목표 (예: 매일 30분 독서)">
+                  <input type="text" id="obCustomLumos" class="input" placeholder="바쁜 날 최소 기준 (예: 책 1쪽 펼치기)">
+                  <button class="btn" onclick="obAddCustomRoutine()">추가</button>
+                </div>
+              </details>
             </div>
           </div>
         `;
         footer.innerHTML = `
           <button class="btn" onclick="obStep=3; renderOnboarding();">← 이전</button>
-          <button class="btn gold" style="flex:1;" onclick="finishOnboarding()">🏰 호그와트 30 입학 완료!</button>
+          <button class="btn gold" style="flex:1;" onclick="finishOnboarding()">🏰 ${obDraft.roomId}호 내 방으로 입장하기!</button>
         `;
       }
     }
@@ -2001,6 +2305,14 @@
         </div>
         <button class="btn" onclick="document.getElementById('charFileInput').click()">📷 내 사진으로 캐릭터 설정</button>
         <div>
+          <div style="font-size:11.5px; font-weight:800; margin-bottom:5px;">🪄 내 마법 단짝 & 오라</div>
+          <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px;">
+            ${CHARACTER_FLAIRS.map(f => `
+              <button class="chip ${state.flairId===f.id?'synced':''}" style="height:32px; justify-content:center;" onclick="selectCharacterFlair('${f.id}')">${f.ico} ${f.label.split(' ').slice(-2).join(' ')}</button>
+            `).join('')}
+          </div>
+        </div>
+        <div>
           <div style="font-size:11.5px; font-weight:800; margin-bottom:4px;">💬 내 캐릭터 상태 말풍선</div>
           <input type="text" class="input" id="charSpeechInput" value="${escapeHtml(state.charSpeech)}" placeholder="지금 하고 있는 루틴이나 기분을 적어보세요">
         </div>
@@ -2017,6 +2329,11 @@
     function selectCharacterPreset(id) {
       state.avatarId = id;
       state.customAvatarImg = '';
+      saveState();
+      openCharacterSheet();
+    }
+    function selectCharacterFlair(fid) {
+      state.flairId = fid;
       saveState();
       openCharacterSheet();
     }
@@ -2184,15 +2501,17 @@
       }
     }
 
-    function changeMonth(m) { state.activeMonth = Number(m); questCardIdx = 0; saveState(); }
+    function changeMonth(m) { state.activeMonth = Number(m); saveState(); }
     function toggleCloak() {
       const mData = state.months[state.activeMonth];
+      const today = Math.min(30, new Date().getDate());
       if (mData.cloakUsedCount > 0) {
         mData.cloakUsedCount = 0;
         showToast('✨ 투명망토를 벗고 일반 모드로 돌아왔어요.');
       } else {
         mData.cloakUsedCount = 1;
-        showToast('🧥 투명망토 활성화! 죄책감 없이 공식 휴식 중이에요.');
+        if (!mData.stamps.includes(today)) mData.stamps.push(today);
+        showToast('🧥 투명망토 활성화! 오늘 도장도 공식 휴식으로 자동 보호되었어요.');
       }
       saveState();
     }
@@ -2200,14 +2519,23 @@
     function toggleStatus(qid, next) {
       const mData = state.months[state.activeMonth], q = mData.quests.find(x => x.id === qid);
       if (!q) return;
-      q.status = q.status === next ? 'pending' : next;
+      const prev = q.status;
+      q.status = prev === next ? 'pending' : next;
+      const today = Math.min(30, new Date().getDate());
+      const curWeek = Math.min(3, Math.floor((today - 1) / 7));
+
       if (q.status !== 'pending') {
         celebratingQuestId = qid;
-        if (q.actual === 0) q.actual = 1;
-        const today = Math.min(30, new Date().getDate());
+        if (prev === 'pending') q.actual = Math.min(31, (q.actual || 0) + 1);
+        q.weeks[curWeek] = q.status;
         if (!mData.stamps.includes(today)) mData.stamps.push(today);
-        showToast(q.status === 'lumos' ? '🕯️ 바쁜 날 최소 기준만 해도 오늘 100% 성공!' : '✨ 오늘 목표를 완벽하게 달성했어요! 🎉');
+        showToast(q.status === 'lumos' ? '🕯️ 최소 실천 완료! 오늘 도장판에도 자동 기록되었어요!' : '✨ 오늘 목표 완료! 도장판에도 자동 기록되었어요! 🎉');
         setTimeout(() => { celebratingQuestId = null; renderQuestDeck(); }, 2200);
+      } else {
+        if (prev !== 'pending' && q.actual > 0) q.actual -= 1;
+        q.weeks[curWeek] = 'pending';
+        const anyDone = mData.quests.some(x => x.status !== 'pending') || mData.cloakUsedCount > 0;
+        if (!anyDone) mData.stamps = mData.stamps.filter(d => d !== today);
       }
       checkAllClearReward(mData); saveState();
     }
@@ -2218,40 +2546,24 @@
       const ord = ['pending','lumos','full']; q.weeks[w] = ord[(ord.indexOf(q.weeks[w]) + 1) % 3];
       saveState();
     }
-    function updateBoggartNote(qid, val) { const q = state.months[state.activeMonth].quests.find(x => x.id === qid); if (!q) return; q.boggartNote = val; saveStateSilent(); }
     function deleteQuest(qid) {
       const mData = state.months[state.activeMonth];
       mData.quests = mData.quests.filter(x => x.id !== qid);
-      questCardIdx = Math.max(0, Math.min(questCardIdx, mData.quests.length - 1));
       saveState(); showToast('루틴을 삭제했어요.');
     }
 
-    function moveQuestCard(d) { const len = Math.max(1, state.months[state.activeMonth].quests.length); questCardIdx = (questCardIdx + d + len) % len; syncQuestCarousel(); }
-    function goQuestCard(i) { questCardIdx = i; syncQuestCarousel(); }
-    function syncQuestCarousel() {
-      const len = Math.max(1, state.months[state.activeMonth].quests.length);
-      questCardIdx = Math.max(0, Math.min(questCardIdx, len - 1));
-      document.getElementById('questTrack').style.transform = `translateX(-${questCardIdx * 100}%)`;
-      document.querySelectorAll('#questDots .dot').forEach((d, i) => d.classList.toggle('active', i === questCardIdx));
-    }
-
     /* Review & Plaza Tab helpers */
-    function selectOwlQuarter(q) { state.activeOwlQuarter = q; owlCardIdx = 0; saveState(); }
+    function selectOwlQuarter(q) { state.activeOwlQuarter = q; saveState(); }
     function updateOwl(k, v) { state.owl[state.activeOwlQuarter][k] = v; saveStateSilent(); }
     function toggleOwlDone() {
       const o = state.owl[state.activeOwlQuarter]; o.done = !o.done;
-      if (o.done) { state.remodelTickets = (state.remodelTickets || 0) + 1; showToast(`🦉 ${state.activeOwlQuarter} 정기 점검 완료! 리모델링 티켓 +1`); }
+      if (o.done) { state.remodelTickets = (state.remodelTickets || 0) + 1; showToast(`🎉 ${state.activeOwlQuarter} 돌아보기 완료! 방 꾸미기 티켓 +1`); }
       saveState();
-    }
-    function moveOwlCard(d) { owlCardIdx = (owlCardIdx + d + 4) % 4; setOwlCard(owlCardIdx); }
-    function setOwlCard(i) {
-      owlCardIdx = Math.max(0, Math.min(3, i));
-      document.getElementById('owlTrack').style.transform = `translateX(-${owlCardIdx * 100}%)`;
-      document.querySelectorAll('#owlDots .dot').forEach((d, idx) => d.classList.toggle('active', idx === owlCardIdx));
     }
     function toggleStamp(day) {
       const s = state.months[state.activeMonth].stamps, i = s.indexOf(day);
-      if (i >= 0) s.splice(i, 1); else s.push(day);
+      if (i >= 0) { s.splice(i, 1); showToast(`${day}일 도장을 취소했어요.`); }
+      else { s.push(day); showToast(`✨ ${day}일 놓친 도장을 채웠어요!`); }
       saveState();
     }
     function setHallTab(i) {
@@ -2259,7 +2571,17 @@
       document.querySelectorAll('#hallTabs .seg-btn').forEach((b, idx) => b.classList.toggle('active', idx === hallIdx));
       [0,1,2].forEach(n => { document.getElementById(`plazaSub${n}`).style.display = (n === hallIdx) ? 'flex' : 'none'; });
     }
-    function updateBuddyMeta(k, v) { state.months[state.activeMonth][k] = v; saveStateSilent(); renderCastle(); }
+    function updateBuddyMeta(k, v) {
+      const mData = state.months[state.activeMonth];
+      mData[k] = v;
+      if (k === 'buddyPartnerRoom') {
+        const res = DEFAULT_NEIGHBORS.find(n => n.roomId === v);
+        if (res) mData.buddyPartnerName = res.name;
+        saveState();
+        return;
+      }
+      saveStateSilent(); renderCastle();
+    }
     function updateBuddyNote(i, v) { state.months[state.activeMonth].buddy[i].note = v; saveStateSilent(); }
     function toggleBuddy(i) { const b = state.months[state.activeMonth].buddy[i]; b.done = !b.done; saveState(); if (b.done) showToast(`🤝 ${i+1}차 버디 체크인 완료!`); }
     function updateBanquet(k, v) { state.banquet[k] = v; saveStateSilent(); }
@@ -2382,13 +2704,14 @@
         </div>
         <button class="btn primary" onclick="applySettings()">프로필 저장</button>
         <div class="btn-pair">
-          <button class="btn gold" onclick="closeSheet(); startOnboarding();">🎩 입학 절차 다시 하기</button>
-          <button class="btn" onclick="closeSheet(); openCharacterSheet();">👤 캐릭터 변경</button>
+          <button class="btn gold" onclick="closeSheet(); startOnboarding(-1);">🔄 캐릭터·기숙사 다시 고르기</button>
+          <button class="btn" onclick="closeSheet(); openCharacterSheet();">👤 캐릭터 꾸미기</button>
         </div>
         <div class="btn-pair">
           <button class="btn" onclick="exportData()">💾 백업</button>
           <button class="btn" onclick="document.getElementById('importInput').click()">📂 복원</button>
         </div>
+        <button class="btn" onclick="openCloudSheet()">☁️ 모바일·PC 동기화 계정</button>
       `);
     }
     function applySettings() {
@@ -2433,14 +2756,56 @@
     function openCloudSheet() {
       openSheet(`
         <div class="sheet-handle"></div>
-        <strong style="font-size:15px;">☁️ 모바일 동기화 안내</strong>
+        <strong style="font-size:15px;">☁️ 모바일·PC 계정 동기화</strong>
         <div class="lumos-box" style="font-size:11.5px; line-height:1.5;">
           ${cloudAvailable
-            ? '✅ 온라인 서버와 연결되어 있어 모든 변경 사항이 실시간 저장됩니다.'
-            : '💾 현재는 로컬 브라우저에 자동 저장 중이에요. Cloudflare 온라인 배포가 연결되면 친구들과 실시간으로 방 방문과 광장을 함께 쓸 수 있어요!'}
+            ? (cloudAuth ? `✅ <strong>${escapeHtml(cloudAuth.name)}</strong> 계정으로 실시간 동기화 중이에요.` : '🌐 온라인 서버가 연결되었어요! 닉네임과 숫자 4자리 PIN으로 로그인하면 폰과 PC가 연동됩니다.')
+            : '💾 현재는 내 기기에 안전하게 자동 저장 중이에요. 온라인 서버 배포 후 아래 계정으로 폰·PC가 실시간 연동됩니다.'}
         </div>
-        <button class="btn primary" onclick="closeSheet()">확인</button>
+        <input type="text" class="input" id="cloudNameInp" value="${escapeHtml((cloudAuth && cloudAuth.name) || state.wizardName || '')}" placeholder="닉네임 (예: 사자)">
+        <input type="password" inputmode="numeric" maxlength="8" class="input" id="cloudPinInp" value="${escapeHtml((cloudAuth && cloudAuth.pin) || '')}" placeholder="숫자 비밀번호 4자리 (예: 1234)">
+        <div class="btn-pair">
+          <button class="btn" onclick="closeSheet()">닫기</button>
+          <button class="btn primary" onclick="submitCloudLogin()">☁️ 연동 저장</button>
+        </div>
       `);
+    }
+
+    async function submitCloudLogin() {
+      const name = (document.getElementById('cloudNameInp').value || '').trim();
+      const pin = (document.getElementById('cloudPinInp').value || '').trim();
+      if (!name || pin.length < 4) { showToast('닉네임과 4자리 이상 비밀번호를 입력해주세요.'); return; }
+      cloudAuth = { name, pin };
+      try { localStorage.setItem(CLOUD_AUTH_KEY, JSON.stringify(cloudAuth)); } catch {}
+      if (!cloudAvailable) {
+        closeSheet();
+        showToast('💾 계정 정보를 저장했어요! 온라인 배포 즉시 자동 연동됩니다.');
+        return;
+      }
+      try {
+        const res = await fetch('/api/member/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, pin })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) { showToast(data.error || '로그인 실패 (비밀번호를 확인해주세요)'); return; }
+        if (data.state) {
+          state = migrateState(data.state);
+          safePersistLocal();
+        } else {
+          await fetch('/api/member/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, pin, state })
+          });
+        }
+        closeSheet();
+        render();
+        showToast(`☁️ ${name}님 계정 동기화 완료!`);
+      } catch {
+        showToast('서버 연결을 확인해주세요.');
+      }
     }
 
     /* =====================================================================
@@ -2607,7 +2972,10 @@
       const mData = state.months[state.activeMonth];
       const doneCnt = mData.quests.filter(q => q.status === 'full' || q.status === 'lumos').length;
       const hqs = document.getElementById('homeQuestSummary');
-      if (hqs) hqs.innerText = `⚔️ ${state.activeMonth}월 루틴 · ${doneCnt}/${mData.quests.length} 완료 (${getMonthRate(state.activeMonth)}%)`;
+      const rate = getMonthRate(state.activeMonth);
+      if (hqs) hqs.innerText = `⚔️ ${state.activeMonth}월 루틴 · ${doneCnt}/${mData.quests.length} 완료 (${rate}%)`;
+      const hqb = document.getElementById('homeQuestBar');
+      if (hqb) hqb.style.width = `${rate}%`;
       const tickets = state.remodelTickets || 0, hist = state.remodelHistory || [];
       let shownImg = state.customRoomImg || h.starterImg;
       let shownQuote = state.customRoomPrompt ? `🪄 적용 테마: "${state.customRoomPrompt}"` : '💡 위 [🪄 프롬프트로 방 바꾸기]를 눌러 원하는 분위기를 적으면 방이 바로 변신해요!';
@@ -2622,6 +2990,11 @@
       document.getElementById('roomBadgeLabel').innerText = `${h.icon} ${state.roomId}호 · ${state.customRoomTitle || '1인실'}`;
       document.getElementById('roomTicketStatus').innerText = `🎟️ 티켓 ${tickets}장`;
       document.getElementById('roomMyCharImg').src = getMyAvatarSrc();
+      const flair = CHARACTER_FLAIRS.find(f => f.id === state.flairId) || CHARACTER_FLAIRS[0];
+      const fb = document.getElementById('homeCharFlairBadge');
+      if (fb) { fb.innerText = flair.ico; fb.style.borderColor = flair.border; }
+      const cbox = document.getElementById('homeCharBox');
+      if (cbox) cbox.style.borderColor = flair.border;
       document.getElementById('roomCharSpeech').innerText = state.charSpeech || '오늘도 작은 루틴 하나부터! ✨';
       document.getElementById('roomPromptQuote').innerText = shownQuote;
 
@@ -2884,72 +3257,70 @@
       const cb = document.getElementById('cloakBtn');
       cb.innerText = cloakActive ? '✨ 휴식 해제' : `🧥 쓰기 (${2 - mData.cloakUsedCount}/2)`;
 
-      const track = document.getElementById('questTrack'), dots = document.getElementById('questDots');
-      track.innerHTML = ''; dots.innerHTML = '';
+      const listEl = document.getElementById('questList');
+      listEl.innerHTML = '';
       const roman = ['1주','2주','3주','4주'];
       const myAvatar = getMyAvatarSrc();
 
       if (!mData.quests.length) {
-        track.innerHTML = `<div class="carousel-slide"><div class="card" style="text-align:center; padding:24px;"><div style="font-size:32px;">📜</div><strong>${m}월 루틴이 아직 없어요</strong><button class="btn primary" onclick="openQuestModal()">+ 첫 루틴 추가하기</button></div></div>`;
+        listEl.innerHTML = `<div class="card" style="text-align:center; padding:24px;"><div style="font-size:32px;">📜</div><strong>${m}월 루틴이 아직 없어요</strong><button class="btn primary" onclick="openQuestModal()">+ 첫 루틴 추가하기</button></div>`;
       } else {
         const usedBgs = new Set();
-        mData.quests.forEach((q, idx) => {
+        mData.quests.forEach((q) => {
           const isDone = q.status === 'full' || q.status === 'lumos';
           const isCeleb = celebratingQuestId === q.id;
           const vis = getRoutineVisualSpec(q, isDone, isCeleb, usedBgs);
-          const slide = document.createElement('div'); slide.className = 'carousel-slide';
-          slide.innerHTML = `
-            <div class="card" style="gap:8px;">
-              <!-- DEDICATED 16:9 IMMERSIVE LIVE ROUTINE CINEMA -->
-              <div class="routine-live-stage">
-                <img src="${vis.bg}" class="routine-bg ${vis.bgCls} ${isDone?'done-glow':''}" alt="${escapeHtml(vis.badgeLabel)}">
-                <canvas class="routine-fx-canvas" data-mode="${vis.fxMode}" data-celeb="${isCeleb?'1':'0'}"></canvas>
-                <div class="routine-stage-scrim"></div>
-                <span class="live-badge"><span class="live-dot"></span> LIVE · ${escapeHtml(vis.badgeLabel)}</span>
-                ${isDone ? `<span class="routine-done-ribbon">${q.status==='full'?'✨ 목표 달성!':'🕯️ 최소 실천 성공!'}</span>` : ''}
-                <div class="routine-scene-footer">
-                  <div class="routine-mini-me"><img src="${myAvatar}" alt="내 캐릭터"></div>
-                  ${vis.showBuddy ? `<div class="routine-mini-me" style="margin-left:-14px; border-color:#FFE082;"><img src="./assets/char-3.jpg" alt="버디"></div>` : ''}
-                  <div class="routine-caption-pill">${vis.line}</div>
-                </div>
-              </div>
-
-              <div class="bar-row">
-                <strong style="font-size:14.5px; line-height:1.3;">${escapeHtml(q.name)}</strong>
-                <div style="display:flex; gap:4px; flex-shrink:0;">
-                  <button class="chip" onclick="openQuestModal(${q.id})">✏️</button>
-                  <button class="chip" onclick="deleteQuest(${q.id})">🗑</button>
-                </div>
-              </div>
-
-              <div class="lumos-box"><strong>🕯️ 바쁜 날 최소 기준 (이것만 해도 성공!):</strong> ${escapeHtml(q.lumos)}</div>
-
-              <div class="bar-row" style="font-size:11.5px;">
-                <span style="color:var(--text-soft); font-weight:700;">이번 달 실천 횟수</span>
-                <div style="display:flex; align-items:center; gap:7px;">
-                  <button class="step-btn" onclick="adjustActual(${q.id}, -1)">-</button>
-                  <strong>${q.actual} / ${q.target}회</strong>
-                  <button class="step-btn" onclick="adjustActual(${q.id}, 1)">+</button>
-                </div>
-              </div>
-
-              <div class="rune-grid">${q.weeks.map((st, w) => `<button class="rune-btn" data-state="${st}" onclick="cycleWeek(${q.id}, ${w})">${roman[w]} ${st==='full'?'✨완료':(st==='lumos'?'🕯️최소':'○')}</button>`).join('')}</div>
-
-              <div class="quest-help-strip">
-                💡 <strong>둘 다 100% 성공!</strong> 바쁜 날엔 <strong>[최소만 실천]</strong>, 다 했으면 <strong>[목표 완료]</strong>를 누르세요.
-              </div>
-
-              <div class="btn-pair">
-                <button class="btn lumos ${q.status==='lumos'?'active':''}" onclick="toggleStatus(${q.id}, 'lumos')">${q.status==='lumos'?'✓ 최소 실천 성공!':'🕯️ 최소만 실천'}</button>
-                <button class="btn primary ${q.status==='full'?'clear-on':''}" onclick="toggleStatus(${q.id}, 'full')">${q.status==='full'?'✓ 목표 달성 완료!':'✨ 목표 완료!'}</button>
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.style.gap = '8px';
+          card.innerHTML = `
+            <div class="routine-live-stage">
+              <img src="${vis.bg}" class="routine-bg ${vis.bgCls} ${isDone?'done-glow':''}" alt="${escapeHtml(vis.badgeLabel)}">
+              <canvas class="routine-fx-canvas" data-mode="${vis.fxMode}" data-celeb="${isCeleb?'1':'0'}"></canvas>
+              <div class="routine-stage-scrim"></div>
+              <span class="live-badge"><span class="live-dot"></span> ${escapeHtml(vis.badgeLabel)}</span>
+              ${isDone ? `<span class="routine-done-ribbon">${q.status==='full'?'✨ 목표 완료!':'🕯️ 최소 실천 성공!'}</span>` : ''}
+              <div class="routine-scene-footer">
+                <div class="routine-mini-me"><img src="${myAvatar}" alt="내 캐릭터"></div>
+                ${vis.showBuddy ? `<div class="routine-mini-me" style="margin-left:-14px; border-color:#FFE082;"><img src="./assets/char-3.jpg" alt="버디"></div>` : ''}
+                <div class="routine-caption-pill">${vis.line}</div>
               </div>
             </div>
+
+            <div class="bar-row">
+              <strong style="font-size:14px; line-height:1.3;">${escapeHtml(q.name)}</strong>
+              <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+                <span class="tag-pill ${isDone?'clear':'gold'}">${q.actual}/${q.target}회</span>
+                <button class="chip" onclick="openQuestModal(${q.id})" title="수정">✏️</button>
+                <button class="chip" onclick="deleteQuest(${q.id})" title="삭제">🗑</button>
+              </div>
+            </div>
+
+            <div class="lumos-box" style="padding:7px 9px; font-size:11px;"><strong>🕯️ 바쁜 날 최소 기준:</strong> ${escapeHtml(q.lumos)}</div>
+
+            <div class="btn-pair">
+              <button class="btn lumos ${q.status==='lumos'?'active':''}" onclick="toggleStatus(${q.id}, 'lumos')">${q.status==='lumos'?'✓ 최소 실천 성공!':'🕯️ 최소만 실천'}</button>
+              <button class="btn primary ${q.status==='full'?'clear-on':''}" onclick="toggleStatus(${q.id}, 'full')">${q.status==='full'?'✓ 목표 달성 완료!':'✨ 목표 완료!'}</button>
+            </div>
+
+            <details style="font-size:11px; color:var(--text-soft);">
+              <summary style="cursor:pointer; font-weight:700;">세부 횟수 · 주차별 기록 보기</summary>
+              <div style="display:flex; flex-direction:column; gap:6px; margin-top:7px; padding-top:6px; border-top:1px dashed var(--border);">
+                <div class="bar-row">
+                  <span>이번 달 누적 실천 횟수 직접 조정</span>
+                  <div style="display:flex; align-items:center; gap:7px;">
+                    <button class="step-btn" onclick="adjustActual(${q.id}, -1)">-</button>
+                    <strong>${q.actual} / ${q.target}회</strong>
+                    <button class="step-btn" onclick="adjustActual(${q.id}, 1)">+</button>
+                  </div>
+                </div>
+                <div class="rune-grid">${q.weeks.map((st, w) => `<button class="rune-btn" data-state="${st}" onclick="cycleWeek(${q.id}, ${w})">${roman[w]} ${st==='full'?'✨완료':(st==='lumos'?'🕯️최소':'○')}</button>`).join('')}</div>
+              </div>
+            </details>
           `;
-          track.appendChild(slide);
-          const d = document.createElement('button'); d.className = 'dot'; d.onclick = () => goQuestCard(idx); dots.appendChild(d);
+          listEl.appendChild(card);
         });
       }
-      syncQuestCarousel();
       startRoutineFxLoop();
     }
 
@@ -2957,18 +3328,22 @@
       const qKey = state.activeOwlQuarter, qNum = Number(qKey.replace('Q','')), o = state.owl[qKey];
       document.querySelectorAll('#owlQuarterTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.q === qKey));
       document.getElementById('owlRateText').innerText = `${qNum}분기 평균 달성률 ${getQuarterRate(qNum)}%`;
-      document.getElementById('owlDoneBtn').innerText = o.done ? '✓ 점검 완료됨' : '점검 완료 (+🎟️1)';
+      const doneBtn = document.getElementById('owlDoneBtn');
+      doneBtn.innerText = o.done ? '✓ 이 분기 돌아보기 완료됨' : '✓ 이 분기 돌아보기 완료 (+🎟️ 티켓 1장 받기)';
+      doneBtn.className = `btn ${o.done ? 'clear-on' : 'gold'}`;
       [['owlDate','date'],['owlBoggart','boggart'],['owlKeep','keep'],['owlProblem','problem'],['owlTry','tryAction'],['owlReward','reward']].forEach(([id, k]) => {
         const el = document.getElementById(id); if (el && el.value !== (o[k] || '')) el.value = o[k] || '';
       });
-      const dots = document.getElementById('owlDots');
-      if (!dots.children.length) [0,1,2,3].forEach(i => { const d = document.createElement('button'); d.className = 'dot'; d.onclick = () => setOwlCard(i); dots.appendChild(d); });
-      setOwlCard(owlCardIdx);
 
       const m = state.activeMonth, stamps = state.months[m].stamps || [];
-      document.getElementById('stampTitle').innerText = `✨ ${m}월 30일 실천 도장판`;
+      const todayDay = Math.min(30, new Date().getDate());
+      document.getElementById('stampTitle').innerText = `⚡ ${m}월 30일 자동 도장판`;
       document.getElementById('stampCountBadge').innerText = `${stamps.length} / 30일`;
-      document.getElementById('stampGrid').innerHTML = Array.from({length:30}, (_, i) => i + 1).map(day => `<button class="stamp-day ${stamps.includes(day)?'lit':''}" onclick="toggleStamp(${day})">${stamps.includes(day) ? '★' : day}</button>`).join('');
+      document.getElementById('stampGrid').innerHTML = Array.from({length:30}, (_, i) => i + 1).map(day => {
+        const isLit = stamps.includes(day);
+        const isToday = day === todayDay;
+        return `<button class="stamp-day ${isLit?'lit':''} ${!isLit && isToday?'today':''}" onclick="toggleStamp(${day})" title="${isToday?'오늘 (퀘스트 완료 시 자동 도장)':'눌러서 지난 도장 보충/취소'}">${isLit ? '★' : (isToday ? '오늘' : day)}</button>`;
+      }).join('');
     }
 
     function renderPlaza() {
@@ -3025,7 +3400,7 @@
       document.getElementById('bqAnnualRate').innerText = `연간 ${getAnnualAverage()}%`;
       [['bqMvp','mvp'],['bqResilience','resilience'],['bqSeed2028','seed2028']].forEach(([id, k]) => { const el = document.getElementById(id); if (el.value !== (state.banquet[k] || '')) el.value = state.banquet[k] || ''; });
       const cs = state.clubSettings;
-      document.getElementById('ruleText1').innerHTML = `<strong>🕯️ 1. 루모스 (최소 성공):</strong> ${escapeHtml(cs.rule1)}`;
+      document.getElementById('ruleText1').innerHTML = `<strong>🕯️ 1. 바쁜 날 최소 실천:</strong> ${escapeHtml(cs.rule1)}`;
       document.getElementById('ruleText2').innerHTML = `<strong>🧥 2. 투명망토 (공식 휴식권):</strong> ${escapeHtml(cs.rule2)}`;
       document.getElementById('ruleText3').innerHTML = `<strong>🪄 3. 프롬프트 방 꾸미기:</strong> ${escapeHtml(cs.rule3)}`;
     }
@@ -3037,13 +3412,6 @@
       renderQuestDeck();
       renderReview();
       renderPlaza();
-    }
-
-    function bindSwipe(id, onL, onR) {
-      const el = document.getElementById(id); if (!el) return;
-      let sx = 0, sy = 0;
-      el.addEventListener('touchstart', e => { if (e.touches.length) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
-      el.addEventListener('touchend', e => { if (!e.changedTouches.length) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { if (dx < 0) onL(); else onR(); } }, { passive: true });
     }
 
     async function forceRefreshApp() {
@@ -3065,8 +3433,6 @@
 
     window.onload = () => {
       loadState();
-      bindSwipe('questViewport', () => moveQuestCard(1), () => moveQuestCard(-1));
-      bindSwipe('owlViewport', () => moveOwlCard(1), () => moveOwlCard(-1));
       if ('serviceWorker' in navigator) {
         if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
           navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
