@@ -991,6 +991,33 @@
   }
 </style>
 
+
+<script id="stride30-force-reset">
+  (function() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("reset") === "1") {
+      localStorage.removeItem("stride30_character");
+      localStorage.removeItem("stride30_progress");
+      localStorage.removeItem("stride30_uid");
+    }
+    window.addEventListener("DOMContentLoaded", function() {
+      const saved = localStorage.getItem("stride30_character");
+      if (!saved) {
+        window.currentSortStep = 0;
+        window.userChoices = [];
+        const modal = document.getElementById("introModal") || document.getElementById("stepTitle");
+        if (modal) {
+          modal.style.display = "block";
+          modal.style.visibility = "visible";
+        }
+        if (typeof window.renderSortStep === "function") {
+          window.renderSortStep();
+        }
+      }
+    });
+  })();
+</script>
+
 </head>
 <body data-house="gryffindor">
   <div class="app-shell" id="appShell">
