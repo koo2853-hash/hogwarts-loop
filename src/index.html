@@ -992,25 +992,42 @@
 </style>
 
 
+
+
+
 <script id="stride30-force-reset">
   (function() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("reset") === "1") {
-      localStorage.removeItem("stride30_character");
-      localStorage.removeItem("stride30_progress");
-      localStorage.removeItem("stride30_uid");
+      localStorage.clear();
+      sessionStorage.clear();
     }
+
     window.addEventListener("DOMContentLoaded", function() {
-      const saved = localStorage.getItem("stride30_character");
-      if (!saved) {
-        window.currentSortStep = 0;
-        window.userChoices = [];
-        const modal = document.getElementById("introModal") || document.getElementById("stepTitle");
-        if (modal) {
-          modal.style.display = "block";
-          modal.style.visibility = "visible";
+      const charData = localStorage.getItem("stride30_character");
+      if (!charData) {
+        // 기존 챕터 요소들 가져오기
+        const cTitle = document.getElementById("chapterTitle");
+        const cSorting = document.getElementById("chapterSorting");
+        const cMain = document.getElementById("chapterMain");
+        const topSync = document.getElementById("topSyncBar");
+
+        if (topSync) topSync.style.display = "none";
+        if (cMain) cMain.style.display = "none";
+
+        // 함수가 있으면 switchChapter 호출, 없으면 직접 display 제어
+        if (typeof window.switchChapter === "function") {
+          window.switchChapter("chapterSorting");
+        } else if (cSorting) {
+          if (cTitle) cTitle.style.display = "none";
+          cSorting.style.display = "block";
+        } else if (cTitle) {
+          cTitle.style.display = "block";
         }
-        if (typeof window.renderSortStep === "function") {
+
+        if (typeof window.renderSortingQuestion === "function") {
+          window.renderSortingQuestion(0);
+        } else if (typeof window.renderSortStep === "function") {
           window.renderSortStep();
         }
       }
