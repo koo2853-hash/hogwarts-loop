@@ -889,6 +889,108 @@
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
+
+<style id="stride30-friends-style">
+  .invite-bar {
+    width: 100%;
+    max-width: 430px;
+    margin: 10px auto 16px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    padding: 10px 14px;
+    box-sizing: border-box;
+  }
+  .invite-bar span {
+    font-size: 13px;
+    color: #f1f1f1;
+    font-weight: 500;
+  }
+  .invite-btn {
+    background: #e0a96d;
+    color: #1a1512;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .friends-panel {
+    width: 100%;
+    max-width: 430px;
+    margin: 20px auto 30px auto;
+    background: rgba(18, 16, 15, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 14px;
+    box-sizing: border-box;
+  }
+  .friends-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #e0a96d;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .friend-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .friend-card:last-child {
+    border-bottom: none;
+  }
+  .friend-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .friend-house-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .house-gryffindor { background: #9C2F2F; color: #fff; }
+  .house-ravenclaw { background: #274B7A; color: #fff; }
+  .house-hufflepuff { background: #A97719; color: #fff; }
+  .house-slytherin { background: #24664B; color: #fff; }
+  .friend-name {
+    font-size: 13px;
+    color: #eee;
+    font-weight: 600;
+  }
+  .progress-bar-wrap {
+    width: 120px;
+    background: rgba(255, 255, 255, 0.1);
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: #e0a96d;
+    border-radius: 4px;
+    transition: width 0.3s;
+  }
+  .progress-text {
+    font-size: 11px;
+    color: #bbb;
+    margin-left: 8px;
+    min-width: 45px;
+    text-align: right;
+  }
+</style>
+
 </head>
 <body data-house="gryffindor">
   <div class="app-shell" id="appShell">
@@ -4281,6 +4383,74 @@
 
   window.addEventListener("DOMContentLoaded", () => {
     setTimeout(window.syncMyDataToCloud, 1000);
+  });
+</script>
+
+
+<script id="stride30-friends-ui">
+  function renderFriendsUI(friends) {
+    let container = document.getElementById("friendsListContainer");
+    if (!container) return;
+
+    if (!friends || friends.length === 0) {
+      container.innerHTML = "<div style="font-size:12px; color:#888; text-align:center; padding:10px 0;">아직 참여한 동료가 없습니다. 상단 초대 버튼으로 링크를 공유해 보세요!</div>";
+      return;
+    }
+
+    let html = "";
+    friends.forEach(f => {
+      const house = f.house || "gryffindor";
+      const name = f.name || "동료 마법사";
+      const completed = f.completedDays || 0;
+      const pct = Math.min(100, Math.round((completed / 30) * 100));
+
+      html += `
+        <div class="friend-card">
+          <div class="friend-info">
+            <span class="friend-house-tag house-${house}">${house.substring(0, 4)}</span>
+            <span class="friend-name">${name}</span>
+          </div>
+          <div style="display:flex; align-items:center;">
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" style="width: ${pct}%;"></div>
+            </div>
+            <span class="progress-text">${completed}/30일</span>
+          </div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+  }
+
+  // 화면 로드 후 친구 진척도 감시 시작 및 UI 주입
+  window.addEventListener("DOMContentLoaded", () => {
+    // 1. 초대 바 및 친구 패널 DOM 주입
+    const mainScreen = document.querySelector("#app-root, .app-container, body > div:not(#splash-screen):not(#introModal)");
+    if (mainScreen && !document.getElementById("stride30FriendsPanel")) {
+      const panel = document.createElement("div");
+      panel.id = "stride30FriendsPanel";
+      panel.innerHTML = `
+        <div class="invite-bar">
+          <span>✨ 30일 루틴 함께하기</span>
+          <button class="invite-btn" onclick="window.copyInviteLink()">초대 링크 복사</button>
+        </div>
+        <div class="friends-panel">
+          <div class="friends-title">
+            <span>함께 달리는 동료 마법사</span>
+            <span style="font-size:11px; color:#aaa; font-weight:normal;">30일 달성률</span>
+          </div>
+          <div id="friendsListContainer">
+            <div style="font-size:12px; color:#888; text-align:center; padding:10px 0;">동료 진척도 불러오는 중...</div>
+          </div>
+        </div>
+      `;
+      mainScreen.appendChild(panel);
+    }
+
+    // 2. 실시간 동기화 리스너 구동
+    if (typeof window.subscribeFriendsProgress === "function") {
+      window.subscribeFriendsProgress(renderFriendsUI);
+    }
   });
 </script>
 
